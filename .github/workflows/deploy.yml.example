@@ -49,7 +49,7 @@ permissions:
 
 env:
   # TODO: 替换为你的内容仓。
-  CONTENT_REPOSITORY: cookieidea/Shirone-Content
+  CONTENT_REPOSITORY: OWNER/shirone-content
   CONTENT_WORKING_COPY: .content-src
 
 jobs:

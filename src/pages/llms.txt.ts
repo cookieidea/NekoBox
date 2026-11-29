@@ -3,10 +3,11 @@ import { generateLlmsTxt } from "@utils/llms-utils";
 import { isEncryptedPost } from "@utils/post-encryption";
 import type { APIContext, APIRoute } from "astro";
 import { llmsConfig, profileConfig, siteConfig } from "@/config";
+import { isSitemapPageAllowed } from "@/config/sitemapFilter";
 
 export const GET: APIRoute = async (context: APIContext) => {
 	if (!llmsConfig.enable) {
-		return new Response("Not Found", { status: 404 });
+		return new Response(null, { status: 404 });
 	}
 
 	const siteUrl = (
@@ -46,7 +47,16 @@ export const GET: APIRoute = async (context: APIContext) => {
 	const content = generateLlmsTxt({
 		posts: publicPosts,
 		baseUrl: siteUrl,
-		config: llmsConfig,
+		config: {
+			...llmsConfig,
+			corePages: llmsConfig.corePages?.filter((page) => {
+				const link = new URL(page.url, `${siteUrl}/`);
+				return (
+					link.origin !== new URL(siteUrl).origin ||
+					isSitemapPageAllowed(link.pathname, import.meta.env.BASE_URL)
+				);
+			}),
+		},
 		siteTitle: siteConfig.title,
 		siteSummary,
 	});

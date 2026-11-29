@@ -322,7 +322,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				const umamiConfig = umamiModule.umamiConfig as { shareUrl: string };
 				const resolveUmamiOptions = umamiModule.resolveUmamiOptions as (
 					c: unknown,
-				) => unknown;
+				) => { shareUrl?: string } | null;
 
 				const musicWidgetEnabled = Boolean(
 					sidebarConfig?.enable &&
@@ -332,7 +332,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				);
 				const musicEnabled =
 					musicWidgetEnabled && resolveMusicOptions(musicConfig) !== null;
-				const umamiEnabled = resolveUmamiOptions(umamiConfig) !== null;
+				const umamiShareUrl = resolveUmamiOptions(umamiConfig)?.shareUrl;
 
 				// ── 2. Watch config files so the dev server restarts on edits ───
 				if (command === "dev" && existsSync(paths.configDir)) {
@@ -401,8 +401,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 								paths,
 								command,
 								{
-									umamiConfig,
-									umamiEnabled,
+									umamiShareUrl,
 									base: siteConfig?.base ?? "/",
 								},
 								registryRef,
@@ -419,7 +418,9 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 					base: siteConfig?.base ?? "/",
 					trailingSlash: TRAILING_SLASH,
 					image: { endpoint: { route: IMAGE_ENDPOINT_ROUTE } },
-					fonts: fonts as never,
+					...(fonts.length ? { fonts: fonts as never } : {}),
+					prerenderConflictBehavior:
+						config.prerenderConflictBehavior === "ignore" ? "ignore" : "error",
 					integrations,
 					markdown: { processor: processor as never },
 					vite: {
@@ -527,13 +528,14 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 			},
 
 			"astro:server:setup": ({ server }) => {
+				const configDir = normalisePath(paths.configDir);
 				// Editing a config file must invalidate the Node-side bundle
 				// cache in every mode.
 				server.watcher.on("all", (_event, file) => {
 					if (typeof file !== "string") return;
 					// Trailing separator so a sibling such as `src/configFoo`
 					// does not also match.
-					if (file.startsWith(`${paths.configDir}/`)) {
+					if (normalisePath(file).startsWith(`${configDir}/`)) {
 						invalidateConfigCache();
 					}
 				});
@@ -560,7 +562,8 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				);
 				server.watcher.on("all", (_event, file) => {
 					if (typeof file !== "string") return;
-					if (overrideDirs.some((dir) => file.startsWith(`${dir}/`))) {
+					const changed = normalisePath(file);
+					if (overrideDirs.some((dir) => changed.startsWith(`${dir}/`))) {
 						registryRef.overrides = buildOverrideRegistry(paths).overrides;
 					}
 				});
@@ -687,8 +690,7 @@ async function createBundledIntegrations(
 	paths: ResolvedShironesPaths,
 	command: ConfigCommand,
 	options: {
-		umamiConfig: { shareUrl: string };
-		umamiEnabled: boolean;
+		umamiShareUrl?: string;
 		/** 部署子路径，用于把 sitemap 的绝对 URL 映射回产物路径 */
 		base: string;
 	},
@@ -711,10 +713,10 @@ async function createBundledIntegrations(
 		import("@expressive-code/plugin-collapsible-sections"),
 		import("@expressive-code/plugin-line-numbers"),
 	]);
-	const oddmiscIntegration = options.umamiEnabled
+	const oddmiscIntegration = options.umamiShareUrl
 		? (await import("oddmisc/astro")).oddmisc({
 				umami: {
-					shareUrl: options.umamiConfig.shareUrl,
+					shareUrl: options.umamiShareUrl,
 				},
 			})
 		: null;
@@ -739,9 +741,10 @@ async function createBundledIntegrations(
 		"sitemapFilter",
 		registryRef,
 	);
-	const sitemapFilter = sitemapModule.isSitemapPageAllowed as (
-		page: string,
-	) => boolean;
+	const sitemapFilter = sitemapModule.isSitemapPageAllowed;
+	if (typeof sitemapFilter !== "function") {
+		throw new Error("config/sitemapFilter.ts must export isSitemapPageAllowed");
+	}
 
 	const badge = await loadPackageModule(
 		paths,
@@ -791,7 +794,7 @@ async function createBundledIntegrations(
 			// Loaded through the registry rather than imported, so a user's own
 			// sitemapFilter wins. Without it disabled pages leak into
 			// sitemap.xml, which is what the source config has always filtered.
-			filter: (page: string) => sitemapFilter(page),
+			filter: (page: string) => sitemapFilter(page, options.base),
 		}),
 		// Must stay *after* `sitemap()`: it reads back the generated XML, and
 		// `astro:build:done` hooks run in integration order. Pages that declare

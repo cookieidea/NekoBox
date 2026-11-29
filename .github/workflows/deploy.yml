@@ -190,35 +190,10 @@ jobs:
       # ───────────────────────────────────────────────────────────────────────
       # 部署：按你的平台替换这一步，下面给了四种常见写法。
       # ───────────────────────────────────────────────────────────────────────
-      - name: Deploy to server (FTP)
-        env:
-          FTP_HOST: ${{ secrets.FTP_HOST }}
-          FTP_USER: ${{ secrets.FTP_USER }}
-          FTP_PASS: ${{ secrets.FTP_PASS }}
-          FTP_DIR: ${{ secrets.FTP_DIR }}
+      - name: Deploy
         run: |
-          set -euo pipefail
-          : "${FTP_HOST:?缺少 secret FTP_HOST}"
-          : "${FTP_USER:?缺少 secret FTP_USER}"
-          : "${FTP_PASS:?缺少 secret FTP_PASS}"
-          : "${FTP_DIR:?缺少 secret FTP_DIR}"
-          case "$FTP_DIR" in
-            ""|"/"|".") echo "FTP_DIR 不能为空或根目录：mirror --delete 会清空该目录" >&2; exit 1 ;;
-          esac
-          echo "目标：$FTP_USER@$FTP_HOST:$FTP_DIR"
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp
-          lftp -u "$FTP_USER","$FTP_PASS" "ftp://$FTP_HOST" <<EOF
-          set ftp:ssl-allow yes
-          set ssl:verify-certificate no
-          set ftp:charset utf-8
-          set file:charset utf-8
-          set net:timeout 20
-          set net:max-retries 3
-          set net:reconnect-interval-base 5
-          mirror -R --delete --parallel=8 --verbose ./dist "$FTP_DIR"
-          bye
-          EOF
+          echo "把这一步替换成你的平台部署命令，构建产物在 dist/。" >&2
+          exit 1
 
       # 变体 A：Vercel（关闭 Vercel 的 Git 自动构建，改由 Actions 交付产物）
       # - name: Deploy to Vercel

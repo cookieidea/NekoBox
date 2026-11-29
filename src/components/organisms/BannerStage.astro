@@ -156,7 +156,12 @@ const rawSubtitles = siteConfig.banner.homeText.subtitle;
 const subtitleArray = Array.isArray(rawSubtitles)
 	? rawSubtitles
 	: [rawSubtitles];
-const defaultInitialSubtitle = subtitleArray[0] ?? "";
+const isSubtitleApiEntry = (value: string) =>
+	/^https?:\/\/\S+$/i.test(value.trim());
+const staticSubtitleArray = subtitleArray.filter(
+	(item) => !isSubtitleApiEntry(item),
+);
+const defaultInitialSubtitle = staticSubtitleArray[0] ?? "";
 const typewriter = siteConfig.banner.homeText.typewriter;
 const carouselFadeDuration = Math.min(
 	Math.max(siteConfig.banner.carousel?.fadeDuration ?? 1200, 300),
@@ -408,11 +413,50 @@ const initialMobileBanner = page === "home";
 		return Array.from(value);
 	}
 
+	const subtitleApiEntry = /^(https?:\/\/\S+)$/i;
+
+	function splitSubtitles(list: string[]): { texts: string[]; apis: string[] } {
+		const texts: string[] = [];
+		const apis: string[] = [];
+		for (const raw of list) {
+			if (typeof raw !== "string") continue;
+			const item = raw.trim();
+			if (!item) continue;
+			const matched = subtitleApiEntry.exec(item);
+			if (matched?.[1]) apis.push(matched[1]);
+			else texts.push(item);
+		}
+		return { texts, apis };
+	}
+
+	const subtitleApiTexts = new Map<string, string>();
+
+	let subtitleMergedKey = "";
+	let subtitleMergedList: string[] = [];
+
 	function getSubtitleTexts(): string[] {
 		try {
 			const parsed = JSON.parse(stage?.dataset.homeSubtitles || "[]");
 			if (Array.isArray(parsed) && parsed.length > 0) {
-				return parsed.filter(Boolean);
+				const { texts, apis } = splitSubtitles(parsed as string[]);
+				if (!apis.length) return texts;
+				const fetched = apis
+					.map((url) => subtitleApiTexts.get(url))
+					.filter((text): text is string => Boolean(text));
+				if (!fetched.length) return texts;
+				const key = [...texts, ...fetched].join("\u0000");
+				if (key !== subtitleMergedKey) {
+					const merged = [...texts, ...fetched];
+					for (let i = merged.length - 1; i > 0; i -= 1) {
+						const j = Math.floor(Math.random() * (i + 1));
+						const current = merged[i]!;
+						merged[i] = merged[j]!;
+						merged[j] = current;
+					}
+					subtitleMergedKey = key;
+					subtitleMergedList = merged;
+				}
+				return subtitleMergedList;
 			}
 		} catch {
 			// ignore
@@ -1011,6 +1055,43 @@ const initialMobileBanner = page === "home";
 			});
 			document.fonts?.ready.then(scheduleContextTitleFit);
 		}
+	}
+
+	const subtitleApiEndpoints = stage
+		? splitSubtitles(
+				(JSON.parse(stage.dataset.homeSubtitles || "[]") as string[]).filter(
+					(value): value is string => typeof value === "string",
+				),
+			).apis
+		: [];
+
+	for (const endpoint of subtitleApiEndpoints) {
+		fetch(endpoint, { cache: "no-store" })
+			.then((res) => (res.ok ? res.text() : null))
+			.then((body) => {
+				if (!body || !stage) return;
+				let text = body.trim();
+				try {
+					const data = JSON.parse(body);
+					if (Array.isArray(data)) {
+						text = String(
+							data[Math.floor(Math.random() * data.length)] ?? "",
+						).trim();
+					} else if (data && typeof data === "object") {
+						text = String(
+							data.hitokoto ?? data.text ?? data.content ?? data.sentence ?? "",
+						).trim();
+						const source = data.from ?? data.source;
+						if (text && source) text = `${text} —— ${source}`;
+					}
+				} catch {
+				}
+				if (!text) return;
+				subtitleApiTexts.set(endpoint, text);
+				runtime.subtitlePage = null;
+				syncBanner();
+			})
+			.catch(() => {});
 	}
 </script>
 

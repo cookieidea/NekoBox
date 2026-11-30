@@ -147,6 +147,12 @@ export const CONFIG_DOMAINS = Object.freeze([
 		module: "@/types/animeConfig",
 	},
 	{
+		key: "steam",
+		file: "steam",
+		type: "SteamConfig",
+		module: "@/types/steamConfig",
+	},
+	{
 		key: "font",
 		file: "font",
 		type: "FontConfig",

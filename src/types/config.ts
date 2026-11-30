@@ -133,6 +133,20 @@ export type SiteConfig = {
 		style: "dual" | "single";
 	};
 
+	/**
+	 * 标签页标题提示：访客切到其他标签页时把标题换成 away，
+	 * 切回来先显示 back、停留一段时间后自动恢复原标题。
+	 * 留空则完全不输出脚本。
+	 */
+	tabTitleAlert?: {
+		/** 切到其他标签页时显示的文案 */
+		away: string;
+		/** 切回来时先显示的文案 */
+		back?: string;
+		/** back 文案停留时长（毫秒），默认 3000 */
+		backDurationMs?: number;
+	};
+
 	favicon: Favicon[];
 	/**
 	 * iOS「添加到主屏幕」时使用的图标。需要 PNG（iOS 不认 webp/ico），建议 180×180。

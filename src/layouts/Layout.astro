@@ -129,6 +129,33 @@ if (title) {
 	pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
 }
 
+// 标签页标题提示：切走时换成 away，切回来显示 back 再恢复原标题。
+// 未配置时不输出任何脚本（零额外负担）。
+const tabTitleAlert = siteConfig.tabTitleAlert;
+const tabTitleAlertScript = tabTitleAlert
+	? `(() => {
+  const AWAY = ${JSON.stringify(tabTitleAlert.away)};
+  const BACK = ${JSON.stringify(tabTitleAlert.back ?? "")};
+  const HOLD = ${Number(tabTitleAlert.backDurationMs ?? 3000)};
+  let original = document.title;
+  let timer = 0;
+  document.addEventListener("visibilitychange", () => {
+    window.clearTimeout(timer);
+    if (document.hidden) {
+      original = document.title;
+      document.title = AWAY;
+      return;
+    }
+    if (!BACK || document.title !== AWAY) return;
+    document.title = BACK;
+    timer = window.setTimeout(() => {
+      // 期间若 swup 已换页改过标题，就不要覆盖新标题
+      if (document.title === BACK) document.title = original;
+    }, HOLD);
+  });
+})();`
+	: "";
+
 const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 
@@ -173,6 +200,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		<style is:inline>@layer properties, theme, base, components, utilities;</style>
 
 		<title>{pageTitle}</title>
+		{tabTitleAlertScript && <script is:inline set:html={tabTitleAlertScript} />}
 		<link rel="canonical" href={canonicalUrl} />
 
 		<meta charset="UTF-8" />

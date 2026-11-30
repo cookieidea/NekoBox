@@ -56,6 +56,17 @@ export const steamConfig: SteamConfig = withUserConfig("steam", {
 		maxDisplay: 0,
 	},
 
+	details: {
+		/** 抓取商店详情：介绍、类型标签、分类、开发商、发布日期、官方封面 */
+		enabled: true,
+		/** 只补全前 N 款（按排序取），0 表示全部；数量大时建议限制以控制同步耗时 */
+		maxGames: 60,
+		/** 相邻请求间隔（毫秒），商店接口有频率限制 */
+		delayMs: 1500,
+		/** 详情语言 */
+		language: "schinese",
+	},
+
 	snapshot: {
 		/** 快照目录（相对项目根） */
 		directory: "src/data/steam-snapshots",
@@ -120,6 +131,7 @@ export function resolveSteamOptions(
 
 	const sync = config.sync ?? {};
 	const display = config.display ?? {};
+	const details = config.details ?? {};
 	const rawStatus = String(config.defaultStatus ?? "playing");
 	const rawSort = String(display.sortBy ?? "playtime");
 
@@ -155,6 +167,13 @@ export function resolveSteamOptions(
 				? rawSort
 				: "playtime") as ResolvedSteamOptions["display"]["sortBy"],
 			maxDisplay: Math.floor(positiveNumber(display.maxDisplay, 0)),
+		},
+		details: {
+			enabled: details.enabled !== false,
+			maxGames: Math.floor(positiveNumber(details.maxGames, 60)),
+			delayMs: Math.floor(positiveNumber(details.delayMs, 1500)),
+			language:
+				String(details.language ?? "schinese").trim() || "schinese",
 		},
 	};
 }

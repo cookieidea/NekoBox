@@ -36,6 +36,17 @@ export interface SteamDisplayConfig {
 	maxDisplay?: number;
 }
 
+export interface SteamDetailsConfig {
+	/** 是否抓取商店详情（介绍、类型、分类、开发商、发布日期） */
+	enabled?: boolean;
+	/** 最多为前 N 款补全详情（0 表示全部）；按排序后的顺序取 */
+	maxGames?: number;
+	/** 相邻请求间隔（毫秒），避免触发商店接口频率限制 */
+	delayMs?: number;
+	/** 详情语言，例如 schinese / english / japanese */
+	language?: string;
+}
+
 export interface SteamSnapshotConfig {
 	/** 快照目录（相对项目根），默认 `src/data/steam-snapshots` */
 	directory?: string;
@@ -56,6 +67,7 @@ export interface SteamConfig {
 	/** 同步条目的初始状态 */
 	defaultStatus?: SteamDefaultStatus;
 	display?: SteamDisplayConfig;
+	details?: SteamDetailsConfig;
 	snapshot?: SteamSnapshotConfig;
 }
 
@@ -74,4 +86,5 @@ export interface ResolvedSteamOptions {
 	defaultCategory: string;
 	defaultStatus: SteamDefaultStatus;
 	display: Required<SteamDisplayConfig>;
+	details: Required<SteamDetailsConfig>;
 }

@@ -23,6 +23,12 @@ type SnapshotGame = {
 	platform?: string;
 	category?: string;
 	status?: string;
+	/** 以下为商店详情，`details.enabled` 抓到的才有 */
+	description?: string;
+	developer?: string;
+	publisher?: string;
+	releaseDate?: string;
+	tags?: string[];
 };
 
 type SteamSnapshot = {
@@ -63,10 +69,19 @@ function toGameItem(
 			? Math.max(0, Math.round(game.hours))
 			: undefined;
 
+	const developer = String(game.developer ?? "").trim();
+	const description = String(game.description ?? "").trim();
+	const tags = Array.isArray(game.tags)
+		? game.tags.map((tag) => String(tag).trim()).filter(Boolean)
+		: [];
+	// 发布年份从商店详情里取（形如「2011 年 5 月 16 日」或「2011 年 5 月 16 日」），
+	// 取不到就留空，避免在卡片上显示错误的年份。
+	const yearMatch = String(game.releaseDate ?? "").match(/(\d{4})/);
+
 	return {
 		id: `steam-${appId}`,
 		name,
-		developer: "Steam",
+		developer: developer || "Steam",
 		category: String(game.category ?? options.defaultCategory),
 		status: (game.status ??
 			options.defaultStatus) as GameItem["status"],
@@ -74,8 +89,9 @@ function toGameItem(
 		icon: game.cover ? undefined : "fa7-brands:steam",
 		hours: options.display.showHours ? hours : undefined,
 		platform: String(game.platform ?? "PC"),
-		tags: [],
-		description: "",
+		year: yearMatch?.[1],
+		tags,
+		description,
 		link: String(game.link ?? `https://store.steampowered.com/app/${appId}/`),
 	};
 }

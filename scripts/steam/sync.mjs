@@ -27,6 +27,7 @@ const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 loadEnvFile();
 
 const STEAM_API_BASE = "https://api.steampowered.com";
+const STEAM_STORE_BASE = "https://store.steampowered.com";
 const FETCH_TIMEOUT_MS = 15_000;
 
 /** Steam API Key 是 32 位十六进制，绝不能出现在快照里 */
@@ -89,6 +90,90 @@ function toSnapshotGame(game, options) {
 		category: options.defaultCategory,
 		status: options.defaultStatus,
 	};
+}
+
+/**
+ * 拉取单个游戏的商店详情（介绍、类型、分类、开发商、发布日期、官方封面）。
+ *
+ * 走 `store.steampowered.com/api/appdetails`，免 API Key，且在国内线路通常可达
+ * （`api.steampowered.com` 往往不可达）。失败返回 null，由调用方回退到库接口的字段。
+ */
+async function fetchAppDetails(appId, language) {
+	const url = `${STEAM_STORE_BASE}/api/appdetails?appids=${appId}&l=${encodeURIComponent(language)}`;
+	try {
+		const payload = await fetchJson(url, `appdetails ${appId}`);
+		const entry = payload?.[String(appId)];
+		if (!entry?.success || !entry.data) return null;
+		const data = entry.data;
+		const genres = Array.isArray(data.genres)
+			? data.genres.map((g) => String(g?.description ?? "").trim()).filter(Boolean)
+			: [];
+		const categories = Array.isArray(data.categories)
+			? data.categories
+					.map((c) => String(c?.description ?? "").trim())
+					.filter(Boolean)
+			: [];
+		return {
+			description: String(data.short_description ?? "").trim(),
+			developer: Array.isArray(data.developers)
+				? data.developers.map(String).join(", ")
+				: "",
+			publisher: Array.isArray(data.publishers)
+				? data.publishers.map(String).join(", ")
+				: "",
+			releaseDate: String(data.release_date?.date ?? "").trim(),
+			cover: String(data.header_image ?? "").trim(),
+			genres,
+			categories,
+			tags: [...new Set([...genres, ...categories.slice(0, 4)])].slice(0, 8),
+		};
+	} catch {
+		return null;
+	}
+}
+
+function sleep(ms) {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * 为排序后的前 N 款游戏补全商店详情。
+ *
+ * - 复用旧快照里已抓到的详情，重复同步时不重复请求；
+ * - 单款失败只跳过该款，不影响整体；
+ * - 相邻请求间按 `delayMs` 限速，避免触发商店接口的频率限制。
+ */
+async function enrichWithDetails(games, options, previousDetails) {
+	const limit = options.details.maxGames > 0 ? options.details.maxGames : games.length;
+	const targets = games.slice(0, limit);
+	let fetched = 0;
+	let reused = 0;
+	let failed = 0;
+
+	for (let index = 0; index < targets.length; index += 1) {
+		const game = targets[index];
+		const cached = previousDetails.get(game.appId);
+		if (cached?.description) {
+			Object.assign(game, cached);
+			reused += 1;
+			continue;
+		}
+
+		const detail = await fetchAppDetails(game.appId, options.details.language);
+		if (detail) {
+			Object.assign(game, detail);
+			fetched += 1;
+		} else {
+			failed += 1;
+		}
+
+		if (index < targets.length - 1) await sleep(options.details.delayMs);
+	}
+
+	log(
+		`详情补全：新抓 ${fetched}，复用缓存 ${reused}，失败 ${failed}（上限 ${limit} 款）`,
+	);
+	return games;
 }
 
 function applyFilters(games, options) {
@@ -195,6 +280,27 @@ async function main() {
 		.map((game) => toSnapshotGame(game, options))
 		.filter((game) => Number.isInteger(game.appId) && game.appId > 0);
 	const games = applyFilters(allGames, options);
+
+	// 复用上一次同步里已经抓到的商店详情，避免重复请求
+	const previousDetails = new Map();
+	if (existsSync(snapshotPath)) {
+		try {
+			const previous = JSON.parse(readFileSync(snapshotPath, "utf8"));
+			for (const item of previous?.games ?? []) {
+				if (item?.appId && item?.description) {
+					previousDetails.set(Number(item.appId), item);
+				}
+			}
+		} catch {
+			// 旧快照损坏就当没有，继续全量补全
+		}
+	}
+
+	if (options.details.enabled) {
+		await enrichWithDetails(games, options, previousDetails);
+	} else {
+		log("details.enabled 为 false，跳过商店详情补全（无介绍与标签）。");
+	}
 
 	const snapshot = {
 		generatedAt: new Date().toISOString(),

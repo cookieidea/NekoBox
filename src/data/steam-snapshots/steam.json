@@ -1,0 +1,2078 @@
+{
+  "generatedAt": "2026-11-30T14:24:21.516Z",
+  "player": {
+    "name": "Cookieidea",
+    "avatar": "https://avatars.steamstatic.com/74766f01f46e114f78877ec0adfd1f8e40055755_full.jpg",
+    "profileUrl": "https://steamcommunity.com/profiles/76561199382941821/"
+  },
+  "totalGames": 45,
+  "wishlistCount": 2,
+  "games": [
+    {
+      "appId": 2339300,
+      "name": "派对之星",
+      "hours": 763,
+      "lastPlayedAt": "2026-11-23T06:00:36.000Z",
+      "cover": "https://cdn.akamai.steamstatic.com/steam/apps/2339300/header.jpg",
+      "link": "https://store.steampowered.com/app/2339300/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "playing"
+    },
+    {
+      "appId": 730,
+      "name": "Counter-Strike 2",
+      "hours": 512,
+      "lastPlayedAt": "2026-11-26T05:59:38.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/header_schinese.jpg?t=1793054556",
+      "link": "https://store.steampowered.com/app/730/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "playing",
+      "description": "二十多年来，在全球数百万玩家的共同铸就下，Counter-Strike 提供了精湛绝伦的竞技体验。而如今，CS 传奇的下一章即将揭开序幕，那就是 Counter-Strike 2。",
+      "developer": "Valve",
+      "publisher": "Valve",
+      "releaseDate": "2012 年 8 月 21 日",
+      "genres": [
+        "动作",
+        "免费开玩"
+      ],
+      "categories": [
+        "多人",
+        "跨平台多人",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "Steam 创意工坊",
+        "应用内购买",
+        "可调整文字大小",
+        "视角舒适度",
+        "可选颜色",
+        "自定义音量控制",
+        "无需应对快速反应事件",
+        "立体声",
+        "环绕声",
+        "已启用 Valve 反作弊保护",
+        "统计数据",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "Steam 时间轴"
+      ],
+      "tags": [
+        "动作",
+        "免费开玩",
+        "多人",
+        "跨平台多人",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊"
+      ]
+    },
+    {
+      "appId": 105600,
+      "name": "Terraria",
+      "hours": 88,
+      "lastPlayedAt": "2026-07-06T03:45:04.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg?t=1792530636",
+      "link": "https://store.steampowered.com/app/105600/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 45,
+        "total": 137,
+        "allUnlocked": false
+      },
+      "description": "挖掘，战斗，探索，建造！在这个动感十足的冒险游戏里没有什么是不可能的。四人包依然可用！",
+      "developer": "Re-Logic",
+      "publisher": "Re-Logic",
+      "releaseDate": "2011 年 5 月 16 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "Steam 云",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 1623730,
+      "name": "Palworld / 幻兽帕鲁",
+      "hours": 66,
+      "lastPlayedAt": "2026-07-25T15:51:50.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1623730/1b0709ec8de093a97a0bf43e799933eae4faef35/header_schinese.jpg?t=1795746183",
+      "link": "https://store.steampowered.com/app/1623730/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 15,
+        "total": 75,
+        "allUnlocked": false
+      },
+      "description": "在广阔的世界中收集神奇的生物“帕鲁”，派他们进行战斗、建造、做农活，工业生产等，这是一款支持多人游戏模式的全新开放世界生存制作游戏。",
+      "developer": "Pocketpair",
+      "publisher": "Pocketpair",
+      "releaseDate": "2026 年 7 月 9 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 1281930,
+      "name": "tModLoader",
+      "hours": 65,
+      "lastPlayedAt": "2026-07-06T03:45:04.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1281930/header.jpg?t=1793819597",
+      "link": "https://store.steampowered.com/app/1281930/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "挖掘、战斗、建造，用 tModLoader 在玩家制作的模组世界中杀出一条血路——这个 DLC 将泰拉瑞亚模组带进现实！",
+      "developer": "TML Team",
+      "publisher": "Re-Logic, TML Team",
+      "releaseDate": "2020 年 5 月 16 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "Steam 创意工坊",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演",
+        "免费开玩",
+        "单人",
+        "多人",
+        "玩家对战"
+      ]
+    },
+    {
+      "appId": 504230,
+      "name": "Celeste",
+      "hours": 43,
+      "lastPlayedAt": "2026-10-01T04:48:54.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg?t=1714089525",
+      "link": "https://store.steampowered.com/app/504230/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 28,
+        "total": 32,
+        "allUnlocked": false
+      },
+      "description": "《Celeste》是《TowerFall》的制作者推出的又一力作。这款平台游戏节奏极为紧凑，玩家需要在 Madeline 攀登塞莱斯特山 (Celeste Mountain) 的旅程中，帮助她克服内心深处的恐惧。勇敢面对数百个手工打造的挑战场景，揭开诡异的秘密，解开神秘山峰的谜团吧。",
+      "developer": "Maddy Makes Games Inc., Extremely OK Games, Ltd.",
+      "publisher": "Maddy Makes Games Inc.",
+      "releaseDate": "2018 年 1 月 25 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "categories": [
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "Steam 云",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "独立",
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌"
+      ]
+    },
+    {
+      "appId": 1172470,
+      "name": "Apex Legends™",
+      "hours": 43,
+      "lastPlayedAt": "2026-08-01T01:37:38.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/4219c147f1e094297c726d537518babba7f3ae2d/header.jpg?t=1794958367",
+      "link": "https://store.steampowered.com/app/1172470/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 6,
+        "total": 12,
+        "allUnlocked": false
+      },
+      "description": "由Respawn Entertainment开发制作，屡获殊荣的《Apex Legends》，是一款免费大逃杀英雄射击游戏。在这款革命性的新一代大逃杀英雄射击游戏中，掌控日益丰富且拥有强大技能的传奇角色，深度体验战术小队玩法及创新游戏元素。",
+      "developer": "Respawn",
+      "publisher": "Electronic Arts",
+      "releaseDate": "2020 年 11 月 4 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "免费开玩"
+      ],
+      "categories": [
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "应用内购买",
+        "聊天语音转文字",
+        "无需应对快速反应事件",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "免费开玩",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作"
+      ]
+    },
+    {
+      "appId": 383980,
+      "name": "Rivals of Aether",
+      "hours": 21,
+      "lastPlayedAt": "2026-02-03T10:18:56.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383980/header.jpg?t=1721063075",
+      "link": "https://store.steampowered.com/app/383980/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 1,
+        "total": 36,
+        "allUnlocked": false
+      },
+      "description": "RIVALS OF AETHER is an indie fighting game where warring civilizations summon the power of Fire, Water, Air, and Earth. Play with up to four players either locally or online.",
+      "developer": "Aether Studios",
+      "publisher": "Aether Studios",
+      "releaseDate": "2017 年 3 月 28 日",
+      "genres": [
+        "独立"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "同屏/分屏玩家对战",
+        "合作",
+        "同屏/分屏合作",
+        "同屏/分屏",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "推荐使用手柄",
+        "DUALSHOCK 控制器支持",
+        "Steam 云",
+        "统计数据",
+        "Steam 排行榜",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "远程同乐",
+        "家庭共享"
+      ],
+      "tags": [
+        "独立",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 1687950,
+      "name": "女神异闻录5皇家版",
+      "hours": 10,
+      "lastPlayedAt": "2026-08-19T05:22:09.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/header_schinese.jpg?t=1783356822",
+      "link": "https://store.steampowered.com/app/1687950/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 10,
+        "total": 53,
+        "allUnlocked": false
+      },
+      "description": "夺取吧，用那个意志。",
+      "developer": "ATLUS",
+      "publisher": "SEGA",
+      "releaseDate": "2022 年 10 月 20 日",
+      "genres": [
+        "角色扮演"
+      ],
+      "categories": [
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "角色扮演",
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌"
+      ]
+    },
+    {
+      "appId": 431960,
+      "name": "Wallpaper Engine：壁纸引擎",
+      "hours": 9,
+      "lastPlayedAt": "2026-08-13T05:17:14.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431960/header_schinese.jpg?t=1779452230",
+      "link": "https://store.steampowered.com/app/431960/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 6,
+        "total": 17,
+        "allUnlocked": false
+      },
+      "description": "您可以在桌面上使用惊艳的动态壁纸。可以将您自己的图片制成动画以创建新壁纸，或导入视频/网站并在 Steam 创意工坊上分享！",
+      "developer": "Wallpaper Engine Team",
+      "publisher": "Wallpaper Engine Team",
+      "releaseDate": "2018 年 11 月 16 日",
+      "genres": [
+        "休闲",
+        "独立",
+        "动画制作和建模",
+        "设计和插画",
+        "照片编辑",
+        "实用工具"
+      ],
+      "categories": [
+        "Steam 成就",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "Steam 创意工坊",
+        "包含关卡编辑器"
+      ],
+      "tags": [
+        "休闲",
+        "独立",
+        "动画制作和建模",
+        "设计和插画",
+        "照片编辑",
+        "实用工具",
+        "Steam 成就",
+        "Steam 集换式卡牌"
+      ]
+    },
+    {
+      "appId": 550,
+      "name": "Left 4 Dead 2",
+      "hours": 7,
+      "lastPlayedAt": "2026-06-18T05:41:49.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/header.jpg?t=1772742214",
+      "link": "https://store.steampowered.com/app/550/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 3,
+        "total": 101,
+        "allUnlocked": false
+      },
+      "description": "Set in the zombie apocalypse, Left 4 Dead 2 is a co-operative action horror FPS takes you and your friends through the cities, swamps and cemeteries of the Deep South, from Savannah to New Orleans across five expansive campaigns.",
+      "developer": "Valve",
+      "publisher": "Valve",
+      "releaseDate": "2009 年 11 月 16 日",
+      "genres": [
+        "动作"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "支持字幕",
+        "Steam 创意工坊",
+        "视角舒适度",
+        "可选颜色",
+        "自定义音量控制",
+        "可调整难度",
+        "无需应对快速反应事件",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "Steam 输入 API 支持",
+        "立体声",
+        "环绕声",
+        "Steam 云",
+        "已启用 Valve 反作弊保护",
+        "统计数据",
+        "包括 Source SDK",
+        "解说可用",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "远程同乐",
+        "家庭共享",
+        "Steam 时间轴"
+      ],
+      "tags": [
+        "动作",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 230410,
+      "name": "Warframe 星际战甲",
+      "hours": 7,
+      "lastPlayedAt": "2025-08-10T00:36:16.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/1a3e7c2a05ce4e5cad5ac4c7e858cf5b0934704e/header.jpg?t=1794847104",
+      "link": "https://store.steampowered.com/app/230410/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 42,
+        "total": 193,
+        "allUnlocked": false
+      },
+      "description": "在这个以故事为导向的免费在线动作游戏中，觉醒为一个不可阻挡的战士，并与你的朋友一起战斗。跟随着神秘的 Lotus 的指引，在广阔的星系中直面敌对的派系，提升你的战甲等级，建立一个具有毁灭性火力的军械库；并在这个惊心动魄，且拥有独特第三人称战斗体验的庞大开放世界中发挥你的真正潜力。",
+      "developer": "Digital Extremes",
+      "publisher": "Digital Extremes",
+      "releaseDate": "2013 年 3 月 25 日",
+      "genres": [
+        "动作",
+        "角色扮演",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "应用内购买",
+        "视角舒适度",
+        "可选颜色",
+        "自定义音量控制",
+        "无需应对快速反应事件",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "Steam 输入 API 支持",
+        "立体声",
+        "环绕声",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "可用 HDR"
+      ],
+      "tags": [
+        "动作",
+        "角色扮演",
+        "免费开玩",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 3949040,
+      "name": "我们到了吗？",
+      "hours": 7,
+      "lastPlayedAt": "2026-06-22T12:13:29.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3949040/cae24b4ed7f4531be51f0d63f785b7d253f92dc3/header.jpg?t=1789134289",
+      "link": "https://store.steampowered.com/app/3949040/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 9,
+        "total": 96,
+        "allUnlocked": false
+      },
+      "description": "一次在线合作把房车开回家的冒险，简约而不简单",
+      "developer": "Nuggets Entertainment",
+      "publisher": "Nuggets Entertainment",
+      "releaseDate": "2025 年 10 月 21 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "完全支持控制器",
+        "Steam 输入 API 支持",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "独立",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 1422450,
+      "name": "Deadlock",
+      "hours": 6,
+      "lastPlayedAt": "2026-08-22T01:59:31.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422450/aa249c5e8cc8f90941bd1dbdc311773cd1afe065/header.jpg?t=1790716179",
+      "link": "https://store.steampowered.com/app/1422450/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "《异锁》是一款处于开发早期阶段的多人游戏。",
+      "developer": "Valve",
+      "publisher": "Valve",
+      "releaseDate": "即将宣布",
+      "genres": [
+        "动作"
+      ],
+      "categories": [
+        "多人"
+      ],
+      "tags": [
+        "动作",
+        "多人"
+      ]
+    },
+    {
+      "appId": 275850,
+      "name": "No Man's Sky 无人深空",
+      "hours": 5,
+      "lastPlayedAt": "2025-02-26T22:21:11.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/710254da61a0ab50092d9b8a31155011e7f1fb34/header_alt_assets_27.jpg?t=1795617043",
+      "link": "https://store.steampowered.com/app/275850/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 4,
+        "total": 27,
+        "allUnlocked": false
+      },
+      "description": "《无人深空》是一款打破边界的科幻游戏，通过创新的随机生成技术，打造了一个无尽宇宙供玩家自由探索，玩家可以穿越星际、挖掘未知星球、建立基地并与神秘外星生物共生，每个探险家都将书写属于自己的宇宙传奇。",
+      "developer": "Hello Games",
+      "publisher": "Hello Games",
+      "releaseDate": "2016 年 8 月 12 日",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "定位控制器支持",
+        "已支持 VR",
+        "Steam 集换式卡牌",
+        "可调整文字大小",
+        "视角舒适度",
+        "聊天语音转文字",
+        "可选颜色",
+        "自定义音量控制",
+        "可调整难度",
+        "无需应对快速反应事件",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "随时保存",
+        "Steam 输入 API 支持",
+        "立体声",
+        "字幕选项",
+        "环绕声",
+        "Steam 云",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "可用 HDR",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 413420,
+      "name": "Danganronpa 2: Goodbye Despair",
+      "hours": 5,
+      "lastPlayedAt": "2026-04-19T07:47:37.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413420/header.jpg?t=1781085654",
+      "link": "https://store.steampowered.com/app/413420/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 2,
+        "total": 47,
+        "allUnlocked": false
+      },
+      "description": "Jabberwock Island—You and your classmates were ready for fun in the sun until Monokuma returned to restart his murderous game! Trapped in a kill-or-be-killed situation, your only hope rests in solving the island’s mysteries.",
+      "developer": "Spike Chunsoft Co., Ltd., Abstraction Games",
+      "publisher": "Spike Chunsoft Co., Ltd.",
+      "releaseDate": "2016 年 4 月 18 日",
+      "genres": [
+        "冒险"
+      ],
+      "categories": [
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "DUALSHOCK 控制器支持",
+        "Steam 云",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "家庭共享"
+      ],
+      "tags": [
+        "冒险",
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌"
+      ]
+    },
+    {
+      "appId": 438100,
+      "name": "VRChat",
+      "hours": 5,
+      "lastPlayedAt": "2026-02-05T18:31:38.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/438100/header.jpg?t=1795528802",
+      "link": "https://store.steampowered.com/app/438100/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "Join our growing community as you explore, play, and help craft the future of social VR. Create worlds and custom avatars. Welcome to VRChat.",
+      "developer": "VRChat Inc.",
+      "publisher": "VRChat Inc.",
+      "releaseDate": "2017 年 2 月 1 日",
+      "genres": [
+        "冒险",
+        "休闲",
+        "大型多人在线",
+        "模拟",
+        "体育",
+        "免费开玩",
+        "抢先体验"
+      ],
+      "categories": [
+        "多人",
+        "大型多人在线",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "跨平台多人",
+        "完全支持控制器",
+        "定位控制器支持",
+        "已支持 VR",
+        "应用内购买",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "家庭共享"
+      ],
+      "tags": [
+        "冒险",
+        "休闲",
+        "大型多人在线",
+        "模拟",
+        "体育",
+        "免费开玩",
+        "抢先体验",
+        "多人"
+      ]
+    },
+    {
+      "appId": 2273430,
+      "name": "苍翼：混沌效应",
+      "hours": 5,
+      "lastPlayedAt": "2026-02-04T08:59:45.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2273430/header_schinese.jpg?t=1793089517",
+      "link": "https://store.steampowered.com/app/2273430/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 13,
+        "total": 43,
+        "allUnlocked": false
+      },
+      "description": "超华丽动作战斗，极致畅爽连招！ 超多角色、超百种招式！这款独树一帜的动作Rogue游戏将带给你酣畅淋漓的超预期体验。",
+      "developer": "91Act",
+      "publisher": "91Act, Astrolabe Games",
+      "releaseDate": "2024 年 2 月 14 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "局域网合作",
+        "同屏/分屏合作",
+        "同屏/分屏",
+        "Steam 成就",
+        "完全支持控制器",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "独立",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 291550,
+      "name": "Brawlhalla",
+      "hours": 4,
+      "lastPlayedAt": "2025-01-07T00:29:32.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/9b8872bfc11df391e8eb3c1194a38a7bee4529e9/header_alt_assets_13.jpg?t=1795011072",
+      "link": "https://store.steampowered.com/app/291550/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 3,
+        "total": 65,
+        "allUnlocked": false
+      },
+      "description": "An epic platform fighter for up to 8 players online or local. Try casual free-for-alls, ranked matches, or invite friends to a private room. And it's free! Play cross-platform with millions of players on PlayStation, Xbox, Nintendo Switch, iOS, Android &amp; Steam! Frequent updates. Over sixty Legends.",
+      "developer": "Blue Mammoth Games",
+      "publisher": "Ubisoft",
+      "releaseDate": "2017 年 10 月 17 日",
+      "genres": [
+        "动作",
+        "独立",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "同屏/分屏玩家对战",
+        "合作",
+        "在线合作",
+        "同屏/分屏合作",
+        "同屏/分屏",
+        "跨平台多人",
+        "Steam 成就",
+        "Steam 集换式卡牌",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "部分支持控制器",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "远程同乐"
+      ],
+      "tags": [
+        "动作",
+        "独立",
+        "免费开玩",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 3081410,
+      "name": "《战地风云™ 6》Beta 公测",
+      "hours": 3,
+      "lastPlayedAt": "2025-08-09T08:11:12.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3081410/c1c6bd6faa26a30d88f5438b05d61645cfff65b9/header.jpg?t=1754319580",
+      "link": "https://store.steampowered.com/app/3081410/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "",
+      "developer": "",
+      "publisher": "",
+      "releaseDate": "2025 年 8 月 4 日",
+      "genres": [],
+      "categories": [],
+      "tags": []
+    },
+    {
+      "appId": 477160,
+      "name": "人类一败涂地 / Human Fall Flat",
+      "hours": 2,
+      "lastPlayedAt": "2025-08-22T11:04:22.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/477160/72ebb13093999896293a91a0ad3f9ce2501f1818/header_alt_assets_27_schinese.jpg?t=1793018738",
+      "link": "https://store.steampowered.com/app/477160/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 8,
+        "total": 155,
+        "allUnlocked": false
+      },
+      "description": "《人类一败涂地》是一款轻松搞笑的沙雕游戏，游戏的场景发生在飘渺的梦境之中。玩家既可以单机自闭，也可以最多八人联机一起欢畅。游戏支持的创意工坊，还可以让大家免费玩到不计其数的高质量玩家关卡和皮肤。游戏支持中文。",
+      "developer": "No Brakes Games",
+      "publisher": "Curve Games",
+      "releaseDate": "2016 年 7 月 22 日",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "同屏/分屏合作",
+        "同屏/分屏",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "可选颜色",
+        "自定义音量控制",
+        "可以仅用键盘",
+        "无需应对快速反应事件",
+        "立体声",
+        "环绕声",
+        "Steam 云",
+        "统计数据",
+        "在电视上远程畅玩",
+        "远程同乐",
+        "家庭共享"
+      ],
+      "tags": [
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 616720,
+      "name": "Live2DViewerEX",
+      "hours": 2,
+      "lastPlayedAt": "2026-04-19T11:05:35.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/616720/header.jpg?t=1774006834",
+      "link": "https://store.steampowered.com/app/616720/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "最好的跨平台Live2D解决方案，三种显示模式（壁纸 / 桌面 / 桌面窗口），多种平台（Windows / MacOS / Android / iOS），自带高精度面部捕捉，以及各种丰富的功能",
+      "developer": "Pavo Studio",
+      "publisher": "Pavo Studio",
+      "releaseDate": "2021 年 12 月 31 日",
+      "genres": [
+        "动画制作和建模",
+        "实用工具"
+      ],
+      "categories": [
+        "Steam 创意工坊"
+      ],
+      "tags": [
+        "动画制作和建模",
+        "实用工具",
+        "Steam 创意工坊"
+      ]
+    },
+    {
+      "appId": 1071870,
+      "name": "知只大冒险",
+      "hours": 2,
+      "lastPlayedAt": "2025-02-05T15:35:15.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1071870/5c2273ddd1ce09fbd47fb7fb67076bc15205fa88/header_schinese.jpg?t=1793866644",
+      "link": "https://store.steampowered.com/app/1071870/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 1,
+        "total": 15,
+        "allUnlocked": false
+      },
+      "description": "《biped》是一个具有物理特性的合作冒险游戏。 游戏中，你和伙伴将扮演“阿古”和“茜拉”，两个双足外星机器人，并在地球上展开有趣又燃情的大冒险。你们将前往一个个景色迥异的秘境，相互配合相互帮助，解开谜题克服挑战，重新点起照亮星空航路的地球灯塔！",
+      "developer": "NEXT Studios",
+      "publisher": "NEXT Studios, META Publishing",
+      "releaseDate": "2020 年 3 月 26 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟",
+        "体育",
+        "策略"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "同屏/分屏合作",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "Steam 创意工坊",
+        "自定义音量控制",
+        "可以仅用鼠标",
+        "无需应对快速反应事件",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "立体声",
+        "Steam 云",
+        "包含关卡编辑器",
+        "在手机上远程畅玩",
+        "在电视上远程畅玩",
+        "远程同乐",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟",
+        "体育",
+        "策略",
+        "单人"
+      ]
+    },
+    {
+      "appId": 1568590,
+      "name": "Goose Goose Duck",
+      "hours": 2,
+      "lastPlayedAt": "2026-10-30T18:03:19.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1568590/header.jpg?t=1778102536",
+      "link": "https://store.steampowered.com/app/1568590/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 0,
+        "total": 38,
+        "allUnlocked": false
+      },
+      "description": "Goose Goose Duck 是一款最多支持16名玩家的社交推理游戏。玩家被分成不同的小组，每个小组都有各自的目标。完成团队的目标即可获胜！",
+      "developer": "Gaggle Studios, Inc.",
+      "publisher": "Gaggle Studios, Inc.",
+      "releaseDate": "2021 年 10 月 3 日",
+      "genres": [
+        "休闲",
+        "独立",
+        "大型多人在线",
+        "策略",
+        "免费开玩"
+      ],
+      "categories": [
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "应用内购买",
+        "家庭共享"
+      ],
+      "tags": [
+        "休闲",
+        "独立",
+        "大型多人在线",
+        "策略",
+        "免费开玩",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 1799370,
+      "name": "Flash Party",
+      "hours": 2,
+      "lastPlayedAt": "2026-07-15T18:57:28.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1799370/header.jpg?t=1716944349",
+      "link": "https://store.steampowered.com/app/1799370/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "真格斗，更良心！派对之星再次开启大版本更新：全新多彩贴纸、每周免费英雄、社区赛奖杯墙……欢乐又刺激的格斗派对仍在继续！ 派对之星是一款免费游玩的跨平台格斗游戏，包含超过20名风格各异的角色、多种模式、持续更新的主题赛季、和竞争激烈的巅峰竞技场！",
+      "developer": "XD",
+      "publisher": "XD",
+      "releaseDate": "2023 年 1 月 9 日",
+      "genres": [
+        "动作",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "同屏/分屏玩家对战",
+        "同屏/分屏",
+        "跨平台多人",
+        "应用内购买",
+        "部分支持控制器",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "免费开玩",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 2709570,
+      "name": "Supermarket Together",
+      "hours": 2,
+      "lastPlayedAt": "2025-03-02T04:55:41.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2709570/header.jpg?t=1770930541",
+      "link": "https://store.steampowered.com/app/2709570/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 2,
+        "total": 55,
+        "allUnlocked": false
+      },
+      "description": "多人超市已免费登陆您的社区！储备您的店铺空间、解锁特权和特许经营权、雇佣员工或追捕那些讨厌的商店扒手。玩家越多，行动越多！",
+      "developer": "DeadDevsTellNoLies",
+      "publisher": "DeadDevsTellNoLies",
+      "releaseDate": "2024 年 8 月 9 日",
+      "genres": [
+        "休闲",
+        "独立",
+        "模拟",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "Steam 成就",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "休闲",
+        "独立",
+        "模拟",
+        "免费开玩",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 304930,
+      "name": "Unturned",
+      "hours": 1,
+      "lastPlayedAt": "2026-02-28T00:19:03.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304930/161ec2d6ace8a03afdb7a423510ff8f7d8b301ba/header.jpg?t=1783436894",
+      "link": "https://store.steampowered.com/app/304930/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 1,
+        "total": 95,
+        "allUnlocked": false
+      },
+      "description": "Unturned is an open-world zombie survival sandbox game. As one of the few not yet turned, you must fight to remain among the living.",
+      "developer": "Smartly Dressed Games",
+      "publisher": "Smartly Dressed Games",
+      "releaseDate": "2017 年 7 月 7 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "局域网玩家对战",
+        "合作",
+        "在线合作",
+        "局域网合作",
+        "Steam 成就",
+        "Steam 集换式卡牌",
+        "Steam 创意工坊",
+        "应用内购买",
+        "视角舒适度",
+        "自定义音量控制",
+        "可调整难度",
+        "无需应对快速反应事件",
+        "立体声",
+        "Steam 云",
+        "已启用 Valve 反作弊保护",
+        "统计数据",
+        "包含关卡编辑器",
+        "在平板上远程畅玩",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "免费开玩",
+        "单人",
+        "多人",
+        "玩家对战"
+      ]
+    },
+    {
+      "appId": 386940,
+      "name": "超级鸡马",
+      "hours": 1,
+      "lastPlayedAt": "2025-12-12T13:16:33.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/header.jpg?t=1765298731",
+      "link": "https://store.steampowered.com/app/386940/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 2,
+        "total": 31,
+        "allUnlocked": false
+      },
+      "description": "Ultimate Chicken Horse 是一款由玩家自行创作关卡的互动游戏，在想方设法妨碍对手到达终点的同时，也不要栽在自己设下的陷阱和障碍面前。",
+      "developer": "Clever Endeavour Games",
+      "publisher": "Clever Endeavour Games",
+      "releaseDate": "2016 年 3 月 4 日",
+      "genres": [
+        "动作",
+        "休闲",
+        "独立"
+      ],
+      "categories": [
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "同屏/分屏玩家对战",
+        "合作",
+        "在线合作",
+        "同屏/分屏合作",
+        "同屏/分屏",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "Steam 云",
+        "包含关卡编辑器",
+        "在电视上远程畅玩",
+        "远程同乐",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "休闲",
+        "独立",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "同屏/分屏玩家对战"
+      ]
+    },
+    {
+      "appId": 578080,
+      "name": "PUBG: BATTLEGROUNDS",
+      "hours": 1,
+      "lastPlayedAt": "2026-06-18T05:40:42.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578080/841ea38bc58cabb70aef65365cf50bc2d79329d9/header.jpg?t=1792718193",
+      "link": "https://store.steampowered.com/app/578080/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 4,
+        "total": 37,
+        "allUnlocked": false
+      },
+      "description": "《PUBG》，这款引领战术竞技热潮、紧张刺激的胜者为王射击游戏，现已开放免费游玩！在丰富多变的地图中降落，搜寻独特武器和物资，在不断缩小的安全区中求生，每个转角都可能是你的末路。",
+      "developer": "PUBG Corporation",
+      "publisher": "KRAFTON, Inc.",
+      "releaseDate": "2017 年 12 月 21 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "大型多人在线",
+        "免费开玩"
+      ],
+      "categories": [
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "自定义音量控制",
+        "立体声",
+        "环绕声",
+        "部分支持控制器",
+        "统计数据",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "大型多人在线",
+        "免费开玩",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "自定义音量控制"
+      ]
+    },
+    {
+      "appId": 843380,
+      "name": "超级动物大逃杀",
+      "hours": 1,
+      "lastPlayedAt": "2025-02-10T20:10:30.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/843380/17701fe1f209bcbb2489a46b167998bb4253a59e/header_alt_assets_23.jpg?t=1793221475",
+      "link": "https://store.steampowered.com/app/843380/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 0,
+        "total": 13,
+        "allUnlocked": false
+      },
+      "description": "欢迎体验最轻松地干掉朋友的游戏！《超级动物大逃杀》是一款 64 人在线的上帝视角 2D 大逃杀游戏，游戏中可爱又凶猛的动物们将激烈的张牙舞爪，用机枪扫射四周。战斗结束后，你还可以前往超级动物世界放松身心，体验钓鱼、仓鼠球竞赛，完成剧情委托，等待下一场生死决斗的到来",
+      "developer": "Pixile",
+      "publisher": "Pixile",
+      "releaseDate": "2021 年 8 月 26 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "大型多人在线",
+        "免费开玩"
+      ],
+      "categories": [
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "应用内购买",
+        "Steam 云",
+        "统计数据",
+        "在电视上远程畅玩",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "大型多人在线",
+        "免费开玩",
+        "多人",
+        "玩家对战"
+      ]
+    },
+    {
+      "appId": 1230140,
+      "name": "ATRI -My Dear Moments-",
+      "hours": 1,
+      "lastPlayedAt": "2026-08-05T06:36:32.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1230140/header.jpg?t=1761759369",
+      "link": "https://store.steampowered.com/app/1230140/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "「在日渐沉没的世界里，我找到了你。」在不远的未来，海平面原因不明地急速上升，导致了地表多数都沉入海中。在一个逐渐沉入海中的平和小镇，属于少年和机器人少女的难忘夏日就这么开始了——",
+      "developer": "Frontwing, 枕",
+      "publisher": "ANIPLEX.EXE",
+      "releaseDate": "2020 年 6 月 18 日",
+      "genres": [
+        "冒险",
+        "休闲"
+      ],
+      "categories": [
+        "单人",
+        "Steam 集换式卡牌",
+        "家庭共享"
+      ],
+      "tags": [
+        "冒险",
+        "休闲",
+        "单人",
+        "Steam 集换式卡牌",
+        "家庭共享"
+      ]
+    },
+    {
+      "appId": 2258800,
+      "name": "元炁 playtest",
+      "hours": 1,
+      "lastPlayedAt": "2025-07-11T23:27:04.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2258800/56686ca3ea1b72d0e50d8b8ef3e7b238f7353bea/header.jpg?t=1760421663",
+      "link": "https://store.steampowered.com/app/2258800/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "",
+      "developer": "",
+      "publisher": "",
+      "releaseDate": "2025 年 10 月 13 日",
+      "genres": [],
+      "categories": [],
+      "tags": []
+    },
+    {
+      "appId": 3064370,
+      "name": "Dark Hours: Prologue",
+      "hours": 1,
+      "lastPlayedAt": "2025-11-27T03:45:52.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3064370/bb714006813574d21467e5d32950c3b3d084fb58/header.jpg?t=1792485115",
+      "link": "https://store.steampowered.com/app/3064370/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "《至暗时刻：序幕》是一款支持 1-4 人游玩的免费联机生存类恐怖游戏。一起灵异事件扰乱了你们的盗窃行动，致使你的偷盗队伍与一个怪物困在一起。忘掉原本的计划和任务，如今活命要紧！通过探索与合作寻找出路，或是躲藏起来等待天明。",
+      "developer": "Piece of Cake studios",
+      "publisher": "Piece of Cake studios, Kepler Ghost",
+      "releaseDate": "2024 年 7 月 18 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "部分支持控制器",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "免费开玩",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 4465480,
+      "name": "Counter-Strike:Global Offensive",
+      "hours": 1,
+      "lastPlayedAt": "2026-03-18T10:54:30.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4465480/a7ec167096e887d775d775fbb8b7b5efc4186291/header.jpg?t=1774635693",
+      "link": "https://store.steampowered.com/app/4465480/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "《反恐精英：全球攻势》（CS:GO）在团队竞技游戏模式的基础上加以开发，这一模式自 20 多年前发布以来一直引领至今。 CS:GO 的特色是全新的地图、人物、武器以及最新版本的 CS 经典内容（de_dust2 等）。",
+      "developer": "Valve",
+      "publisher": "Valve",
+      "releaseDate": "2012 年 8 月 21 日",
+      "genres": [
+        "动作",
+        "免费开玩"
+      ],
+      "categories": [
+        "多人",
+        "跨平台多人"
+      ],
+      "tags": [
+        "动作",
+        "免费开玩",
+        "多人",
+        "跨平台多人"
+      ]
+    },
+    {
+      "appId": 286690,
+      "name": "地铁2033 重制版",
+      "hours": 0,
+      "lastPlayedAt": "2025-04-15T21:30:29.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286690/header.jpg?t=1792681167",
+      "link": "https://store.steampowered.com/app/286690/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 0,
+        "total": 49,
+        "allUnlocked": false
+      },
+      "description": "2013年，末日灾难摧毁了这个世界，几乎消灭了所有人类，并将地球表面变成了充满污染的废土。寥寥可数的幸存者前往莫斯科地底深处避难，人类文明也因此进入新的黑暗时代。现在，时间来到2033年。",
+      "developer": "4A Games",
+      "publisher": "Deep Silver",
+      "releaseDate": "2014 年 8 月 27 日",
+      "genres": [
+        "动作"
+      ],
+      "categories": [
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "单人",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 集换式卡牌"
+      ]
+    },
+    {
+      "appId": 359550,
+      "name": "彩虹六号：围攻",
+      "hours": 0,
+      "lastPlayedAt": "2025-06-10T18:34:44.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/1c7b1ea3405a69c54429e2aa3dc31f3cbbeaa456/header_alt_assets_28.jpg?t=1792001976",
+      "link": "https://store.steampowered.com/app/359550/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 0,
+        "total": 48,
+        "allUnlocked": false
+      },
+      "description": "《彩虹六号：围攻》是一款精英团队战术射击游戏，高超的策略和行动力是制胜关键。",
+      "developer": "Ubisoft Montreal",
+      "publisher": "Ubisoft",
+      "releaseDate": "2015 年 12 月 1 日",
+      "genres": [
+        "动作",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "完全支持控制器",
+        "Steam 集换式卡牌",
+        "应用内购买",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩"
+      ],
+      "tags": [
+        "动作",
+        "免费开玩",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 442070,
+      "name": "Drawful 2",
+      "hours": 0,
+      "lastPlayedAt": "2024-08-04T09:42:09.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/442070/header.jpg?t=1728584390",
+      "link": "https://store.steampowered.com/app/442070/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 0,
+        "total": 10,
+        "allUnlocked": false
+      },
+      "description": "For 3-8 players and an audience of thousands! Your phones or tablets are your controllers! The game of terrible drawings and hilariously wrong answers.",
+      "developer": "Jackbox Games, Inc.",
+      "publisher": "Jackbox Games, Inc.",
+      "releaseDate": "2016 年 6 月 20 日",
+      "genres": [
+        "休闲",
+        "独立",
+        "策略"
+      ],
+      "categories": [
+        "多人",
+        "玩家对战",
+        "同屏/分屏玩家对战",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 云",
+        "在手机上远程畅玩",
+        "在平板上远程畅玩",
+        "在电视上远程畅玩",
+        "远程同乐",
+        "家庭共享"
+      ],
+      "tags": [
+        "休闲",
+        "独立",
+        "策略",
+        "多人",
+        "玩家对战",
+        "同屏/分屏玩家对战",
+        "Steam 成就"
+      ]
+    },
+    {
+      "appId": 714010,
+      "name": "Aimlabs",
+      "hours": 0,
+      "lastPlayedAt": "2026-05-01T12:32:52.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/714010/d5e9221e92990e5736994f070ffcd7c4e3af9345/header.jpg?t=1795555692",
+      "link": "https://store.steampowered.com/app/714010/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 2,
+        "total": 114,
+        "allUnlocked": false
+      },
+      "description": "Aimlabs是超过5,000万玩家信赖的首选练枪工具，从刚接触FPS的新手到职业电竞选手都在使用。基于科学研究的瞄准分析能够找出你的薄弱项，帮助你提升各类FPS 游戏所需的核心技巧。通过海量训练场景完成热身，在实战中稳步上分！",
+      "developer": "Statespace",
+      "publisher": "Statespace",
+      "releaseDate": "2023 年 6 月 16 日",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "合作",
+        "Steam 成就",
+        "完全支持控制器",
+        "Steam 创意工坊",
+        "应用内购买",
+        "Steam 云",
+        "统计数据",
+        "Steam 排行榜",
+        "包含关卡编辑器",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟",
+        "免费开玩",
+        "单人",
+        "多人"
+      ]
+    },
+    {
+      "appId": 1173010,
+      "name": "夏末盛开的花",
+      "hours": 0,
+      "lastPlayedAt": "2026-04-06T13:32:27.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1173010/579f56181afbc9024bcd1fd5848d622d1e1dc090/header_schinese.jpg?t=1774023090",
+      "link": "https://store.steampowered.com/app/1173010/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 1,
+        "total": 9,
+        "allUnlocked": false
+      },
+      "description": "在离暑假还有几天的某一天，一名少女突然出现在我面前。自称是幽灵的少女，毫无缘由地拜托我帮她解脱。通过她眼中所见的死亡之色，我开始追踪幽灵少女的过去，但不知为何，少女不但没有渐渐接近死亡，反而开始融入到我的日常中……",
+      "developer": "MidnightWorks",
+      "publisher": "PsychoFlux Entertainment",
+      "releaseDate": "2021 年 2 月 26 日",
+      "genres": [
+        "休闲",
+        "独立"
+      ],
+      "categories": [
+        "单人",
+        "Steam 成就",
+        "Steam 集换式卡牌",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "tags": [
+        "休闲",
+        "独立",
+        "单人",
+        "Steam 成就",
+        "Steam 集换式卡牌",
+        "Steam 云"
+      ]
+    },
+    {
+      "appId": 1938090,
+      "name": "使命召唤®",
+      "hours": 0,
+      "lastPlayedAt": "2025-08-29T02:48:01.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/1f9949d97579ff1effbb97bedac5f5b1900bf947/header_schinese.jpg?t=1794591176",
+      "link": "https://store.steampowered.com/app/1938090/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 0,
+        "total": 175,
+        "allUnlocked": false
+      },
+      "description": "使命召唤®体验支持《现代战争® 4》、《黑色行动 7》和《使命召唤®：战争地带™》。",
+      "developer": "Treyarch, Raven Software, Beenox, High Moon Studios, Sledgehammer Games, Infinity Ward, Activision Shanghai, Demonware",
+      "publisher": "Activision",
+      "releaseDate": "2022 年 10 月 27 日",
+      "genres": [
+        "动作"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战",
+        "合作",
+        "在线合作",
+        "跨平台多人",
+        "Steam 成就",
+        "完全支持控制器",
+        "支持字幕",
+        "应用内购买",
+        "可调整文字大小",
+        "视角舒适度",
+        "可选颜色",
+        "自定义音量控制",
+        "无需应对快速反应事件",
+        "DUALSHOCK 控制器支持",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "DualSense 控制器支持",
+        "立体声",
+        "字幕选项",
+        "环绕声",
+        "可用 HDR"
+      ],
+      "tags": [
+        "动作",
+        "单人",
+        "多人",
+        "玩家对战",
+        "线上玩家对战"
+      ]
+    },
+    {
+      "appId": 2076350,
+      "name": "蜀山：初章 Playtest",
+      "hours": 0,
+      "lastPlayedAt": null,
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2076350/header.jpg?t=1680881686",
+      "link": "https://store.steampowered.com/app/2076350/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "",
+      "developer": "",
+      "publisher": "",
+      "releaseDate": "2022 年 7 月 6 日",
+      "genres": [],
+      "categories": [],
+      "tags": []
+    },
+    {
+      "appId": 2543510,
+      "name": "枪途末路",
+      "hours": 0,
+      "lastPlayedAt": null,
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2543510/5513388cf90c3fe0aeb20e864490ee1f41595cdd/header_schinese.jpg?t=1772628586",
+      "link": "https://store.steampowered.com/app/2543510/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 0,
+        "total": 79,
+        "allUnlocked": false
+      },
+      "description": "《枪途末路》是一款支持1-4名玩家在线合作的roguelite游戏。你将扮演一群全副武装的“末日准备者”，在疯狂的变种人手中夺回这个支离破碎的世界——但请小心，这些家伙们也在不断琢磨新的方法来杀死你。",
+      "developer": "Game Swing",
+      "publisher": "Ghost Ship Publishing",
+      "releaseDate": "2025 年 8 月 7 日",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "Steam 成就",
+        "Steam 集换式卡牌",
+        "视角舒适度",
+        "自定义音量控制",
+        "可调整难度",
+        "DUALSHOCK 控制器支持",
+        "DualSense 控制器支持",
+        "立体声",
+        "环绕声",
+        "部分支持控制器",
+        "Steam 云",
+        "Steam 排行榜",
+        "家庭共享"
+      ],
+      "tags": [
+        "动作",
+        "独立",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 2744880,
+      "name": "Climber Animals: Together",
+      "hours": 0,
+      "lastPlayedAt": "2026-03-28T10:36:41.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2744880/42f90b9a6946a3f0eb3165a44e67d802fc500b01/header.jpg?t=1793754506",
+      "link": "https://store.steampowered.com/app/2744880/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "achievement": {
+        "unlocked": 4,
+        "total": 12,
+        "allUnlocked": false
+      },
+      "description": "Climber Animals是一款面向1-8名玩家的具有挑战性和动态性的跑酷游戏。在这款游戏中，克服障碍物与朋友们一起攀登至顶端。如果你跌落，你的进度将丢失，必须重新开始。保持平衡，克服这个充满挑战的攀登，并与你的朋友们竞争达到顶峰。",
+      "developer": "Devotion Interactive",
+      "publisher": "Devotion Interactive",
+      "releaseDate": "2024 年 3 月 22 日",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "合作",
+        "在线合作",
+        "Steam 成就",
+        "Steam 集换式卡牌",
+        "应用内购买",
+        "Steam 排行榜",
+        "家庭共享"
+      ],
+      "tags": [
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟",
+        "单人",
+        "多人",
+        "合作",
+        "在线合作"
+      ]
+    },
+    {
+      "appId": 2828500,
+      "name": "The Jackbox Megapicker",
+      "hours": 0,
+      "lastPlayedAt": null,
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2828500/header.jpg?t=1727288083",
+      "link": "https://store.steampowered.com/app/2828500/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "The Jackbox Megapicker is a game launcher for all of your Jackbox games. This free bit of software will allow you to launch all owned games from one convenient location. This means that you will no longer need to switch between Party Packs to start playing the games you love most.",
+      "developer": "Jackbox Games, Inc.",
+      "publisher": "Jackbox Games, Inc.",
+      "releaseDate": "2024 年 7 月 29 日",
+      "genres": [
+        "免费开玩",
+        "实用工具"
+      ],
+      "categories": [],
+      "tags": [
+        "免费开玩",
+        "实用工具"
+      ]
+    },
+    {
+      "appId": 3678840,
+      "name": "Sapphire",
+      "hours": 0,
+      "lastPlayedAt": "2025-10-06T05:02:15.000Z",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3678840/ad6363319f75c758f1757e656f63738fbf8ef005/header.jpg?t=1758140141",
+      "link": "https://store.steampowered.com/app/3678840/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "backlog",
+      "description": "Sapphire 为BiliBili up：诗音种下的土豆 独立开发的一款 适用于Windows 的桌面美化软件，起源于开源软件，支持现代特性的异形图标、图片封面、分类收纳、桌面多页、动画交互、高度自定义等。 自定义你的桌面布局，包括行列数、边距等。 你可以使用Sapphire自定义图标的显示效果，为其添加自定义的图片，设置自定义大小、自定义圆角或者磁贴风格。 针对Steam库游戏拥有自动优化显示。 一屏多页，分隔出各个独立空间。 全场景动画效果覆盖。 使用格子、Dock进行收纳，类似移动端大文件夹。",
+      "developer": "Sionspota",
+      "publisher": "Sionspota",
+      "releaseDate": "2025 年 9 月 13 日",
+      "genres": [
+        "独立",
+        "实用工具"
+      ],
+      "categories": [],
+      "tags": [
+        "独立",
+        "实用工具"
+      ]
+    },
+    {
+      "appId": 2441590,
+      "name": "Ark：Release",
+      "hours": 0,
+      "lastPlayedAt": null,
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2441590/2977e70f27b43320602099875d62672e55543984/header.jpg?t=1788855125",
+      "link": "https://store.steampowered.com/app/2441590/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "wishlist",
+      "description": "《明日方舟-释放》是明日方舟IP的一款同人游戏，选择自己的干员参加大帝的街头格斗赛去用多种多样的强力技能击败眼前的敌人，明日方舟的另一种游戏呈现。",
+      "developer": "ocean mirror game",
+      "publisher": "ocean mirror game",
+      "releaseDate": "即将推出",
+      "tags": [
+        "动作",
+        "免费开玩",
+        "单人",
+        "多人",
+        "玩家对战",
+        "局域网玩家对战"
+      ],
+      "genres": [
+        "动作",
+        "免费开玩"
+      ],
+      "categories": [
+        "单人",
+        "多人",
+        "玩家对战",
+        "局域网玩家对战",
+        "同屏/分屏玩家对战",
+        "合作",
+        "局域网合作",
+        "同屏/分屏合作",
+        "同屏/分屏",
+        "远程同乐",
+        "家庭共享"
+      ]
+    },
+    {
+      "appId": 3751230,
+      "name": "超级枪弹辩驳２×２",
+      "hours": 0,
+      "lastPlayedAt": null,
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751230/0a4de8c1af1b7593eb8f700236c26901dbdf9c50/header_schinese.jpg?t=1794808061",
+      "link": "https://store.steampowered.com/app/3751230/",
+      "platform": "PC",
+      "category": "steam",
+      "status": "wishlist",
+      "description": "造訪賈巴沃克島的學生們，因為黑白熊的陰謀而被迫進行自相殘殺，不得不展開班級審判以找出犯人。駁倒對方發言中的矛盾，在高速推理動作遊戲中揭穿殺人事件的真相！同步收錄全新故事與原作劇情的雙份體驗！",
+      "developer": "Gemdrops, Inc.",
+      "publisher": "Spike Chunsoft Co., Ltd.",
+      "releaseDate": "2027 年 1 月 13 日",
+      "tags": [
+        "冒险",
+        "单人",
+        "Steam 云",
+        "家庭共享"
+      ],
+      "genres": [
+        "冒险"
+      ],
+      "categories": [
+        "单人",
+        "Steam 云",
+        "家庭共享"
+      ]
+    }
+  ]
+}

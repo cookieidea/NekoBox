@@ -74,6 +74,8 @@ export const steamConfig: SteamConfig = withUserConfig("steam", {
 		delayMs: 0,
 		/** 详情语言 */
 		language: "schinese",
+		/** 查询地区；国区独占游戏只在 cc=cn 下返回详情 */
+		countryCode: "cn",
 	},
 
 	snapshot: {
@@ -191,6 +193,8 @@ export function resolveSteamOptions(
 			delayMs: Math.floor(positiveNumber(details.delayMs, 0)),
 			language:
 				String(details.language ?? "schinese").trim() || "schinese",
+			countryCode:
+				String(details.countryCode ?? "cn").trim().toLowerCase() || "cn",
 		},
 	};
 }

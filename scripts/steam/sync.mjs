@@ -100,8 +100,7 @@ function toSnapshotGame(game, options) {
  * 走 `store.steampowered.com/api/appdetails`，免 API Key，且在国内线路通常可达
  * （`api.steampowered.com` 往往不可达）。失败返回 null，由调用方回退到库接口的字段。
  */
-async function fetchAppDetails(appId, language) {
-	const url = `${STEAM_STORE_BASE}/api/appdetails?appids=${appId}&l=${encodeURIComponent(language)}`;
+async function fetchAppDetailsOnce(url, appId) {
 	try {
 		const payload = await fetchJson(url, `appdetails ${appId}`);
 		const entry = payload?.[String(appId)];
@@ -135,6 +134,25 @@ async function fetchAppDetails(appId, language) {
 	}
 }
 
+/**
+ * 拉取商店详情。
+ *
+ * 国区独占的游戏（如「派对之星」2339300）只有在 `cc=cn` 时才返回数据，
+ * 而按服务器出口 IP 的默认地区查询会得到 success:false。因此先按配置的
+ * `countryCode` 查一次，失败再退回「不指定地区」，两头都覆盖。
+ */
+async function fetchAppDetails(appId, language, countryCode) {
+	const base = `${STEAM_STORE_BASE}/api/appdetails?appids=${appId}&l=${encodeURIComponent(language)}`;
+	const candidates = countryCode
+		? [`${base}&cc=${encodeURIComponent(countryCode)}`, base]
+		: [base];
+	for (const url of candidates) {
+		const detail = await fetchAppDetailsOnce(url, appId);
+		if (detail) return detail;
+	}
+	return null;
+}
+
 function sleep(ms) {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -162,7 +180,11 @@ async function enrichWithDetails(games, options, previousDetails) {
 			continue;
 		}
 
-		const detail = await fetchAppDetails(game.appId, options.details.language);
+		const detail = await fetchAppDetails(
+			game.appId,
+			options.details.language,
+			options.details.countryCode,
+		);
 		if (detail) {
 			Object.assign(game, detail);
 			fetched += 1;
@@ -381,7 +403,11 @@ async function main() {
 		if (pending.length > 0) log(`愿望单：${pending.length} 款待补全`);
 		for (let index = 0; index < pending.length; index += 1) {
 			const appId = pending[index];
-			const detail = await fetchAppDetails(appId, options.details.language);
+			const detail = await fetchAppDetails(
+				appId,
+				options.details.language,
+				options.details.countryCode,
+			);
 			wishlistGames.push({
 				appId,
 				name: detail?.name || `App ${appId}`,

@@ -26,6 +26,20 @@ const steamOptions = resolveSteamOptions(steamConfig);
 const manualGames = resolveGamesData(gamesConfig);
 const mergedGames = mergeSteamFirst(manualGames, loadSteamGames(steamOptions));
 
+// 展示顺序：正在玩和通关优先，吃灰其次，愿望单垫底。
+// Array.prototype.sort 是稳定排序，所以同一状态内保留各自的原始顺序
+// （Steam 条目按 display.sortBy 排好，手写条目保持 games.ts 里的定义顺序）。
+const STATUS_DISPLAY_ORDER: Record<string, number> = {
+	playing: 0,
+	completed: 1,
+	backlog: 2,
+	wishlist: 3,
+};
+mergedGames.sort(
+	(a, b) =>
+		(STATUS_DISPLAY_ORDER[a.status] ?? 9) - (STATUS_DISPLAY_ORDER[b.status] ?? 9),
+);
+
 // 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
 // /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
 const items = await Promise.all(

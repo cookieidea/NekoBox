@@ -45,6 +45,12 @@ export interface SteamDetailsConfig {
 	delayMs?: number;
 	/** 详情语言，例如 schinese / english / japanese */
 	language?: string;
+	/**
+	 * 查询地区码（Steam 的 cc 参数），默认 "cn"。
+	 * 国区独占的游戏（如「派对之星」）只有在 cc=cn 时才返回详情；
+	 * 若该地区查不到，会自动回退到「不指定地区」再试一次。
+	 */
+	countryCode?: string;
 }
 
 export interface SteamStatusRulesConfig {

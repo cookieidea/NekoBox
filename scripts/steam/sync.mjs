@@ -175,7 +175,13 @@ async function enrichWithDetails(games, options, previousDetails) {
 		const game = targets[index];
 		const cached = previousDetails.get(game.appId);
 		if (cached?.description) {
-			Object.assign(game, cached);
+			// 只复用「详情」字段。时长、上次游玩、封面、状态必须用本次
+			// GetOwnedGames 拉到的新值——整对象 assign 会把旧时长写回去。
+			game.description = cached.description;
+			game.developer = cached.developer ?? game.developer;
+			game.publisher = cached.publisher;
+			game.releaseDate = cached.releaseDate;
+			game.tags = Array.isArray(cached.tags) ? cached.tags : [];
 			reused += 1;
 			continue;
 		}

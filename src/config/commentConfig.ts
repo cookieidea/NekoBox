@@ -75,6 +75,10 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		inputPosition: "bottom",
 		/** 明暗两套 giscus 主题（giscus 主题键或自定义主题 CSS URL），跟随站点明暗切换 */
 		theme: { light: "light", dark: "dark" },
+		// 让 theme 指向的自定义 CSS 跟随站点实时配色：取回 CSS 后用站点当前的
+		// --mc-* 令牌替换其中的 :root 令牌块，再以 data: URL 交给 giscus。
+		// 仅当 theme 是 http(s) URL 时生效；关闭时不产生任何请求。
+		dynamicTheme: false,
 		/** 评论语言："auto"（跟随站点）| giscus 语言码（如 "zh-CN"、"en"） */
 		lang: "auto",
 		/** giscus client.js 地址；自托管 giscus 时替换为自有地址 */

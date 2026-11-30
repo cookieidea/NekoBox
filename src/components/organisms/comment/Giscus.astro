@@ -139,6 +139,7 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 	data-giscus-theme-dark={config.theme.dark}
 	data-giscus-lang={resolvedLang}
 	data-giscus-lazy={lazy ? "true" : "false"}
+	data-giscus-dynamic-theme={config.dynamicTheme ? "true" : "false"}
 >
 	<!-- 初始加载指示：复用 M3E 原子组件，进入视口/挂载后由 :has() 隐藏 -->
 	<div class="giscus-skeleton" role="status">
@@ -193,6 +194,149 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		}
 	}
 
+	// ── 动态配色 ────────────────────────────────────────────────────
+	// 站点配色由运行时的 HCT 引擎计算，而 giscus 只接受一个静态样式表 URL。
+	// 这里在两者之间搭桥：取回 theme 指向的 CSS，把它 `:root` 里的令牌块换成
+	// 站点当前的 --mc-* 值，再以 data: URL（不绑定 origin，可跨域加载）交给 giscus。
+	// 站点改色相、配色风格或明暗时都重新推一次，评论区随之变化。
+	// 关闭 dynamicTheme 或 theme 不是 http(s) URL 时，这条链路完全不走。
+	const THEME_TOKEN_SOURCES: Record<string, string> = {
+		canvas: "--mc-surface",
+		"canvas-overlay": "--mc-surface-container-lowest",
+		"canvas-inset": "--mc-surface-container",
+		"canvas-subtle": "--mc-surface-container-low",
+		fg: "--mc-on-surface",
+		"fg-muted": "--mc-on-surface-variant",
+		"fg-subtle": "--mc-outline",
+		border: "--mc-outline-variant",
+		"border-muted": "--mc-surface-variant",
+		primary: "--mc-primary",
+		"primary-container": "--mc-primary-container",
+		"on-primary": "--mc-on-primary",
+		"accent-hover": "--mc-primary-dim",
+		danger: "--mc-error",
+		"danger-container": "--mc-error-container",
+	};
+
+	const themeCssCache = new Map<string, Promise<string>>();
+
+	function readThemeTokens(): Record<string, string> {
+		const computed = getComputedStyle(document.documentElement);
+		const tokens: Record<string, string> = {};
+		for (const [name, cssVar] of Object.entries(THEME_TOKEN_SOURCES)) {
+			const value = computed.getPropertyValue(cssVar).trim();
+			if (value) tokens[name] = value;
+		}
+		return tokens;
+	}
+
+	/** 令牌指纹：用于判断站点的配色是否真的变了，避免无谓的重推。 */
+	function themeTokenSignature(): string {
+		const computed = getComputedStyle(document.documentElement);
+		return Object.values(THEME_TOKEN_SOURCES)
+			.map((cssVar) => computed.getPropertyValue(cssVar).trim())
+			.join("|");
+	}
+
+	function renderTokenBlock(isDark: boolean): string {
+		const tokens = readThemeTokens();
+		const lines = [":root {", `  color-scheme: ${isDark ? "dark" : "light"};`];
+		for (const [name, value] of Object.entries(tokens)) {
+			lines.push(`  --shirone-${name}: ${value};`);
+		}
+		lines.push("}");
+		return lines.join("\n");
+	}
+
+	function toCssDataUrl(css: string): string {
+		const bytes = new TextEncoder().encode(css);
+		let binary = "";
+		for (const byte of bytes) binary += String.fromCharCode(byte);
+		return `data:text/css;base64,${btoa(binary)}`;
+	}
+
+	/** 取回远端主题 CSS（同一 URL 只发一次请求），失败时返回空串以回退静态 URL。 */
+	function loadThemeCss(url: string): Promise<string> {
+		let pending = themeCssCache.get(url);
+		if (!pending) {
+			pending = fetch(url, { credentials: "omit" })
+				.then((response) => (response.ok ? response.text() : ""))
+				.catch(() => "");
+			themeCssCache.set(url, pending);
+		}
+		return pending;
+	}
+
+	async function buildDynamicTheme(url: string, isDark: boolean): Promise<string> {
+		const css = await loadThemeCss(url);
+		if (!css) return url;
+		const patched = css.replace(/:root\s*\{[^}]*\}/, renderTokenBlock(isDark));
+		return patched === css && !css.includes("--shirone-")
+			? url
+			: toCssDataUrl(patched);
+	}
+
+	/** 解析出这次该用的主题值：静态键/URL 原样返回，开启动态时返回 data: URL。 */
+	async function resolveTheme(
+		wrapper: HTMLElement,
+		isDark: boolean,
+	): Promise<string> {
+		const base = isDark
+			? (wrapper.dataset.giscusThemeDark ?? "dark")
+			: (wrapper.dataset.giscusThemeLight ?? "light");
+		if (wrapper.dataset.giscusDynamicTheme !== "true") return base;
+		if (!/^https?:\/\//i.test(base)) return base;
+		return buildDynamicTheme(base, isDark);
+	}
+
+	async function applyTheme(wrapper: HTMLElement, isDark: boolean): Promise<void> {
+		const iframe = wrapper.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+		if (!iframe?.contentWindow) return;
+		const theme = await resolveTheme(wrapper, isDark);
+		const target = scriptOrigin(wrapper.dataset.giscusScriptUrl ?? "");
+		iframe.contentWindow.postMessage({ giscus: { setConfig: { theme } } }, target);
+	}
+
+	/**
+	 * 配色跟随：站点改色相或配色风格时，运行时引擎会重写 :root 的 --mc-*，
+	 * 因此监听根元素 style 的变化，指纹变了才重推。只在页面上存在动态主题
+	 * 的 wrapper 时注册一次，静态主题站点不产生任何观察开销。
+	 */
+	let schemeWatchStarted = false;
+
+	function startSchemeWatch(): void {
+		if (schemeWatchStarted) return;
+		if (
+			!document.querySelector(
+				'.shirone-giscus-wrapper[data-giscus-dynamic-theme="true"]',
+			)
+		) {
+			return;
+		}
+		schemeWatchStarted = true;
+		let lastSignature = themeTokenSignature();
+		let pendingFrame = 0;
+		const observer = new MutationObserver(() => {
+			if (pendingFrame) return;
+			pendingFrame = requestAnimationFrame(() => {
+				pendingFrame = 0;
+				const signature = themeTokenSignature();
+				if (signature === lastSignature) return;
+				lastSignature = signature;
+				const isDark = currentIsDark();
+				document
+					.querySelectorAll<HTMLElement>(
+						'.shirone-giscus-wrapper[data-giscus-dynamic-theme="true"]',
+					)
+					.forEach((wrapper) => void applyTheme(wrapper, isDark));
+			});
+		});
+		observer.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["style", "class"],
+		});
+	}
+
 	function mountGiscusInstance(wrapper: HTMLElement) {
 		if (wrapper.dataset.giscusMounted === "true") return;
 
@@ -205,7 +349,7 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		const isLazy = wrapper.dataset.giscusLazy === "true";
 		wrapper.dataset.giscusMounted = "true";
 
-		const mount = () => {
+		const mount = async () => {
 			// client.js 在无 .giscus 容器时会于 script 后自建容器并注入 iframe，
 			// 骨架屏由 wrapper :has(.giscus) 感知——无需（也不能）要求预置容器。
 
@@ -240,8 +384,11 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 			script.dataset.reactionsEnabled = attributes.reactions;
 			script.dataset.emitMetadata = attributes.emitMetadata;
 			script.dataset.inputPosition = attributes.inputPosition;
-			script.dataset.theme = currentIsDark() ? attributes.themeDark : attributes.themeLight;
 			script.dataset.lang = attributes.lang;
+			// 动态主题要等远端 CSS 到手；取回期间 wrapper 可能已被 Swup 换掉。
+			const theme = await resolveTheme(wrapper, currentIsDark());
+			if (!wrapper.isConnected) return;
+			script.dataset.theme = theme;
 			wrapper.appendChild(script);
 		};
 
@@ -266,23 +413,14 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 			".shirone-giscus-wrapper",
 		);
 		wrappers.forEach((wrapper) => mountGiscusInstance(wrapper));
+		startSchemeWatch();
 	}
 
 	// 明暗主题同步：监听 setting-utils 广播的主题变化事件，向 giscus iframe 转发 setConfig。
 	// 事件缺失时（旧页面缓存），退回 MutationObserver 之外的静态初始值——不做轮询。
 	function handleThemeChange(wrapper: HTMLElement, event: Event) {
 		const detail = (event as CustomEvent<{ isDark?: boolean }>).detail;
-		const isDark = detail?.isDark ?? currentIsDark();
-		const iframe = wrapper.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
-		if (!iframe?.contentWindow) return;
-		const origin = scriptOrigin(wrapper.dataset.giscusScriptUrl ?? "");
-		const theme = isDark
-			? (wrapper.dataset.giscusThemeDark ?? "dark")
-			: (wrapper.dataset.giscusThemeLight ?? "light");
-		iframe.contentWindow.postMessage(
-			{ giscus: { setConfig: { theme } } },
-			origin,
-		);
+		void applyTheme(wrapper, detail?.isDark ?? currentIsDark());
 	}
 
 	window.addEventListener("shirone:theme-change", (event) => {

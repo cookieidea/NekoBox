@@ -47,6 +47,13 @@ export interface GiscusConfig {
 	inputPosition: "top" | "bottom";
 	/** 明暗两套 giscus 主题（giscus 主题键如 "light"/"dark"，或自定义主题 CSS 的 URL） */
 	theme: { light: string; dark: string };
+	/**
+	 * 让自定义主题跟随站点的实时配色：取回 `theme` 指向的 CSS，用站点当前的
+	 * `--mc-*` 令牌替换其中的 `:root` 令牌块，再以 `data:` URL 交给 giscus。
+	 * 访客改主题色相（hue）、配色风格或明暗时，评论区立即跟着变，不必重新发版 CSS。
+	 * 仅当 `theme` 是 http(s) URL 时生效；关闭时不产生任何请求。
+	 */
+	dynamicTheme?: boolean;
 	/** 评论语言："auto"（跟随站点语言）或 giscus 语言码（如 "zh-CN"、"en"），默认 "auto" */
 	lang: "auto" | string;
 	/** giscus client.js 地址；使用自托管 giscus 时替换为自有地址 */

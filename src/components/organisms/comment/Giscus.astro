@@ -93,14 +93,30 @@ const giscusStylus = `/* =======================================================
 		padding-block: var(--m3e-space-6, 1.5rem)
 		color: var(--on-surface-variant)
 		font-size: 0.875rem
+		/* 默认不显示：区块位置留着（避免页脚跳动），但加载动画要等访客真的滚到
+		   评论区才开始，否则页面底部一直挂着一个「加载中」。 */
+		opacity: 0
+		/* transition 只在这里声明；状态规则只改数值。若在状态规则里重写 transition，
+		   浏览器会把「transition 变化」和「opacity 变化」算作同一次样式变更，过渡不触发。 */
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
 
+	.shirone-giscus-wrapper[data-giscus-fetching="true"]
+		.giscus-skeleton
+			opacity: 1
+
+	/* 就绪：giscus 接管布局，骨架屏退居绝对定位后淡出。
+	   位置切换本身不可过渡，高度跳变由 markGiscusReady 的 FLIP 补成动画；
+	   过渡结束后 JS 再把骨架屏 display:none，免得残留节点被读屏读到。 */
 	.shirone-giscus-wrapper[data-giscus-ready="true"]
 		.giscus-skeleton
-			display: none !important
+			position: absolute
+			inset-inline: 0
+			top: 0
+			opacity: 0
+			pointer-events: none
 
 	/* 就绪前把 giscus 注入的一切移出文档流并隐藏（.giscus 容器或直接插入的 iframe 都算）：
-	   布局由骨架屏撑起。保留自然尺寸而不是压成 0，才能用 offsetHeight 判断 iframe
-	   是否真的完成了布局——慢网下 giscus 会很久才给出内容高度。 */
+	   布局由骨架屏撑起。保留自然尺寸而不是压成 0，避免布局塌陷。 */
 	.shirone-giscus-wrapper:not([data-giscus-ready="true"])
 		> :not(.giscus-skeleton)
 			position: absolute
@@ -108,6 +124,16 @@ const giscusStylus = `/* =======================================================
 			top: 0
 			opacity: 0
 			pointer-events: none
+
+	.shirone-giscus-wrapper[data-giscus-ready="true"]
+		> :not(.giscus-skeleton)
+			opacity: 1
+			transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+	@media (prefers-reduced-motion: reduce)
+		.giscus-skeleton,
+		.shirone-giscus-wrapper > :not(.giscus-skeleton)
+			transition: none
 
 	/* iframe 外壳适配：宽度撑满、去边框；iframe 内部主题由 giscus data-theme 负责 */
 	.giscus
@@ -342,12 +368,89 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 
 	function markGiscusReady(wrapper: HTMLElement): void {
 		if (wrapper.dataset.giscusReady === "true") return;
-		wrapper.dataset.giscusReady = "true";
 		const timer = readyTimers.get(wrapper);
 		if (timer !== undefined) {
 			window.clearTimeout(timer);
 			readyTimers.delete(wrapper);
 		}
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		const fromHeight = wrapper.getBoundingClientRect().height;
+		wrapper.dataset.giscusReady = "true";
+
+		const hideSkeleton = () => {
+			const skeleton = wrapper.querySelector<HTMLElement>(".giscus-skeleton");
+			if (skeleton) skeleton.style.display = "none";
+		};
+
+		if (reduceMotion) {
+			hideSkeleton();
+			return;
+		}
+
+		// 就绪这一刻 giscus 往往还没撑开高度（wrapper 仍被 min-height 撑着），
+		// 所以不能立刻量目标高度做 FLIP——那样前后都是 160px，动画会被跳过。
+		// 改为先锁住旧高度，用 ResizeObserver 等内容真正长高再过渡。
+		const content =
+			wrapper.querySelector<HTMLElement>(".giscus") ??
+			wrapper.querySelector<HTMLElement>("iframe");
+		if (!content) {
+			hideSkeleton();
+			return;
+		}
+
+		wrapper.style.height = `${fromHeight}px`;
+		wrapper.style.overflow = "hidden";
+		void wrapper.getBoundingClientRect().height;
+
+		let settled = false;
+		const settle = (targetHeight: number) => {
+			if (settled) return;
+			settled = true;
+			observer.disconnect();
+			window.clearTimeout(deadline);
+			if (Math.abs(targetHeight - fromHeight) < 4) {
+				wrapper.style.height = "";
+				wrapper.style.overflow = "";
+				hideSkeleton();
+				return;
+			}
+			// 双 rAF 的 FLIP：先锁起始高度并强制布局（保证这一帧真被绘制），
+			// 下一帧挂 transition，再下一帧设目标高度。若三者挤在同一帧，
+			// 浏览器会把起始值与目标值合并，导致从中间高度开始跳。
+			wrapper.style.height = `${fromHeight}px`;
+			wrapper.style.overflow = "hidden";
+			void wrapper.offsetHeight;
+			window.requestAnimationFrame(() => {
+				wrapper.style.transition =
+					"height 420ms cubic-bezier(0.2, 0, 0, 1)";
+				window.requestAnimationFrame(() => {
+					wrapper.style.height = `${targetHeight}px`;
+					window.setTimeout(() => {
+						wrapper.style.height = "";
+						wrapper.style.overflow = "";
+						wrapper.style.transition = "";
+						hideSkeleton();
+					}, 440);
+				});
+			});
+		};
+
+		const observer = new ResizeObserver(() => {
+			const height = content.getBoundingClientRect().height;
+			if (height >= fromHeight + 4) settle(height);
+		});
+		observer.observe(content);
+
+		// 兜底：内容迟迟不长高（例如空讨论区）也要收尾，别把高度锁住。
+		const deadline = window.setTimeout(() => {
+			const previous = wrapper.style.height;
+			wrapper.style.height = "auto";
+			const natural = wrapper.getBoundingClientRect().height;
+			wrapper.style.height = previous;
+			settle(Math.max(natural, fromHeight));
+		}, 1600);
 	}
 
 	function startReadyWatch(wrapper: HTMLElement): void {
@@ -429,6 +532,10 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		wrapper.dataset.giscusMounted = "true";
 
 		const mount = async () => {
+			// 就绪观测从这里开始计时：lazy 模式下 mount 要等视口命中才执行，
+			// 若提前起算，用户还没滚到评论区超时就先到了，骨架屏会自己收掉，
+			// 等他真滚过去反而看到 giscus 的加载动画。
+			startReadyWatch(wrapper);
 			// client.js 在无 .giscus 容器时会于 script 后自建容器并注入 iframe，
 			// 骨架屏由 wrapper :has(.giscus) 感知——无需（也不能）要求预置容器。
 
@@ -477,14 +584,16 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 				(entries, obs) => {
 					if (entries[0].isIntersecting) {
 						obs.disconnect();
-						mount();
+						wrapper.dataset.giscusFetching = "true";
+						void mount();
 					}
 				},
 				{ rootMargin: "200px" },
 			);
 			observer.observe(wrapper);
 		} else {
-			mount();
+			wrapper.dataset.giscusFetching = "true";
+			void mount();
 		}
 	}
 
@@ -492,10 +601,7 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		const wrappers = document.querySelectorAll<HTMLElement>(
 			".shirone-giscus-wrapper",
 		);
-		wrappers.forEach((wrapper) => {
-			mountGiscusInstance(wrapper);
-			startReadyWatch(wrapper);
-		});
+		wrappers.forEach((wrapper) => mountGiscusInstance(wrapper));
 		startSchemeWatch();
 	}
 

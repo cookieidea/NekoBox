@@ -79,7 +79,9 @@ const giscusStylus = `/* =======================================================
 		position: relative
 		min-height: 10rem
 
-	/* 骨架屏：CSS :has() 感知 giscus iframe 是否已挂载（L4：不引入 MutationObserver/轮询） */
+	/* 骨架屏：保持到 giscus 真正返回内容（收到它的 message）再收起。
+	   iframe 挂载 ≠ 内容就绪——中间还要拉 GitHub API，若此时就收骨架屏，
+	   会先露一下 giscus 自带的加载动画，于是看起来像两个动画接力。 */
 	.giscus-skeleton
 		display: flex
 		flex-direction: column
@@ -92,9 +94,20 @@ const giscusStylus = `/* =======================================================
 		color: var(--on-surface-variant)
 		font-size: 0.875rem
 
-	.shirone-giscus-wrapper:has(.giscus)
+	.shirone-giscus-wrapper[data-giscus-ready="true"]
 		.giscus-skeleton
 			display: none !important
+
+	/* 就绪前把 giscus 注入的一切收起来（.giscus 容器或直接插入的 iframe 都算）：
+	   既不与骨架屏叠加，也不产生高度跳动。只留骨架屏在撑布局。 */
+	.shirone-giscus-wrapper:not([data-giscus-ready="true"])
+		> :not(.giscus-skeleton)
+			position: absolute
+			width: 0
+			height: 0
+			overflow: hidden
+			opacity: 0
+			pointer-events: none
 
 	/* iframe 外壳适配：宽度撑满、去边框；iframe 内部主题由 giscus data-theme 负责 */
 	.giscus
@@ -140,6 +153,7 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 	data-giscus-lang={resolvedLang}
 	data-giscus-lazy={lazy ? "true" : "false"}
 	data-giscus-dynamic-theme={config.dynamicTheme ? "true" : "false"}
+	data-giscus-ready="false"
 >
 	<!-- 初始加载指示：复用 M3E 原子组件，进入视口/挂载后由 :has() 隐藏 -->
 	<div class="giscus-skeleton" role="status">
@@ -302,6 +316,61 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 	 * 因此监听根元素 style 的变化，指纹变了才重推。只在页面上存在动态主题
 	 * 的 wrapper 时注册一次，静态主题站点不产生任何观察开销。
 	 */
+	// ── 就绪信号 ────────────────────────────────────────────────────
+	// iframe 挂载不等于内容就绪：giscus 还要拉 GitHub Discussions，期间它有
+	// 自己的加载动画。骨架屏因此保持到 giscus 首次回 message（它渲染完会发
+	// resizeHeight），失败或自托管异常时用超时兜底，避免骨架屏一直挂着。
+	const GISCUS_READY_TIMEOUT_MS = 8000;
+	const readyTimers = new WeakMap<HTMLElement, number>();
+	let readyListenerBound = false;
+
+	function isGiscusOrigin(origin: string): boolean {
+		const wrappers = document.querySelectorAll<HTMLElement>(
+			".shirone-giscus-wrapper",
+		);
+		for (const wrapper of wrappers) {
+			if (scriptOrigin(wrapper.dataset.giscusScriptUrl ?? "") === origin) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	function markGiscusReady(wrapper: HTMLElement): void {
+		if (wrapper.dataset.giscusReady === "true") return;
+		wrapper.dataset.giscusReady = "true";
+		const timer = readyTimers.get(wrapper);
+		if (timer !== undefined) {
+			window.clearTimeout(timer);
+			readyTimers.delete(wrapper);
+		}
+	}
+
+	function startReadyWatch(wrapper: HTMLElement): void {
+		if (wrapper.dataset.giscusReady !== "false") return;
+		if (!readyTimers.has(wrapper)) {
+			readyTimers.set(
+				wrapper,
+				window.setTimeout(
+					() => markGiscusReady(wrapper),
+					GISCUS_READY_TIMEOUT_MS,
+				),
+			);
+		}
+		if (readyListenerBound) return;
+		readyListenerBound = true;
+		window.addEventListener("message", (event) => {
+			const payload = (event.data as { giscus?: unknown } | null)?.giscus;
+			if (!payload) return;
+			if (!isGiscusOrigin(event.origin)) return;
+			document
+				.querySelectorAll<HTMLElement>(
+					'.shirone-giscus-wrapper[data-giscus-ready="false"]',
+				)
+				.forEach((pending) => markGiscusReady(pending));
+		});
+	}
+
 	let schemeWatchStarted = false;
 
 	function startSchemeWatch(): void {
@@ -412,7 +481,10 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		const wrappers = document.querySelectorAll<HTMLElement>(
 			".shirone-giscus-wrapper",
 		);
-		wrappers.forEach((wrapper) => mountGiscusInstance(wrapper));
+		wrappers.forEach((wrapper) => {
+			mountGiscusInstance(wrapper);
+			startReadyWatch(wrapper);
+		});
 		startSchemeWatch();
 	}
 

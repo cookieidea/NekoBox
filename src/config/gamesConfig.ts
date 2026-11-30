@@ -49,4 +49,6 @@ export const gamesConfig: GamesConfig = withUserConfig("games", {
 		},
 	],
 	// disabledIds: [],
+	/** 每页展示多少款；与番剧页共用同一套分页组件。 */
+	pageSize: 24,
 });

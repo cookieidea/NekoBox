@@ -72,4 +72,6 @@ export interface GamesConfig extends PageMeta {
 	disabledKeys?: string[];
 	/** 可选自定义数据（向后兼容；默认读取 src/data/games.ts）。 */
 	items?: GameItem[];
+	/** 每页展示多少款（与番剧页共用同一套分页组件）；缺省 24。 */
+	pageSize?: number;
 }

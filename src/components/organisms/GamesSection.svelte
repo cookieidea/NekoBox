@@ -12,10 +12,12 @@ import Card from "@components/atoms/display/Card.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import TextField from "@components/atoms/input/TextField.svelte";
 import GameCard from "@components/molecules/GameCard.svelte";
+import ListPagination from "@components/molecules/ListPagination.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { normalizePage, normalizePageSize } from "@utils/pagination";
 import { onMount } from "svelte";
 import type { GameCategory, GameItem } from "@/types/gamesConfig";
 
@@ -24,11 +26,17 @@ let {
 	items = [] as GameItem[],
 	title = i18n(I18nKey.games),
 	subtitle = i18n(I18nKey.gamesBanner),
+	page = 1,
+	pageSize = 24,
 }: {
 	categories?: GameCategory[];
 	items?: GameItem[];
 	title?: string;
 	subtitle?: string;
+	/** 初始页码，来自 URL 的 ?page= */
+	page?: number;
+	/** 每页数量，来自 games.yaml */
+	pageSize?: number;
 } = $props();
 
 let query = $state("");
@@ -71,8 +79,28 @@ const filteredItems = $derived.by(() => {
 	});
 });
 
+// 分页：与番剧页同一套（utils/pagination + ListPagination），
+// 游戏库动辄上百款，全量堆在一页会拖慢首屏与滚动。
+const size = $derived(normalizePageSize(pageSize));
+const totalPages = $derived(Math.max(1, Math.ceil(filteredItems.length / size)));
+const currentPage = $derived(normalizePage(page, totalPages));
+const visibleItems = $derived(
+	filteredItems.slice((currentPage - 1) * size, currentPage * size),
+);
+
+/** 切换分页：回到顶部，避免停留在上一页的滚动位置 */
+function changePage(value: number) {
+	const next = normalizePage(value, totalPages);
+	if (next === currentPage) return;
+	page = next;
+	document
+		.getElementById("games-grid")
+		?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 /** 任一筛选变化：指示器展示 → 淡出 → 网格 stagger 揭幕 */
 function onFilterChange() {
+	page = 1;
 	phaseTimers.forEach(clearTimeout);
 	phase = "loading";
 	phaseTimers = [
@@ -176,13 +204,18 @@ onMount(() => {
 			<LoadingIndicator contained size={64} />
 		</div>
 	{:else if filteredItems.length > 0}
-		{#key `${selectedCategory}|${query}`}
-			<div class="games-section__grid" aria-live="polite">
-				{#each filteredItems as game, index (game.id)}
+		{#key `${selectedCategory}|${query}|${currentPage}`}
+			<div class="games-section__grid" id="games-grid" aria-live="polite">
+				{#each visibleItems as game, index (game.id)}
 					<GameCard {game} delay={Math.min(index, 7) * 45} />
 				{/each}
 			</div>
 		{/key}
+		{#if totalPages > 1}
+			<div class="games-section__pagination">
+				<ListPagination {currentPage} {totalPages} onpagechange={changePage} />
+			</div>
+		{/if}
 	{:else}
 		<div class="games-section__empty">
 			<Icon icon="material-symbols:sports-esports-outline-rounded" aria-hidden="true" />
@@ -275,6 +308,13 @@ onMount(() => {
 
 		&--out
 			animation: games-loading-out var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate) both
+
+	&__pagination
+		/* 必须撑满：ListPagination 用 @container (min-width: 640px) 切换桌面版，
+		   容器被 flex 压窄就永远判定为窄屏，只剩跳页输入框。 */
+		width: 100%
+		margin-top: var(--m3e-space-6)
+		min-height: 3rem
 
 	&__empty
 		display: flex

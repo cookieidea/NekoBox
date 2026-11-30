@@ -46,6 +46,7 @@ const items = await Promise.all(
 		items={items}
 		title={pageTitle}
 		subtitle={pageDescription}
+		pageSize={gamesConfig.pageSize ?? 24}
 		client:visible
 	/>
 </MainGridLayout>

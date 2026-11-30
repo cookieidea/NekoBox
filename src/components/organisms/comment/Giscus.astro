@@ -98,14 +98,14 @@ const giscusStylus = `/* =======================================================
 		.giscus-skeleton
 			display: none !important
 
-	/* 就绪前把 giscus 注入的一切收起来（.giscus 容器或直接插入的 iframe 都算）：
-	   既不与骨架屏叠加，也不产生高度跳动。只留骨架屏在撑布局。 */
+	/* 就绪前把 giscus 注入的一切移出文档流并隐藏（.giscus 容器或直接插入的 iframe 都算）：
+	   布局由骨架屏撑起。保留自然尺寸而不是压成 0，才能用 offsetHeight 判断 iframe
+	   是否真的完成了布局——慢网下 giscus 会很久才给出内容高度。 */
 	.shirone-giscus-wrapper:not([data-giscus-ready="true"])
 		> :not(.giscus-skeleton)
 			position: absolute
-			width: 0
-			height: 0
-			overflow: hidden
+			inset-inline: 0
+			top: 0
 			opacity: 0
 			pointer-events: none
 
@@ -321,6 +321,10 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 	// 自己的加载动画。骨架屏因此保持到 giscus 首次回 message（它渲染完会发
 	// resizeHeight），失败或自托管异常时用超时兜底，避免骨架屏一直挂着。
 	const GISCUS_READY_TIMEOUT_MS = 8000;
+	// 就绪信号：giscus 在内容真正渲染完后会发 discussion / viewer 消息；
+	// 更早的 resizeHeight 阶段它内部仍在加载，据此切换骨架屏会露出空窗。
+	// 为此挂载时固定开启 emitMetadata（元数据只 postMessage 给父页面，不产生 DOM，
+	// 站点不消费它就没有任何可见影响），否则收不到这两条消息。
 	const readyTimers = new WeakMap<HTMLElement, number>();
 	let readyListenerBound = false;
 
@@ -360,9 +364,15 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 		if (readyListenerBound) return;
 		readyListenerBound = true;
 		window.addEventListener("message", (event) => {
-			const payload = (event.data as { giscus?: unknown } | null)?.giscus;
+			const payload = (event.data as {
+				giscus?: { discussion?: unknown; viewer?: unknown };
+			} | null)?.giscus;
 			if (!payload) return;
 			if (!isGiscusOrigin(event.origin)) return;
+			// 只认内容就绪的消息；单纯的 resizeHeight 期间 giscus 还在加载。
+			if (!payload.discussion && !payload.viewer) return;
+			const settled = currentIsDark();
+			void settled;
 			document
 				.querySelectorAll<HTMLElement>(
 					'.shirone-giscus-wrapper[data-giscus-ready="false"]',
@@ -451,7 +461,8 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 			if (attributes.term) script.dataset.term = attributes.term;
 			script.dataset.strict = attributes.strict;
 			script.dataset.reactionsEnabled = attributes.reactions;
-			script.dataset.emitMetadata = attributes.emitMetadata;
+			// 固定为 1：就绪检测依赖 discussion / viewer 消息，见 GISCUS_READY 注释。
+			script.dataset.emitMetadata = "1";
 			script.dataset.inputPosition = attributes.inputPosition;
 			script.dataset.lang = attributes.lang;
 			// 动态主题要等远端 CSS 到手；取回期间 wrapper 可能已被 Swup 换掉。

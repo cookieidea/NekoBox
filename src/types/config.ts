@@ -143,7 +143,7 @@ export type SiteConfig = {
 		away: string;
 		/** 切回来时先显示的文案 */
 		back?: string;
-		/** back 文案停留时长（毫秒），默认 3000 */
+		/** back 文案停留时长（毫秒），默认 1200 */
 		backDurationMs?: number;
 	};
 

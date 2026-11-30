@@ -77,3 +77,6 @@ artifacts/lighthouse/*
 
 # generated AI skills plugin packages
 artifacts/shirone-ai-*
+
+# Steam 同步快照：包含个人游戏库数据，不入库（由 pnpm steam:sync 本地生成）
+src/data/steam-snapshots/

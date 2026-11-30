@@ -172,6 +172,12 @@ let focused = $state(false);
         color: var(--on-surface)
         caret-color: var(--primary)
         font: inherit
+        /* 隐藏浏览器原生的 search 清除按钮：type="search" 时 Chrome/Safari 会自带一个，
+           和组件自绘的清除按钮叠在一起就是两个 X。SearchBar 早就有这条，TextField 漏了。 */
+        &::-webkit-search-cancel-button,
+        &::-webkit-search-decoration
+            -webkit-appearance: none
+            appearance: none
         &::placeholder
             color: var(--on-surface-variant)
         &:disabled

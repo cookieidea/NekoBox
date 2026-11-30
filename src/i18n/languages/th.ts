@@ -242,6 +242,8 @@ export const th: Translation = {
 	[Key.musicProgress]: "เวลาเล่น: {current} / {duration}",
 	[Key.musicVolume]: "ระดับเสียง: {volume}",
 	[Key.musicShowPlaylist]: "แสดงรายการเพลง",
+	[Key.musicLyrics]: "เนื้อเพลง",
+	[Key.musicNoLyrics]: "ยังไม่มีเนื้อเพลง",
 	[Key.musicHidePlaylist]: "ซ่อนรายการเพลง",
 	[Key.musicEmpty]: "ไม่มีเพลงในรายการ",
 	[Key.musicLoading]: "กำลังโหลดเพลง...",

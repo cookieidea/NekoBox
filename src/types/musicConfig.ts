@@ -32,6 +32,8 @@ export interface TrackDescriptor {
 	readonly coverWidth?: number;
 	readonly coverHeight?: number;
 	readonly duration?: number;
+	/** LRC 歌词文本（[mm:ss.xx]歌词）；有则播放器显示滚动歌词 */
+	readonly lrc?: string;
 }
 
 export type MetingPreloadMode = "metadata" | "none";

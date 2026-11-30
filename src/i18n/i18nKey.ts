@@ -241,6 +241,8 @@ enum I18nKey {
 	musicProgress = "musicProgress",
 	musicVolume = "musicVolume",
 	musicShowPlaylist = "musicShowPlaylist",
+	musicLyrics = "musicLyrics",
+	musicNoLyrics = "musicNoLyrics",
 	musicHidePlaylist = "musicHidePlaylist",
 	musicEmpty = "musicEmpty",
 	musicLoading = "musicLoading",

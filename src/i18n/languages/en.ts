@@ -252,6 +252,8 @@ export const en: Translation = {
 	[Key.musicProgress]: "Progress: {current} of {duration}",
 	[Key.musicVolume]: "Volume: {volume}",
 	[Key.musicShowPlaylist]: "Show playlist",
+	[Key.musicLyrics]: "Lyrics",
+	[Key.musicNoLyrics]: "No lyrics",
 	[Key.musicHidePlaylist]: "Hide playlist",
 	[Key.musicEmpty]: "No tracks in the playlist",
 	[Key.musicLoading]: "Loading music...",

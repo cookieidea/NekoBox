@@ -1,5 +1,6 @@
 export const musicSidebarStylus = `
 .music-player
+	position: relative
 	min-width: 0
 	display: flex
 	flex-direction: column
@@ -196,6 +197,65 @@ export const musicSidebarStylus = `
 		font: var(--m3e-type-label-small)
 		font-variant-numeric: tabular-nums
 		color: var(--on-surface-variant)
+
+	/* 歌词抽屉：与播放列表用的是同一个 collapse action，展开/收起同款高度动画 */
+	&__lyrics-panel
+		overflow: hidden
+
+	/* 与播放列表完全一致的滚动处理：隐藏滚动条 + 底部渐隐 */
+	&__lyrics-list
+		max-height: 9rem
+		overflow-y: auto
+		overscroll-behavior: contain
+		scrollbar-width: none
+		-webkit-mask-image: linear-gradient(
+			to bottom,
+			black calc(100% - 1.5rem),
+			transparent 100%
+		)
+		mask-image: linear-gradient(
+			to bottom,
+			black calc(100% - 1.5rem),
+			transparent 100%
+		)
+		/* 底部留白：最后一句能滚到中间，不被渐隐遮住 */
+		padding: 0.25rem 0 1rem
+		display: flex
+		flex-direction: column
+		align-items: center
+		gap: 0.1rem
+
+		&::-webkit-scrollbar
+			display: none
+
+	/* 字号与高亮节奏对齐 lengxiqwq：正文 text-sm(0.875rem)，当前行放大到 1rem 并加粗 */
+	&__lyrics-item
+		margin: 0
+		padding: 0.25rem 0
+		border: none
+		background: none
+		width: 100%
+		font-size: 0.875rem
+		line-height: 1.375
+		font-weight: 400
+		text-align: center
+		color: var(--on-surface-variant)
+		opacity: 0.7
+		cursor: pointer
+		transition:
+			color 0.3s ease,
+			opacity 0.3s ease,
+			font-size 0.3s ease,
+			font-weight 0.3s ease
+
+		&:hover
+			color: var(--primary)
+
+		&--active
+			color: var(--primary)
+			opacity: 1
+			font-weight: 700
+			font-size: 1rem
 
 	&__progress
 		display: flex

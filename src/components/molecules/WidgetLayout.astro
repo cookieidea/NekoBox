@@ -34,6 +34,8 @@ const className = Astro.props.class;
     <div class="widget-layout__header">
         <AccentBar size="small" />
         <span>{name}</span>
+        {/* 标题栏右侧图标位：供消费方放「歌词」等快捷开关（未填则无输出） */}
+        <span class="widget-layout__title-icon"><slot name="title-icon" /></span>
     </div>
     <div id={id} class:list={["collapse-wrapper px-4 overflow-hidden", {"collapsed": isCollapsed, "widget-layout__scroll-content": scrollContent, "widget-layout__flex-scroll": flexScroll}]}>
         <slot></slot>
@@ -58,8 +60,14 @@ const className = Astro.props.class;
 </style>
 
 <style lang="stylus">
+.widget-layout__title-icon
+	margin-left: auto
+	display: flex
+	align-items: center
+
 .widget-layout__header
 	display: flex
+	align-items: center
 	align-items: center
 	gap: var(--m3e-space-2)
 	margin: var(--m3e-space-4) var(--m3e-space-4) var(--m3e-space-2)

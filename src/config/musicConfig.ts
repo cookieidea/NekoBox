@@ -115,7 +115,13 @@ function normalizeTrack(
 			? track.duration
 			: undefined;
 
-	return Object.freeze({ id, title, source, artist, cover, duration });
+	// lrc 必须显式带过去：这里是白名单重建，漏掉就会被丢弃
+	const lrc =
+		typeof track.lrc === "string" && track.lrc.trim()
+			? track.lrc.trim()
+			: undefined;
+
+	return Object.freeze({ id, title, source, artist, cover, duration, lrc });
 }
 
 export function clampMusicVolume(value: number, fallback = 0.7): number {

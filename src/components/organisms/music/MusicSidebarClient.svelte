@@ -28,6 +28,8 @@ interface Labels {
 	volume: string;
 	showPlaylist: string;
 	hidePlaylist: string;
+	lyrics: string;
+	noLyrics: string;
 	empty: string;
 	loading: string;
 	notRequested: string;
@@ -73,6 +75,105 @@ const modeIcons: Record<PlaybackMode, string> = {
 	"repeat-one": "material-symbols:repeat-one-rounded",
 	shuffle: "material-symbols:shuffle-rounded",
 };
+
+/**
+ * 解析 LRC 文本：[mm:ss.xx]歌词，一行可带多个时间戳（副歌重复）。
+ * 返回按时间升序的数组；空行与纯元信息行（[ar:]、[ti:] 等）忽略。
+ */
+function parseLrc(text: string): { time: number; text: string }[] {
+	const out: { time: number; text: string }[] = [];
+	for (const rawLine of text.split(/\r?\n/)) {
+		const match = rawLine.match(/^((?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])+)(.*)$/);
+		if (!match) continue;
+		const content = match[2].trim();
+		if (!content) continue;
+		const stamps = match[1].match(/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/g) ?? [];
+		for (const stamp of stamps) {
+			const parts = stamp.match(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/);
+			if (!parts) continue;
+			const minutes = Number(parts[1]);
+			const seconds = Number(parts[2]);
+			const fraction = parts[3] ? Number(`0.${parts[3]}`) : 0;
+			out.push({ time: minutes * 60 + seconds + fraction, text: content });
+		}
+	}
+	return out.sort((a, b) => a.time - b.time);
+}
+
+let lyricsOpen = $state(false);
+let lyricsListEl = $state<HTMLElement | null>(null);
+
+/**
+ * 歌词文本。本地曲目的 lrc 就是 LRC 正文；Meting 等云端源给的是**一个 URL**
+ * （形如 ...&type=lrc&id=xxx），必须再请求一次才能拿到正文。
+ */
+let lyricText = $state("");
+
+// snapshot 每次进度变化都会换引用，effect 会反复重跑；用两个集合保证同一个
+// 歌词 URL 只请求一次（已完成的放 cache，进行中的放 pending）。
+const lyricCache = new Map<string, string>();
+const lyricPending = new Set<string>();
+
+$effect(() => {
+	const raw = snapshot.currentTrack?.lrc ?? "";
+	if (!raw) {
+		lyricText = "";
+		return;
+	}
+	if (!/^https?:\/\//i.test(raw)) {
+		lyricText = raw;
+		return;
+	}
+	const cached = lyricCache.get(raw);
+	if (cached !== undefined) {
+		lyricText = cached;
+		return;
+	}
+	if (lyricPending.has(raw)) return;
+	lyricPending.add(raw);
+	fetch(raw)
+		.then((response) => (response.ok ? response.text() : ""))
+		.then((text) => {
+			lyricCache.set(raw, text);
+			lyricPending.delete(raw);
+			// 只有当前曲目仍是这个 URL 时才写入
+			if ((snapshot.currentTrack?.lrc ?? "") === raw) lyricText = text;
+		})
+		.catch(() => {
+			lyricCache.set(raw, "");
+			lyricPending.delete(raw);
+		});
+});
+
+const lyricLines = $derived(parseLrc(lyricText));
+const currentLyricIndex = $derived.by(() => {
+	const t = currentEffectiveTime;
+	let index = -1;
+	for (let i = 0; i < lyricLines.length; i += 1) {
+		if (lyricLines[i].time <= t) index = i;
+		else break;
+	}
+	return index;
+});
+const currentLyricText = $derived(
+	currentLyricIndex >= 0 ? lyricLines[currentLyricIndex]?.text ?? "" : "",
+);
+
+// 展开时让当前行保持在可视区中部。
+// 注意：不能用 scrollIntoView——它会连带滚动整个页面，导致展开歌词时页面跳。
+// 这里只改歌词容器自身的 scrollTop。
+$effect(() => {
+	if (!lyricsOpen) return;
+	const index = currentLyricIndex;
+	void index;
+	const list = lyricsListEl;
+	if (!list) return;
+	const active = list.querySelector<HTMLElement>("[data-active='true']");
+	if (!active) return;
+	const targetTop =
+		active.offsetTop - list.clientHeight / 2 + active.offsetHeight / 2;
+	list.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+});
 
 const playing = $derived(snapshot.status === "playing");
 const loading = $derived(snapshot.status === "loading");
@@ -131,6 +232,21 @@ const liveMessage = $derived.by(() => {
 });
 
 onMount(() => {
+	// 歌词开关由卡片标题栏右侧的图标按钮控制（slot="title-icon"，在 Astro 层渲染）
+	const lyricToggle = document.getElementById("music-lyrics-toggle");
+	const syncLyricToggle = () => {
+		lyricToggle?.setAttribute("aria-expanded", String(lyricsOpen));
+		lyricToggle?.classList.toggle("music-lyrics-toggle--active", lyricsOpen);
+	};
+	const onLyricToggle = () => {
+		lyricsOpen = !lyricsOpen;
+		// 与播放列表互斥
+		if (lyricsOpen) playlistOpen = false;
+		syncLyricToggle();
+	};
+	lyricToggle?.addEventListener("click", onLyricToggle);
+	syncLyricToggle();
+
 	let unsubscribe = () => {};
 	let active = true;
 	let viewportObserver: IntersectionObserver | null = null;
@@ -140,6 +256,9 @@ onMount(() => {
 		unsubscribe = runtime.subscribe((next) => {
 			snapshot = next;
 		});
+		// 挂载即初始化：立刻恢复上次音量并拉取歌单元数据（实测约 80ms），
+		// 不必等用户点播放或展开播放列表。与 lengxiqwq 的 DOMContentLoaded init 一致。
+		void runtime.initialize();
 		// preload: "metadata" —— 组件进入视口时预取歌单元数据（仅元信息，不预取音频）。
 		// 未配置/配置 "none" 时保持按需：等用户播放或展开播放列表才请求。
 		if (
@@ -186,6 +305,8 @@ function cycleMode(): void {
 
 function togglePlaylist(): void {
 	playlistOpen = !playlistOpen;
+	// 与歌词抽屉互斥：同一时间只展开一个（与 lengxiqwq 的行为一致）
+	if (playlistOpen) lyricsOpen = false;
 	if (playlistOpen) void runtime?.initialize();
 }
 
@@ -279,6 +400,7 @@ function setVolume(event: Event): void {
 			</div>
 		</div>
 
+
 		<div class="music-player__progress">
 			<div class="music-player__progress-control">
 				<ProgressIndicator
@@ -362,6 +484,29 @@ function setVolume(event: Event): void {
 				/>
 			</Tooltip>
 		</div>
+
+		{#if lyricLines.length > 0}
+			<div
+				class="music-player__lyrics-panel"
+				inert={!lyricsOpen}
+				aria-hidden={!lyricsOpen}
+				use:collapse={{ open: lyricsOpen }}
+			>
+				<div class="music-player__lyrics-list" bind:this={lyricsListEl}>
+					{#each lyricLines as line, index (index)}
+						<button
+							type="button"
+							class="music-player__lyrics-item"
+							class:music-player__lyrics-item--active={index === currentLyricIndex}
+							data-active={index === currentLyricIndex}
+							onclick={() => runtime?.seek(line.time)}
+						>
+							{line.text}
+						</button>
+					{/each}
+				</div>
+			</div>
+		{/if}
 
 		<div
 			id={playlistId}

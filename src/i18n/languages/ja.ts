@@ -250,6 +250,8 @@ export const ja: Translation = {
 	[Key.musicProgress]: "再生位置: {current} / {duration}",
 	[Key.musicVolume]: "音量: {volume}",
 	[Key.musicShowPlaylist]: "プレイリストを表示",
+	[Key.musicLyrics]: "歌詞",
+	[Key.musicNoLyrics]: "歌詞なし",
 	[Key.musicHidePlaylist]: "プレイリストを非表示",
 	[Key.musicEmpty]: "プレイリストに曲がありません",
 	[Key.musicLoading]: "音楽を読み込み中...",

@@ -116,6 +116,7 @@ async function fetchAppDetails(appId, language) {
 					.filter(Boolean)
 			: [];
 		return {
+			name: String(data.name ?? "").trim(),
 			description: String(data.short_description ?? "").trim(),
 			developer: Array.isArray(data.developers)
 				? data.developers.map(String).join(", ")
@@ -185,7 +186,56 @@ async function enrichWithDetails(games, options, previousDetails) {
 	return games;
 }
 
+/** 某款游戏的成就进度；无成就/未公开/请求失败时返回 null。 */
+async function fetchAchievements(steamId, apiKey, appId) {
+	const url = `${STEAM_API_BASE}/ISteamUserStats/GetPlayerAchievements/v1/?key=${apiKey}&steamid=${steamId}&appid=${appId}`;
+	try {
+		const payload = await fetchJson(url, `achievements ${appId}`);
+		const stats = payload?.playerstats;
+		if (!stats?.success) return null;
+		const list = Array.isArray(stats.achievements) ? stats.achievements : [];
+		if (list.length === 0) return null;
+		const unlocked = list.filter((a) => Number(a.achieved) === 1).length;
+		return { unlocked, total: list.length, allUnlocked: unlocked === list.length };
+	} catch {
+		return null;
+	}
+}
+
+/** 愿望单（未购买）的 appId 列表；失败时返回空数组，不影响主流程。 */
+async function fetchWishlist(steamId, apiKey) {
+	try {
+		const url = `${STEAM_API_BASE}/IWishlistService/GetWishlist/v1/?key=${apiKey}&steamid=${steamId}`;
+		const payload = await fetchJson(url, "GetWishlist");
+		return (payload?.response?.items ?? [])
+			.map((item) => Number(item?.appid))
+			.filter((id) => Number.isInteger(id) && id > 0);
+	} catch {
+		return [];
+	}
+}
+
+/**
+ * 按配置规则决定一款游戏的状态：
+ *   1. 成就全解锁 → completed（通关）
+ *   2. 超过 backlogAfterDays 天没玩，或从未玩过 → backlog（吃灰）
+ *   3. 其余 → playing
+ * 愿望单条目由调用方直接标记为 wishlist，不走这里。
+ */
+function resolveStatus(lastPlayedAt, achievement, rules) {
+	if (rules.completedByAchievements && achievement?.allUnlocked) {
+		return "completed";
+	}
+	if (rules.backlogAfterDays > 0) {
+		if (!lastPlayedAt) return "backlog";
+		const days = (Date.now() - Date.parse(lastPlayedAt)) / 86_400_000;
+		if (Number.isFinite(days) && days >= rules.backlogAfterDays) return "backlog";
+	}
+	return "playing";
+}
+
 function applyFilters(games, options) {
+
 	const { sync } = options;
 	const includeSet = new Set(sync.includeAppIds);
 	const excludeSet = new Set(sync.excludeAppIds);
@@ -297,7 +347,66 @@ async function main() {
 	const allGames = rawGames
 		.map((game) => toSnapshotGame(game, options))
 		.filter((game) => Number.isInteger(game.appId) && game.appId > 0);
-	const games = applyFilters(allGames, options);
+
+	// ── 状态判定：全成就 → 通关；超过 N 天没玩 / 从未玩 → 吃灰；其余 → 在玩 ──
+	const now = Date.now();
+	let achievementChecked = 0;
+	for (const game of allGames) {
+		const days = game.lastPlayedAt
+			? (now - Date.parse(game.lastPlayedAt)) / 86_400_000
+			: Number.POSITIVE_INFINITY;
+		// 只有「长期没玩」的才需要查成就——最近还在玩的必然是 playing
+		const needsCheck =
+			options.statusRules.completedByAchievements &&
+			(!Number.isFinite(days) || days >= options.statusRules.backlogAfterDays);
+		let achievement = null;
+		if (needsCheck) {
+			achievement = await fetchAchievements(steamId, apiKey, game.appId);
+			achievementChecked += 1;
+			if (achievement) game.achievement = achievement;
+			if (options.details.delayMs > 0) await sleep(options.details.delayMs);
+		}
+		game.status = resolveStatus(game.lastPlayedAt, achievement, options.statusRules);
+	}
+	if (options.statusRules.completedByAchievements) {
+		log(`成就查询完成：${achievementChecked} 款（仅长期未玩的游戏）`);
+	}
+
+	// ── 愿望单：未购买的游戏单独拉详情，标记为 wishlist ──
+	let wishlistGames = [];
+	if (options.statusRules.includeWishlist) {
+		const wishlistIds = await fetchWishlist(steamId, apiKey);
+		const ownedIds = new Set(allGames.map((game) => game.appId));
+		const pending = wishlistIds.filter((id) => !ownedIds.has(id));
+		if (pending.length > 0) log(`愿望单：${pending.length} 款待补全`);
+		for (let index = 0; index < pending.length; index += 1) {
+			const appId = pending[index];
+			const detail = await fetchAppDetails(appId, options.details.language);
+			wishlistGames.push({
+				appId,
+				name: detail?.name || `App ${appId}`,
+				hours: 0,
+				lastPlayedAt: null,
+				cover:
+					detail?.cover ||
+					`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`,
+				link: `https://store.steampowered.com/app/${appId}/`,
+				platform: "PC",
+				category: options.defaultCategory,
+				status: "wishlist",
+				description: detail?.description ?? "",
+				developer: detail?.developer ?? "",
+				publisher: detail?.publisher ?? "",
+				releaseDate: detail?.releaseDate ?? "",
+				tags: detail?.tags ?? [],
+			});
+			if (options.details.delayMs > 0 && index < pending.length - 1) {
+				await sleep(options.details.delayMs);
+			}
+		}
+	}
+
+	const games = applyFilters([...allGames, ...wishlistGames], options);
 
 	// 复用上一次同步里已经抓到的商店详情，避免重复请求
 	const previousDetails = new Map();
@@ -330,6 +439,7 @@ async function main() {
 				}
 			: null,
 		totalGames: allGames.length,
+		wishlistCount: wishlistGames.length,
 		games,
 	};
 

@@ -47,6 +47,15 @@ export interface SteamDetailsConfig {
 	language?: string;
 }
 
+export interface SteamStatusRulesConfig {
+	/** 判定「已通关」用：所有成就都解锁才算通关 */
+	completedByAchievements?: boolean;
+	/** 超过这么多天没玩就归入 backlog；0 表示不启用该规则 */
+	backlogAfterDays?: number;
+	/** 是否把愿望单（未购买）也拉进来，标记为 wishlist */
+	includeWishlist?: boolean;
+}
+
 export interface SteamSnapshotConfig {
 	/** 快照目录（相对项目根），默认 `src/data/steam-snapshots` */
 	directory?: string;
@@ -68,6 +77,8 @@ export interface SteamConfig {
 	defaultStatus?: SteamDefaultStatus;
 	display?: SteamDisplayConfig;
 	details?: SteamDetailsConfig;
+	/** 状态规则：通关 / 吃灰 / 愿望单如何判定 */
+	statusRules?: SteamStatusRulesConfig;
 	snapshot?: SteamSnapshotConfig;
 }
 
@@ -87,4 +98,5 @@ export interface ResolvedSteamOptions {
 	defaultStatus: SteamDefaultStatus;
 	display: Required<SteamDisplayConfig>;
 	details: Required<SteamDetailsConfig>;
+	statusRules: Required<SteamStatusRulesConfig>;
 }

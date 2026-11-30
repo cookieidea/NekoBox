@@ -47,6 +47,15 @@ export const steamConfig: SteamConfig = withUserConfig("steam", {
 	/** 同步条目的初始状态 */
 	defaultStatus: "playing",
 
+	statusRules: {
+		/** 所有成就解锁即视为「已通关」 */
+		completedByAchievements: true,
+		/** 超过 30 天没玩归入 backlog；设为 0 关闭该规则 */
+		backlogAfterDays: 30,
+		/** 把愿望单里的游戏也拉进来，标记为 wishlist */
+		includeWishlist: true,
+	},
+
 	display: {
 		/** 是否展示游玩时长 */
 		showHours: true,
@@ -132,6 +141,7 @@ export function resolveSteamOptions(
 	const sync = config.sync ?? {};
 	const display = config.display ?? {};
 	const details = config.details ?? {};
+	const statusRules = config.statusRules ?? {};
 	const rawStatus = String(config.defaultStatus ?? "playing");
 	const rawSort = String(display.sortBy ?? "playtime");
 
@@ -167,6 +177,13 @@ export function resolveSteamOptions(
 				? rawSort
 				: "playtime") as ResolvedSteamOptions["display"]["sortBy"],
 			maxDisplay: Math.floor(positiveNumber(display.maxDisplay, 0)),
+		},
+		statusRules: {
+			completedByAchievements: statusRules.completedByAchievements !== false,
+			backlogAfterDays: Math.floor(
+				positiveNumber(statusRules.backlogAfterDays, 30),
+			),
+			includeWishlist: statusRules.includeWishlist !== false,
 		},
 		details: {
 			enabled: details.enabled !== false,

@@ -36,6 +36,8 @@ const SENSITIVE_PATTERNS = [/\b[0-9A-F]{32}\b/i, /\bapi[_-]?key\s*[:=]/i];
 const args = new Set(process.argv.slice(2));
 const ifStale = args.has("--if-stale");
 const dryRun = args.has("--dry-run");
+/** 只读快照、绝不联网：给部署环境兜底，避免连不上 Steam 时白等超时 */
+const offline = args.has("--offline");
 
 function log(message) {
 	console.log(`[steam-sync] ${message}`);
@@ -167,7 +169,14 @@ async function enrichWithDetails(games, options, previousDetails) {
 			failed += 1;
 		}
 
-		if (index < targets.length - 1) await sleep(options.details.delayMs);
+		if (index > 0 && index % 10 === 0) {
+			log(`  详情进度 ${index}/${targets.length}…`);
+		}
+
+		// delayMs 为 0 时完全不等待（不排一次 setTimeout），全速串行请求
+		if (options.details.delayMs > 0 && index < targets.length - 1) {
+			await sleep(options.details.delayMs);
+		}
 	}
 
 	log(
@@ -226,6 +235,15 @@ async function main() {
 	}
 
 	const snapshotPath = join(projectRoot, options.snapshot.filePath);
+
+	if (offline) {
+		log(
+			existsSync(snapshotPath)
+				? `--offline：跳过联网，直接使用现有快照 ${options.snapshot.filePath}`
+				: `--offline：没有快照 ${options.snapshot.filePath}，/games/ 不会显示 Steam 条目`,
+		);
+		return;
+	}
 
 	if (ifStale && !isSnapshotStaleByDays(snapshotPath, options.sync.staleAfterDays)) {
 		log(

@@ -59,10 +59,10 @@ export const steamConfig: SteamConfig = withUserConfig("steam", {
 	details: {
 		/** 抓取商店详情：介绍、类型标签、分类、开发商、发布日期、官方封面 */
 		enabled: true,
-		/** 只补全前 N 款（按排序取），0 表示全部；数量大时建议限制以控制同步耗时 */
-		maxGames: 60,
-		/** 相邻请求间隔（毫秒），商店接口有频率限制 */
-		delayMs: 1500,
+		/** 补全多少款，0 表示全部；同步在 CI 里跑，不受部署时长影响 */
+		maxGames: 0,
+		/** 相邻请求间隔（毫秒）；0 表示不等待。商店接口有频率限制，被限流时调大 */
+		delayMs: 0,
 		/** 详情语言 */
 		language: "schinese",
 	},
@@ -170,8 +170,8 @@ export function resolveSteamOptions(
 		},
 		details: {
 			enabled: details.enabled !== false,
-			maxGames: Math.floor(positiveNumber(details.maxGames, 60)),
-			delayMs: Math.floor(positiveNumber(details.delayMs, 1500)),
+			maxGames: Math.floor(positiveNumber(details.maxGames, 0)),
+			delayMs: Math.floor(positiveNumber(details.delayMs, 0)),
 			language:
 				String(details.language ?? "schinese").trim() || "schinese",
 		},

@@ -240,6 +240,8 @@ export const es: Translation = {
 	[Key.sidebar]: "Barra lateral",
 	[Key.sidebarSecondary]: "Barra lateral secundaria",
 	[Key.musicPlayerTitle]: "Reproductor de música",
+	[Key.guestbook]: "Libro de visitas",
+	[Key.guestbookDescription]: "Déjame lo que quieras decir",
 	[Key.musicPrevious]: "Pista anterior",
 	[Key.musicPlay]: "Reproducir",
 	[Key.musicPause]: "Pausar",

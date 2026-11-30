@@ -229,6 +229,8 @@ export const th: Translation = {
 	[Key.sidebar]: "แถบด้านข้าง",
 	[Key.sidebarSecondary]: "แถบด้านข้างรอง",
 	[Key.musicPlayerTitle]: "เครื่องเล่นเพลง",
+	[Key.guestbook]: "สมุดเยี่ยมชม",
+	[Key.guestbookDescription]: "ฝากข้อความที่อยากบอกไว้ที่นี่",
 	[Key.musicPrevious]: "เพลงก่อนหน้า",
 	[Key.musicPlay]: "เล่น",
 	[Key.musicPause]: "หยุดชั่วคราว",

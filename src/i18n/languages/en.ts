@@ -239,6 +239,8 @@ export const en: Translation = {
 	[Key.sidebar]: "Sidebar",
 	[Key.sidebarSecondary]: "Secondary sidebar",
 	[Key.musicPlayerTitle]: "Music player",
+	[Key.guestbook]: "Guestbook",
+	[Key.guestbookDescription]: "Leave whatever you would like to say here",
 	[Key.musicPrevious]: "Previous track",
 	[Key.musicPlay]: "Play",
 	[Key.musicPause]: "Pause",

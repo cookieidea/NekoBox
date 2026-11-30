@@ -242,6 +242,8 @@ export const id: Translation = {
 	[Key.sidebar]: "Bilah samping",
 	[Key.sidebarSecondary]: "Bilah samping sekunder",
 	[Key.musicPlayerTitle]: "Pemutar musik",
+	[Key.guestbook]: "Buku tamu",
+	[Key.guestbookDescription]: "Tinggalkan pesanmu di sini",
 	[Key.musicPrevious]: "Lagu sebelumnya",
 	[Key.musicPlay]: "Putar",
 	[Key.musicPause]: "Jeda",

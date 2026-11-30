@@ -240,6 +240,8 @@ export const tr: Translation = {
 	[Key.sidebar]: "Kenar çubuğu",
 	[Key.sidebarSecondary]: "İkincil kenar çubuğu",
 	[Key.musicPlayerTitle]: "Müzik çalar",
+	[Key.guestbook]: "Misafir defteri",
+	[Key.guestbookDescription]: "Söylemek istediklerini buraya bırak",
 	[Key.musicPrevious]: "Önceki parça",
 	[Key.musicPlay]: "Oynat",
 	[Key.musicPause]: "Duraklat",

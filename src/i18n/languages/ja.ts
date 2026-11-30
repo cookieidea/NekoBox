@@ -237,6 +237,8 @@ export const ja: Translation = {
 	[Key.sidebar]: "サイドバー",
 	[Key.sidebarSecondary]: "サブサイドバー",
 	[Key.musicPlayerTitle]: "音楽プレーヤー",
+	[Key.guestbook]: "ゲストブック",
+	[Key.guestbookDescription]: "言いたいことをここにどうぞ",
 	[Key.musicPrevious]: "前の曲",
 	[Key.musicPlay]: "再生",
 	[Key.musicPause]: "一時停止",

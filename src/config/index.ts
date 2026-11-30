@@ -50,6 +50,7 @@ export {
 export { licenseConfig } from "./licenseConfig";
 export { llmsConfig } from "./llmsConfig";
 export { momentsConfig } from "./momentsConfig";
+export { guestbookConfig } from "./guestbookConfig";
 export {
 	clampMusicVolume,
 	musicConfig,

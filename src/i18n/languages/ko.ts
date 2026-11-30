@@ -237,6 +237,8 @@ export const ko: Translation = {
 	[Key.sidebar]: "사이드바",
 	[Key.sidebarSecondary]: "보조 사이드바",
 	[Key.musicPlayerTitle]: "음악 플레이어",
+	[Key.guestbook]: "방명록",
+	[Key.guestbookDescription]: "하고 싶은 말을 남겨 주세요",
 	[Key.musicPrevious]: "이전 곡",
 	[Key.musicPlay]: "재생",
 	[Key.musicPause]: "일시 정지",

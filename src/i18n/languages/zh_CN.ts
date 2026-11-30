@@ -230,6 +230,8 @@ export const zh_CN: Translation = {
 	[Key.sidebar]: "侧栏",
 	[Key.sidebarSecondary]: "次侧栏",
 	[Key.musicPlayerTitle]: "音乐播放器",
+	[Key.guestbook]: "留言板",
+	[Key.guestbookDescription]: "有什么想说的，都可以写在这里",
 	[Key.musicPrevious]: "上一曲",
 	[Key.musicPlay]: "播放",
 	[Key.musicPause]: "暂停",

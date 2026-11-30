@@ -227,6 +227,8 @@ enum I18nKey {
 
 	sidebar = "sidebar",
 	sidebarSecondary = "sidebarSecondary",
+	guestbook = "guestbook",
+	guestbookDescription = "guestbookDescription",
 	musicPlayerTitle = "musicPlayerTitle",
 	musicPrevious = "musicPrevious",
 	musicPlay = "musicPlay",

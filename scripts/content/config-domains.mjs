@@ -189,6 +189,12 @@ export const CONFIG_DOMAINS = Object.freeze([
 		module: "@/types/momentsConfig",
 	},
 	{
+		key: "guestbook",
+		file: "guestbook",
+		type: "GuestbookConfig",
+		module: "@/types/guestbookConfig",
+	},
+	{
 		key: "albums",
 		file: "albums",
 		type: "AlbumsConfig",

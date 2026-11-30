@@ -240,6 +240,8 @@ export const vi: Translation = {
 	[Key.sidebar]: "Thanh bên",
 	[Key.sidebarSecondary]: "Thanh bên phụ",
 	[Key.musicPlayerTitle]: "Trình phát nhạc",
+	[Key.guestbook]: "Sổ lưu bút",
+	[Key.guestbookDescription]: "Hãy để lại điều bạn muốn nói",
 	[Key.musicPrevious]: "Bài trước",
 	[Key.musicPlay]: "Phát",
 	[Key.musicPause]: "Tạm dừng",

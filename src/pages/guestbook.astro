@@ -1,0 +1,41 @@
+---
+/**
+ * 留言板：页面只有标题 + 说明，留言区复用评论组件。
+ * 关键在 `path: "/guestbook/"`——评论系统按这个虚拟路径归集留言，
+ * 因此留言与任何文章的评论天然隔离。
+ */
+import PageHeader from "@components/atoms/display/PageHeader.astro";
+import CommentSection from "@components/organisms/comment/CommentSection.astro";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { guestbookConfig, siteConfig } from "@/config";
+
+if (!guestbookConfig.enable) {
+	return Astro.redirect("/404/");
+}
+
+const pageTitle = resolveI18nText(guestbookConfig.title, I18nKey.guestbook);
+const pageDescription = resolveI18nText(
+	guestbookConfig.description,
+	I18nKey.guestbookDescription,
+);
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription}>
+	<div class="flex w-full flex-col gap-4">
+		<PageHeader
+			title={pageTitle}
+			subtitle={pageDescription}
+			icon="material-symbols:chat-outline-rounded"
+		/>
+		<CommentSection
+			context={{
+				key: "page:guestbook",
+				path: "/guestbook/",
+				title: pageTitle,
+				language: siteConfig.lang,
+			}}
+		/>
+	</div>
+</MainGridLayout>

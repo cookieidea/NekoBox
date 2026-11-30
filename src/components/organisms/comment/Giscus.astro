@@ -135,6 +135,13 @@ const giscusStylus = `/* =======================================================
 		.shirone-giscus-wrapper > :not(.giscus-skeleton)
 			transition: none
 
+	/* 评论区外层是站点给的 M3 卡片，默认用 surface-container-lowest（纯白），
+	   而页面底色是 surface（#fff8f9），差一点点就显出一块「贴上去的白卡」。
+	   这里换成页面底色让卡片融进页面；卡片内部（写评论的输入框）保持它
+	   自己的 surface-container-low，不再跟随，以便和页面区分。 */
+	.m3-card:has(> .shirone-giscus-wrapper)
+		background-color: var(--mc-surface)
+
 	/* iframe 外壳适配：宽度撑满、去边框；iframe 内部主题由 giscus data-theme 负责 */
 	.giscus
 		width: 100%
@@ -474,6 +481,21 @@ const giscusStyles = await new Promise<string>((resolve, reject) => {
 			if (!isGiscusOrigin(event.origin)) return;
 			// 只认内容就绪的消息；单纯的 resizeHeight 期间 giscus 还在加载。
 			if (!payload.discussion && !payload.viewer) return;
+
+			// giscus 内建的「N 条评论」被主题隐藏，数量改由站点标题旁显示。
+			// discussion 消息里带着 totalCommentCount，直接取用。
+			const discussion = payload.discussion as
+				| { totalCommentCount?: number }
+				| undefined;
+			if (typeof discussion?.totalCommentCount === "number") {
+				const badge = document.querySelector<HTMLElement>(
+					"[data-comment-count]",
+				);
+				if (badge) {
+					badge.textContent = String(discussion.totalCommentCount);
+					badge.hidden = false;
+				}
+			}
 			const settled = currentIsDark();
 			void settled;
 			document

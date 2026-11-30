@@ -47,6 +47,12 @@ const Waline =
 			<h2 id="comments-title" class="text-xl md:text-2xl font-bold text-[var(--on-surface)] m-0">
 				{i18n(I18nKey.comments)}
 			</h2>
+			{/* 评论数贴在标题右侧；数值由 Giscus 收到 discussion 消息后写入 */}
+			<span
+				class="self-end pb-[0.2em] text-sm font-medium leading-none text-[var(--on-surface-variant)]"
+				data-comment-count
+				hidden
+			></span>
 		</div>
 
 		{options.provider === "twikoo" && Twikoo && (

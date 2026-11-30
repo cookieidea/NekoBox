@@ -134,6 +134,38 @@ export type SiteConfig = {
 	};
 
 	favicon: Favicon[];
+	/**
+	 * iOS「添加到主屏幕」时使用的图标。需要 PNG（iOS 不认 webp/ico），建议 180×180。
+	 * 留空则不输出 apple-touch-icon 标签。
+	 */
+	appleTouchIcon?: string;
+	/**
+	 * Web App Manifest。配置后页面会输出 `link rel="manifest"`，内容以 data: URL 内联，
+	 * 不产生额外请求；留空则完全不输出。图标同样需要 PNG（建议 192 与 512）。
+	 */
+	webAppManifest?: WebAppManifestConfig;
+};
+
+export type WebAppManifestConfig = {
+	/** 应用全名，默认取站点 title */
+	name?: string;
+	/** 主屏短名，默认取站点 title */
+	shortName?: string;
+	/** 启动地址，默认 "/" */
+	startUrl?: string;
+	/** 显示模式，默认 "standalone" */
+	display?: "fullscreen" | "standalone" | "minimal-ui" | "browser";
+	/** 主题色（影响安卓任务栏配色）；留空则不写入 manifest */
+	themeColor?: string;
+	/** 启动画面背景色；留空则不写入 manifest */
+	backgroundColor?: string;
+	/** 图标清单；src 以 "/" 开头时自动补 base 前缀 */
+	icons: {
+		src: string;
+		sizes: string;
+		type?: string;
+		purpose?: "any" | "maskable" | "monochrome";
+	}[];
 };
 
 export type Favicon = {

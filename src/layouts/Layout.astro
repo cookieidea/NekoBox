@@ -132,6 +132,32 @@ if (title) {
 const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 
+// Web App Manifest 以 data: URL 内联：省掉一个路由和一个额外请求，
+// 未配置时什么都不输出（零额外负担）。
+const webAppManifest = siteConfig.webAppManifest;
+const webAppManifestHref = webAppManifest
+	? `data:application/manifest+json,${encodeURIComponent(
+			JSON.stringify({
+				name: webAppManifest.name ?? siteConfig.title,
+				short_name: webAppManifest.shortName ?? siteConfig.title,
+				start_url: webAppManifest.startUrl ?? "/",
+				display: webAppManifest.display ?? "standalone",
+				...(webAppManifest.themeColor
+					? { theme_color: webAppManifest.themeColor }
+					: {}),
+				...(webAppManifest.backgroundColor
+					? { background_color: webAppManifest.backgroundColor }
+					: {}),
+				icons: webAppManifest.icons.map((icon) => ({
+					src: icon.src.startsWith("/") ? url(icon.src) : icon.src,
+					sizes: icon.sizes,
+					type: icon.type ?? "image/png",
+					...(icon.purpose ? { purpose: icon.purpose } : {}),
+				})),
+			}),
+		)}`
+	: "";
+
 if (!lang) {
 	lang = `${siteConfig.lang}`;
 }
@@ -191,6 +217,13 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 				media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
 			/>
 		))}
+		{siteConfig.appleTouchIcon && (
+			<link
+				rel="apple-touch-icon"
+				href={siteConfig.appleTouchIcon.startsWith('/') ? url(siteConfig.appleTouchIcon) : siteConfig.appleTouchIcon}
+			/>
+		)}
+		{webAppManifestHref && <link rel="manifest" href={webAppManifestHref} />}
 
 		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, textureEnabled, schemeRestore}}>
 			const readPreference = (key) => {

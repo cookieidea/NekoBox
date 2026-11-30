@@ -51,6 +51,7 @@ export { licenseConfig } from "./licenseConfig";
 export { llmsConfig } from "./llmsConfig";
 export { momentsConfig } from "./momentsConfig";
 export { guestbookConfig } from "./guestbookConfig";
+export { fcircleConfig } from "./fcircleConfig";
 export {
 	clampMusicVolume,
 	musicConfig,

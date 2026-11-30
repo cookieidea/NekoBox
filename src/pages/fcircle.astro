@@ -1,0 +1,711 @@
+---
+/**
+ * 朋友圈：把友链站点的最新文章聚合到一条时间线。
+ *
+ * 视觉沿用 LQwQ 的风格：左侧一条纵向轨道 + 日期圆环节点，卡片挂在轨道右侧，
+ * 悬浮时描边转主题色并轻微上浮。
+ *
+ * 抓取发生在构建期（`loadFriendsFeed`），运行时零请求；结果写入本地快照
+ * `src/data/friends-feed-snapshot.json`（已 gitignore，不进仓库）。
+ * 开发模式只读快照不联网，因此不会因为友站慢而拖慢 `astro dev`。
+ */
+import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import PageHeader from "@components/atoms/display/PageHeader.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import {
+	groupFriendsFeedByDate,
+	hasFriendsFeedSnapshot,
+	loadFriendsFeed,
+	type FriendFeedItem,
+} from "@utils/friends-feed";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { fcircleConfig, siteConfig } from "@/config";
+import { getFriendsList } from "@/data/friends";
+
+if (!fcircleConfig.enable) {
+	return Astro.redirect("/404/");
+}
+
+const pageTitle = resolveI18nText(fcircleConfig.title, I18nKey.fcircle);
+const pageDescription = resolveI18nText(
+	fcircleConfig.description,
+	I18nKey.fcircleDescription,
+);
+
+const friends = getFriendsList();
+// 开发模式：有快照就只读快照（避免每次热更新都去抓友站）；
+// 还没有快照时抓一次，否则页面会一直是空的。
+const feed = await loadFriendsFeed(friends, {
+	cachedOnly:
+		import.meta.env.DEV &&
+		fcircleConfig.useSnapshot !== false &&
+		hasFriendsFeedSnapshot(),
+});
+
+const maxItems =
+	typeof fcircleConfig.maxItems === "number" && fcircleConfig.maxItems > 0
+		? fcircleConfig.maxItems
+		: 60;
+const items = feed.items.slice(0, maxItems);
+const groups = groupFriendsFeedByDate(items);
+
+/* ── 概览统计 ───────────────────────────────────────────── */
+
+const dayAgo = (days: number) => Date.now() - days * 86_400_000;
+const todayCount =
+	groups.find((group) => group.relativeDays === 0)?.items.length ?? 0;
+const weekCount = items.filter(
+	(item) => item.publishedAt && item.publishedAt.getTime() >= dayAgo(7),
+).length;
+const activeSources = new Set(items.map((item) => item.friendUrl)).size;
+
+const stats = [
+	{
+		key: "today",
+		icon: "material-symbols:bolt-rounded",
+		label: i18n(I18nKey.fcircleToday),
+		value: todayCount,
+		unit: i18n(I18nKey.fcirclePosts),
+		highlight: todayCount > 0,
+	},
+	{
+		key: "week",
+		icon: "material-symbols:date-range-rounded",
+		label: i18n(I18nKey.fcircleWeek),
+		value: weekCount,
+		unit: i18n(I18nKey.fcirclePosts),
+		highlight: false,
+	},
+	{
+		key: "sources",
+		icon: "material-symbols:group-outline-rounded",
+		label: i18n(I18nKey.fcircleSources),
+		value: activeSources,
+		unit: `/ ${feed.checkedCount}`,
+		highlight: false,
+	},
+	{
+		key: "posts",
+		icon: "material-symbols:article-outline-rounded",
+		label: i18n(I18nKey.fcircleTotal),
+		value: items.length,
+		unit: "",
+		highlight: false,
+	},
+];
+
+/* ── 日期展示 ───────────────────────────────────────────── */
+
+const locale = (siteConfig.lang ?? "zh_CN").replace("_", "-");
+
+/** 分组标题：今天 / 昨天 / 11月28日 */
+function groupTitle(group: {
+	label: string;
+	date: Date | null;
+	relativeDays: number | null;
+}): string {
+	if (group.relativeDays === 0) return i18n(I18nKey.statsToday);
+	if (group.relativeDays === 1) return i18n(I18nKey.statsYesterday);
+	if (!group.date) return group.label;
+	return new Intl.DateTimeFormat(locale, {
+		month: "short",
+		day: "numeric",
+	}).format(group.date);
+}
+
+/** 分组副标题：星期几 */
+function groupSubtitle(date: Date | null): string {
+	if (!date) return "";
+	return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date);
+}
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription}>
+	<Card color="var(--card-bg)" radius="l" class="fcircle px-5 py-6 sm:px-9">
+		<PageHeader
+			icon="material-symbols:group-outline-rounded"
+			title={pageTitle}
+			subtitle={pageDescription}
+		/>
+
+		{items.length > 0 ? (
+			<>
+				{/* 概览栏：四项统计卡片 */}
+				<div class="fcircle__stats">
+					{stats.map((stat) => (
+						<div
+							class:list={[
+								"fcircle__stat",
+								stat.highlight && "fcircle__stat--highlight",
+							]}
+						>
+							<span class="fcircle__stat-icon">
+								<Icon icon={stat.icon} />
+							</span>
+							<span class="fcircle__stat-copy">
+								<span class="fcircle__stat-label">{stat.label}</span>
+								<span class="fcircle__stat-value">
+									{stat.value}
+									{stat.unit && <em>{stat.unit}</em>}
+								</span>
+							</span>
+						</div>
+					))}
+				</div>
+
+				{/* 视图切换：纯 CSS 单选，无需 hydration */}
+				<input
+					class="fcircle__view-input"
+					type="radio"
+					name="fcircle-view"
+					id="fcircle-view-timeline"
+					checked
+				/>
+				<input
+					class="fcircle__view-input"
+					type="radio"
+					name="fcircle-view"
+					id="fcircle-view-grid"
+				/>
+				<div class="fcircle__switch" role="group">
+					<label for="fcircle-view-timeline" class="fcircle__switch-btn">
+						<Icon icon="material-symbols:view-timeline-outline-rounded" />
+						{i18n(I18nKey.fcircleTimeline)}
+					</label>
+					<label for="fcircle-view-grid" class="fcircle__switch-btn">
+						<Icon icon="material-symbols:grid-view-outline-rounded" />
+						{i18n(I18nKey.fcircleGrid)}
+					</label>
+				</div>
+
+				{/* 时间线：纵向轨道 + 日期节点 */}
+				<div class="fcircle__timeline">
+					<span class="fcircle__track" aria-hidden="true"></span>
+
+					{groups.map((group) => {
+						const isToday = group.relativeDays === 0;
+						const isYesterday = group.relativeDays === 1;
+						return (
+							<div class="fcircle__group">
+								<div class="fcircle__group-head">
+									<span
+										class:list={[
+											"fcircle__marker",
+											isToday && "fcircle__marker--today",
+											isYesterday && "fcircle__marker--yesterday",
+										]}
+										aria-hidden="true"
+									>
+										<Icon
+											icon={
+												isToday
+													? "material-symbols:bolt-rounded"
+													: "material-symbols:calendar-month-rounded"
+											}
+										/>
+									</span>
+									<span class="fcircle__group-text">
+										<span class="fcircle__group-title">{groupTitle(group)}</span>
+										{groupSubtitle(group.date) && (
+											<span class="fcircle__group-sub">{groupSubtitle(group.date)}</span>
+										)}
+										<span class="fcircle__group-count">
+											{group.items.length}
+											{i18n(I18nKey.fcirclePosts)}
+										</span>
+									</span>
+								</div>
+
+								<div class="fcircle__cards">
+									{group.items.map((item: FriendFeedItem) => (
+										<a
+											class="fcircle__card"
+											href={item.link}
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											<span class="fcircle__card-arrow" aria-hidden="true">
+												<Icon icon="material-symbols:arrow-outward-rounded" />
+											</span>
+											<span class="fcircle__avatar-wrap">
+												<img
+													class="fcircle__avatar"
+													src={item.avatar}
+													alt=""
+													width="44"
+													height="44"
+													loading="lazy"
+													decoding="async"
+												/>
+											</span>
+											<span class="fcircle__card-body">
+												<span class="fcircle__card-meta">{item.friendTitle}</span>
+												<span class="fcircle__card-title">{item.title}</span>
+												{item.description && (
+													<span class="fcircle__card-desc">{item.description}</span>
+												)}
+											</span>
+										</a>
+									))}
+								</div>
+							</div>
+						);
+					})}
+				</div>
+
+				{/* 网格视图：平铺卡片 */}
+				<div class="fcircle__grid">
+					{items.map((item: FriendFeedItem) => (
+						<a
+							class="fcircle__grid-card"
+							href={item.link}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="fcircle__grid-head">
+								<span class="fcircle__grid-avatar-wrap">
+									<img
+										class="fcircle__grid-avatar"
+										src={item.avatar}
+										alt=""
+										width="24"
+										height="24"
+										loading="lazy"
+										decoding="async"
+									/>
+								</span>
+								<span class="fcircle__grid-friend">{item.friendTitle}</span>
+								<span class="fcircle__grid-arrow" aria-hidden="true">
+									<Icon icon="material-symbols:arrow-outward-rounded" />
+								</span>
+							</span>
+							<span class="fcircle__grid-title">{item.title}</span>
+							{item.description && (
+								<span class="fcircle__grid-desc">{item.description}</span>
+							)}
+						</a>
+					))}
+				</div>
+			</>
+		) : (
+			<div class="fcircle__empty">
+				<Icon icon="material-symbols:group-outline-rounded" />
+				<span>{i18n(I18nKey.fcircleEmpty)}</span>
+			</div>
+		)}
+	</Card>
+</MainGridLayout>
+
+<style lang="stylus">
+/* ── 视图切换（纯 CSS） ─────────────────────────
+ * radio 放在两个视图之前，用 ~ 兄弟选择器控制显隐；
+ * 不需要任何 JS，Swup 换页后自然回到默认的时间线视图。
+ */
+.fcircle__view-input
+	position: absolute
+	width: 1px
+	height: 1px
+	margin: -1px
+	padding: 0
+	border: 0
+	overflow: hidden
+	white-space: nowrap
+	clip-path: inset(50%)
+
+.fcircle__switch
+	display: inline-flex
+	gap: 0.25rem
+	padding: 0.25rem
+	margin-bottom: 1.5rem
+	border: 1px solid var(--line-divider)
+	border-radius: var(--shape-corner-m)
+	background: var(--surface-container)
+
+.fcircle__switch-btn
+	display: inline-flex
+	align-items: center
+	gap: 0.35rem
+	padding: 0.25rem 0.75rem
+	border-radius: var(--shape-corner-s)
+	color: var(--on-surface-variant)
+	font: var(--m3e-type-label-medium)
+	cursor: pointer
+	transition:
+		background-color var(--m3e-duration-short) var(--m3e-easing-standard),
+		color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&:hover
+		color: var(--primary)
+
+/* 选中态高亮 */
+#fcircle-view-timeline:checked ~ .fcircle__switch label[for="fcircle-view-timeline"],
+#fcircle-view-grid:checked ~ .fcircle__switch label[for="fcircle-view-grid"]
+	background: var(--primary)
+	color: var(--on-primary)
+
+/* 键盘焦点 */
+#fcircle-view-timeline:focus-visible ~ .fcircle__switch label[for="fcircle-view-timeline"],
+#fcircle-view-grid:focus-visible ~ .fcircle__switch label[for="fcircle-view-grid"]
+	outline: 2px solid var(--primary)
+	outline-offset: 2px
+
+/* 视图显隐 */
+.fcircle__timeline
+	display: block
+
+.fcircle__grid
+	display: none
+
+#fcircle-view-grid:checked ~ .fcircle__timeline
+	display: none
+
+#fcircle-view-grid:checked ~ .fcircle__grid
+	display: grid
+
+.fcircle
+	/* ── 概览栏 ─────────────────────────────────── */
+	&__stats
+		display: grid
+		grid-template-columns: repeat(2, minmax(0, 1fr))
+		gap: 0.75rem
+		margin-bottom: 1.75rem
+
+	&__stat
+		display: flex
+		align-items: center
+		gap: 0.75rem
+		padding: 0.75rem
+		border: 1px solid var(--line-divider)
+		border-radius: var(--shape-corner-m)
+		background: var(--card-bg)
+		transition: border-color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+		&--highlight
+			border-color: var(--primary)
+
+	&__stat-icon
+		display: inline-flex
+		align-items: center
+		justify-content: center
+		width: 2.25rem
+		height: 2.25rem
+		flex-shrink: 0
+		border-radius: var(--shape-corner-s)
+		background: var(--btn-regular-bg)
+		color: var(--primary)
+		font-size: 1.125rem
+
+	&__stat-copy
+		display: flex
+		flex-direction: column
+		min-width: 0
+
+	&__stat-label
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+
+	&__stat-value
+		color: var(--on-surface)
+		font: var(--m3e-type-title-medium)
+		line-height: 1.2
+		font-variant-numeric: tabular-nums
+
+		em
+			margin-left: 0.25rem
+			color: var(--on-surface-variant)
+			font: var(--m3e-type-label-small)
+			font-style: normal
+
+	/* ── 时间线轨道 ─────────────────────────────── */
+	&__timeline
+		position: relative
+
+	&__track
+		position: absolute
+		top: 1.25rem
+		bottom: 1rem
+		left: 1.25rem
+		width: 2px
+		border-radius: var(--shape-corner-full)
+		background: var(--line-divider)
+
+	&__group
+		position: relative
+		padding-bottom: 1.75rem
+
+		&:last-child
+			padding-bottom: 0
+
+	&__group-head
+		display: flex
+		align-items: center
+		gap: 0.75rem
+		margin-bottom: 0.75rem
+
+	&__marker
+		position: relative
+		z-index: 1
+		display: inline-flex
+		align-items: center
+		justify-content: center
+		width: 2.5rem
+		height: 2.5rem
+		flex-shrink: 0
+		border: 2px solid var(--line-divider)
+		border-radius: var(--shape-corner-full)
+		background: var(--card-bg)
+		color: var(--on-surface-variant)
+		font-size: 1rem
+
+		&--today
+			border-color: var(--primary)
+			background: var(--primary)
+			color: var(--on-primary)
+
+		&--yesterday
+			border-color: var(--primary)
+			color: var(--primary)
+
+	&__group-text
+		display: flex
+		align-items: baseline
+		flex-wrap: wrap
+		gap: 0.5rem
+		min-width: 0
+
+	&__group-title
+		color: var(--on-surface)
+		font: var(--m3e-type-title-small)
+		letter-spacing: -0.01em
+
+	&__group-sub
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+
+	&__group-count
+		padding: 0.0625rem 0.5rem
+		border: 1px solid var(--line-divider)
+		border-radius: var(--shape-corner-full)
+		background: var(--btn-regular-bg)
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+		font-variant-numeric: tabular-nums
+
+	/* ── 卡片 ───────────────────────────────────── */
+	&__cards
+		display: flex
+		flex-direction: column
+		gap: 0.75rem
+		padding-left: 3.25rem
+
+	&__card
+		position: relative
+		display: flex
+		align-items: flex-start
+		gap: 0.875rem
+		padding: 0.875rem 2.25rem 0.875rem 0.875rem
+		border: 1px solid var(--line-divider)
+		border-radius: var(--shape-corner-m)
+		background: var(--card-bg)
+		text-decoration: none
+		overflow: hidden
+		transition:
+			border-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			box-shadow var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-standard)
+
+		&:hover
+			border-color: var(--primary)
+			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08)
+			transform: translateY(-1px)
+
+			.fcircle__card-arrow
+				opacity: 1
+				transform: translateX(0)
+
+			.fcircle__avatar
+				transform: scale(1.05)
+
+			.fcircle__card-title
+				color: var(--primary)
+
+	&__card-arrow
+		position: absolute
+		top: 0.875rem
+		right: 0.875rem
+		color: var(--primary)
+		font-size: 1rem
+		opacity: 0
+		transform: translateX(-0.5rem)
+		transition:
+			opacity var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__avatar-wrap
+		flex-shrink: 0
+		width: 2.75rem
+		height: 2.75rem
+		margin-top: 0.125rem
+		border-radius: var(--shape-corner-full)
+		overflow: hidden
+		background: var(--surface-container)
+
+	&__avatar
+		display: block
+		width: 100%
+		height: 100%
+		object-fit: cover
+		transition: transform var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+	&__card-body
+		display: flex
+		flex-direction: column
+		gap: 0.25rem
+		min-width: 0
+
+	&__card-meta
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+
+	&__card-title
+		color: var(--on-surface)
+		font: var(--m3e-type-title-small)
+		line-height: 1.35
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__card-desc
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-body-small)
+		line-height: 1.5
+		display: -webkit-box
+		-webkit-line-clamp: 2
+		-webkit-box-orient: vertical
+		overflow: hidden
+
+	/* ── 网格视图 ───────────────────────────────── */
+	&__grid
+		grid-template-columns: minmax(0, 1fr)
+		gap: 1rem
+
+	&__grid-card
+		position: relative
+		display: flex
+		flex-direction: column
+		gap: 0.5rem
+		padding: 1rem
+		border: 1px solid var(--line-divider)
+		border-radius: var(--shape-corner-m)
+		background: var(--card-bg)
+		text-decoration: none
+		overflow: hidden
+		transition:
+			border-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			box-shadow var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-standard)
+
+		&:hover
+			border-color: var(--primary)
+			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08)
+			transform: translateY(-2px)
+
+			.fcircle__grid-title
+				color: var(--primary)
+
+			.fcircle__grid-avatar
+				transform: scale(1.08)
+
+			.fcircle__grid-arrow
+				opacity: 1
+				transform: translateX(0)
+
+	&__grid-head
+		display: flex
+		align-items: center
+		gap: 0.5rem
+		min-width: 0
+
+	&__grid-avatar-wrap
+		flex-shrink: 0
+		width: 1.5rem
+		height: 1.5rem
+		border-radius: var(--shape-corner-full)
+		overflow: hidden
+		background: var(--surface-container)
+
+	&__grid-avatar
+		display: block
+		width: 100%
+		height: 100%
+		object-fit: cover
+		transition: transform var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+	&__grid-friend
+		flex: 1
+		min-width: 0
+		overflow: hidden
+		text-overflow: ellipsis
+		white-space: nowrap
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+
+	&__grid-arrow
+		flex-shrink: 0
+		color: var(--primary)
+		font-size: 0.875rem
+		opacity: 0
+		transform: translateX(-0.25rem)
+		transition:
+			opacity var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__grid-title
+		color: var(--on-surface)
+		font: var(--m3e-type-title-small)
+		line-height: 1.35
+		display: -webkit-box
+		-webkit-line-clamp: 2
+		-webkit-box-orient: vertical
+		overflow: hidden
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__grid-desc
+		margin-top: auto
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-body-small)
+		line-height: 1.5
+		display: -webkit-box
+		-webkit-line-clamp: 3
+		-webkit-box-orient: vertical
+		overflow: hidden
+
+	/* ── 空状态 ─────────────────────────────────── */
+	&__empty
+		display: flex
+		flex-direction: column
+		align-items: center
+		gap: 0.75rem
+		padding: 3.5rem 0
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-body-medium)
+
+		svg,
+		> :global(svg)
+			font-size: 2.5rem
+			opacity: 0.5
+
+@media (min-width: 640px)
+	.fcircle
+		&__stats
+			grid-template-columns: repeat(4, minmax(0, 1fr))
+
+		&__grid
+			grid-template-columns: repeat(2, minmax(0, 1fr))
+
+@media (min-width: 1024px)
+	.fcircle
+		&__grid
+			grid-template-columns: repeat(3, minmax(0, 1fr))
+</style>

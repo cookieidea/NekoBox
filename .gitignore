@@ -80,3 +80,6 @@ artifacts/shirone-ai-*
 
 # Steam 同步快照：包含个人游戏库数据，不入库（由 pnpm steam:sync 本地生成）
 src/data/steam-snapshots/
+
+# 朋友圈快照：构建期抓取的友站文章，只留在本地
+src/data/friends-feed-snapshot.json

@@ -77,6 +77,8 @@ widget 的专属配置（如分类的折叠阈值 `collapseAfter`）只存在于
 | `"series"` | 系列索引与详情页（`series.astro`、`series/[slug]/index.astro`） |
 | `"rss"` | RSS 订阅指南页（`rss.astro`） |
 | `"atom"` | Atom 订阅指南页（`atom.astro`） |
+| `"guestbook"` | 留言板页（`guestbook.astro`） |
+| `"fcircle"` | 朋友圈页（`fcircle.astro`） |
 | `"post"` | 文章详情页（`posts/[...slug].astro`、`[...permalink].astro`） |
 
 **实现机制（含 Swup 站内导航）**：
@@ -190,6 +192,7 @@ export const sidebarConfig: SidebarConfig = {
 | `stats` | `SiteStats` | `getSiteStats` | `WidgetLayout` | — |
 | `calendar` | `Calendar` | `/widget-data/calendar.json`（`getCalendarData`，水合后拉取） | `WidgetLayout` | `startOfWeek?`（默认 `"mon"`） |
 | `music` | `MusicSidebar`（organisms） | `musicConfig` | `WidgetLayout` | —（内容与初始状态来自全局配置） |
+| `siteInfo` | `SiteInfo` | 构建/运行环境（`detectBuildPlatform`、`package.json`、`process`）+ `siteConfig` / `licenseConfig` | `WidgetLayout` | `unknownBuildPlatform?`、`hostingPlatform?`；默认条目 `enable: false`、`slot: "top"`、`column: "secondary"`（站点信息，副栏） |
 | `toc` | `SidebarTOC` | 当前文章 headings | `WidgetLayout` | —（通常限定 `pages: ["post"]`） |
 
 逐个文档见 `sidebar-widgets.md`。

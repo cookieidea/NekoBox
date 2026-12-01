@@ -18,32 +18,38 @@ export const th: Translation = {
 	[Key.friendsCount]: "ลิงก์",
 	[Key.friendsCounts]: "ลิงก์",
 
-	[Key.friendApply]: "Apply for a link exchange",
-	[Key.friendApplyMySite]: "This site",
-	[Key.friendApplyStep1]: "Add this site first",
-	[Key.friendApplyStep1Desc]:
-		"Put my site on your links page — every field on the left has a copy button.",
-	[Key.friendApplyStep2]: "Send me your details",
-	[Key.friendApplyStep2Desc]:
-		"Open a GitHub issue for automatic review, or send an email.",
-	[Key.friendApplyStep3]: "Then wait for the deploy",
-	[Key.friendApplyStep3Desc]:
-		"Approved links go live after the next build, usually within a day.",
-	[Key.friendApplyIssue]: "GitHub issue",
-	[Key.friendApplyIssueDesc]:
-		"Bot-reviewed and deployed automatically, no manual wait.",
-	[Key.friendApplyOr]: "or use the traditional way",
-	[Key.friendApplyTemplate]: "Copy this template",
-	[Key.friendApplyRules]: "Link exchange notes",
-	[Key.friendApplyFieldTitle]: "Site name",
-	[Key.friendApplyFieldDesc]: "Description",
-	[Key.friendApplyFieldUrl]: "Site URL",
-	[Key.friendApplyFieldAvatar]: "Avatar URL",
-	[Key.friendApplyFieldRss]: "RSS feed (optional)",
-	[Key.friendApplyFieldShot]: "Screenshot (optional)",
-	[Key.friendApplyCopy]: "Copy",
-	[Key.friendApplyCopied]: "Copied",
+	[Key.friendsApply]: "ขอลิงก์แลกเปลี่ยน",
+	[Key.friendsApplyMySite]: "เว็บไซต์นี้",
+	[Key.friendsApplyStep1]: "เพิ่มเว็บไซต์นี้ก่อน",
+	[Key.friendsApplyStep1Desc]:
+		"วางเว็บไซต์ของฉันในหน้าเพื่อนบ้านของคุณ — ทุกช่องทางซ้ายมีปุ่มคัดลอก",
+	[Key.friendsApplyStep2]: "ส่งข้อมูลของคุณมา",
+	[Key.friendsApplyStep2Desc]: "เปิด issue บน GitHub เพื่อตรวจอัตโนมัติ หรือส่งอีเมล",
+	[Key.friendsApplyStep3]: "แล้วรอการดีพลอย",
+	[Key.friendsApplyStep3Desc]: "ลิงก์ที่อนุมัติจะเผยแพร่หลังบิลด์ถัดไป ปกติภายในหนึ่งวัน",
+	[Key.friendsApplyIssue]: "Issue บน GitHub",
+	[Key.friendsApplyIssueDesc]: "ตรวจโดยบอทและดีพลอยอัตโนมัติ ไม่ต้องรอ",
+	[Key.friendsApplyOr]: "หรือใช้วิธีเดิม",
+	[Key.friendsApplyTemplate]: "คัดลอกเทมเพลตนี้",
+	[Key.friendsApplyRules]: "หมายเหตุการแลกเปลี่ยน",
+	[Key.friendsApplyFieldTitle]: "ชื่อเว็บไซต์",
+	[Key.friendsApplyFieldDesc]: "คำอธิบาย",
+	[Key.friendsApplyFieldUrl]: "URL เว็บไซต์",
+	[Key.friendsApplyFieldAvatar]: "URL อวาตาร์",
+	[Key.friendsApplyFieldRss]: "ฟีด RSS (ไม่บังคับ)",
+	[Key.friendsApplyFieldShot]: "ภาพหน้าจอ (ไม่บังคับ)",
+	[Key.friendsApplyCopy]: "คัดลอก",
+	[Key.friendsApplyCopied]: "คัดลอกแล้ว",
 
+	[Key.friendsApplyRule1]:
+		"แลกเปลี่ยนก่อน: เพิ่มเว็บไซต์นี้ในหน้าเพื่อนบ้านของคุณ แล้วส่งข้อมูลเว็บไซต์มา",
+	[Key.friendsApplyRule2]:
+		"ไม่มีเกณฑ์: ไม่จำกัดทราฟฟิก อายุเว็บ หรือความถี่ในการอัปเดต เว็บส่วนตัวยินดี",
+	[Key.friendsApplyRule3]:
+		"เงื่อนไขพื้นฐาน: เว็บต้องเข้าถึงได้และมีเนื้อหาของตัวเอง ไม่รับเว็บโฆษณาล้วนหรือเว็บรวบรวม",
+	[Key.friendsApplyRule4]:
+		"การดูแล: ลิงก์ที่เข้าไม่ได้นานหรือโดเมนหมดอายุอาจถูกนำออก แจ้งเมื่อกลับมาใช้งานได้",
+	[Key.siteInfoNone]: "ไม่มี",
 	[Key.moments]: "โมเมนต์",
 	[Key.momentsNoResults]: "ไม่มีโมเมนต์ที่ตรงกับตัวกรอง",
 	[Key.momentsBanner]: "บันทึกสั้น ๆ — ชีวิต งาน และความสุขเล็ก ๆ",

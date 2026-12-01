@@ -18,32 +18,41 @@ export const en: Translation = {
 	[Key.friendsCount]: "friend",
 	[Key.friendsCounts]: "friends",
 
-	[Key.friendApply]: "Apply for a link exchange",
-	[Key.friendApplyMySite]: "This site",
-	[Key.friendApplyStep1]: "Add this site first",
-	[Key.friendApplyStep1Desc]:
+	[Key.friendsApply]: "Apply for a link exchange",
+	[Key.friendsApplyMySite]: "This site",
+	[Key.friendsApplyStep1]: "Add this site first",
+	[Key.friendsApplyStep1Desc]:
 		"Put my site on your links page — every field on the left has a copy button.",
-	[Key.friendApplyStep2]: "Send me your details",
-	[Key.friendApplyStep2Desc]:
+	[Key.friendsApplyStep2]: "Send me your details",
+	[Key.friendsApplyStep2Desc]:
 		"Open a GitHub issue for automatic review, or send an email.",
-	[Key.friendApplyStep3]: "Then wait for the deploy",
-	[Key.friendApplyStep3Desc]:
+	[Key.friendsApplyStep3]: "Then wait for the deploy",
+	[Key.friendsApplyStep3Desc]:
 		"Approved links go live after the next build, usually within a day.",
-	[Key.friendApplyIssue]: "GitHub issue",
-	[Key.friendApplyIssueDesc]:
+	[Key.friendsApplyIssue]: "GitHub issue",
+	[Key.friendsApplyIssueDesc]:
 		"Bot-reviewed and deployed automatically, no manual wait.",
-	[Key.friendApplyOr]: "or use the traditional way",
-	[Key.friendApplyTemplate]: "Copy this template",
-	[Key.friendApplyRules]: "Link exchange notes",
-	[Key.friendApplyFieldTitle]: "Site name",
-	[Key.friendApplyFieldDesc]: "Description",
-	[Key.friendApplyFieldUrl]: "Site URL",
-	[Key.friendApplyFieldAvatar]: "Avatar URL",
-	[Key.friendApplyFieldRss]: "RSS feed (optional)",
-	[Key.friendApplyFieldShot]: "Screenshot (optional)",
-	[Key.friendApplyCopy]: "Copy",
-	[Key.friendApplyCopied]: "Copied",
+	[Key.friendsApplyOr]: "or use the traditional way",
+	[Key.friendsApplyTemplate]: "Copy this template",
+	[Key.friendsApplyRules]: "Link exchange notes",
+	[Key.friendsApplyFieldTitle]: "Site name",
+	[Key.friendsApplyFieldDesc]: "Description",
+	[Key.friendsApplyFieldUrl]: "Site URL",
+	[Key.friendsApplyFieldAvatar]: "Avatar URL",
+	[Key.friendsApplyFieldRss]: "RSS feed (optional)",
+	[Key.friendsApplyFieldShot]: "Screenshot (optional)",
+	[Key.friendsApplyCopy]: "Copy",
+	[Key.friendsApplyCopied]: "Copied",
 
+	[Key.friendsApplyRule1]:
+		"Swap first: add this site to your links page, then send me your details.",
+	[Key.friendsApplyRule2]:
+		"No thresholds: traffic, site age and update frequency don't matter — small personal sites welcome.",
+	[Key.friendsApplyRule3]:
+		"Basics: the site must load and have original content; pure ad or scraper sites won't be added.",
+	[Key.friendsApplyRule4]:
+		"Upkeep: links that stay unreachable or lose their domain may be removed; tell me when it's back.",
+	[Key.siteInfoNone]: "None",
 	[Key.moments]: "Moments",
 	[Key.momentsNoResults]: "No moments matched your filters",
 	[Key.momentsBanner]:

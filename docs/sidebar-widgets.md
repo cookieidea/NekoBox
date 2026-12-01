@@ -159,7 +159,7 @@ interface SidebarWidgetBase {
 | 标签 | 值来源 |
 | --- | --- |
 | 构建平台 | 按 CI 环境变量推断（GitHub Actions / Vercel / Cloudflare Pages / Netlify / Local），识别不出时回落到 `unknownBuildPlatform` |
-| 托管平台 | `hostingPlatform` 配置优先，否则按部署环境变量推断 |
+| 托管平台 | `hostingPlatform` 配置优先；否则按 `EDGEONE_PROJECT_ID` 等部署环境变量推断，认不出时跟随构建平台 |
 | 博客版本 | `package.json` 的 `version`，链接指向仓库 |
 | 许可证 | `licenseConfig.enable ? licenseConfig.name : "None"` |
 

@@ -18,32 +18,41 @@ export const id: Translation = {
 	[Key.friendsCount]: "teman",
 	[Key.friendsCounts]: "teman",
 
-	[Key.friendApply]: "Apply for a link exchange",
-	[Key.friendApplyMySite]: "This site",
-	[Key.friendApplyStep1]: "Add this site first",
-	[Key.friendApplyStep1Desc]:
-		"Put my site on your links page — every field on the left has a copy button.",
-	[Key.friendApplyStep2]: "Send me your details",
-	[Key.friendApplyStep2Desc]:
-		"Open a GitHub issue for automatic review, or send an email.",
-	[Key.friendApplyStep3]: "Then wait for the deploy",
-	[Key.friendApplyStep3Desc]:
-		"Approved links go live after the next build, usually within a day.",
-	[Key.friendApplyIssue]: "GitHub issue",
-	[Key.friendApplyIssueDesc]:
-		"Bot-reviewed and deployed automatically, no manual wait.",
-	[Key.friendApplyOr]: "or use the traditional way",
-	[Key.friendApplyTemplate]: "Copy this template",
-	[Key.friendApplyRules]: "Link exchange notes",
-	[Key.friendApplyFieldTitle]: "Site name",
-	[Key.friendApplyFieldDesc]: "Description",
-	[Key.friendApplyFieldUrl]: "Site URL",
-	[Key.friendApplyFieldAvatar]: "Avatar URL",
-	[Key.friendApplyFieldRss]: "RSS feed (optional)",
-	[Key.friendApplyFieldShot]: "Screenshot (optional)",
-	[Key.friendApplyCopy]: "Copy",
-	[Key.friendApplyCopied]: "Copied",
+	[Key.friendsApply]: "Ajukan pertukaran tautan",
+	[Key.friendsApplyMySite]: "Situs ini",
+	[Key.friendsApplyStep1]: "Tambahkan situs ini dulu",
+	[Key.friendsApplyStep1Desc]:
+		"Pasang situs saya di halaman tautan Anda — setiap kolom di kiri punya tombol salin.",
+	[Key.friendsApplyStep2]: "Kirim detail Anda",
+	[Key.friendsApplyStep2Desc]:
+		"Buka issue GitHub untuk tinjauan otomatis, atau kirim email.",
+	[Key.friendsApplyStep3]: "Lalu tunggu proses deploy",
+	[Key.friendsApplyStep3Desc]:
+		"Tautan yang disetujui tayang setelah build berikutnya, biasanya dalam sehari.",
+	[Key.friendsApplyIssue]: "Issue GitHub",
+	[Key.friendsApplyIssueDesc]:
+		"Ditinjau bot dan dideploy otomatis, tanpa menunggu manual.",
+	[Key.friendsApplyOr]: "atau pakai cara lama",
+	[Key.friendsApplyTemplate]: "Salin templat ini",
+	[Key.friendsApplyRules]: "Catatan pertukaran tautan",
+	[Key.friendsApplyFieldTitle]: "Nama situs",
+	[Key.friendsApplyFieldDesc]: "Deskripsi",
+	[Key.friendsApplyFieldUrl]: "URL situs",
+	[Key.friendsApplyFieldAvatar]: "URL avatar",
+	[Key.friendsApplyFieldRss]: "Feed RSS (opsional)",
+	[Key.friendsApplyFieldShot]: "Tangkapan layar (opsional)",
+	[Key.friendsApplyCopy]: "Salin",
+	[Key.friendsApplyCopied]: "Tersalin",
 
+	[Key.friendsApplyRule1]:
+		"Tukar dulu: tambahkan situs ini ke halaman tautan Anda, lalu kirim detail situs Anda.",
+	[Key.friendsApplyRule2]:
+		"Tanpa ambang: trafik, usia situs, dan frekuensi pembaruan tidak masalah; situs pribadi dipersilakan.",
+	[Key.friendsApplyRule3]:
+		"Syarat dasar: situs bisa dibuka dan punya konten sendiri; situs iklan atau scraper tidak diterima.",
+	[Key.friendsApplyRule4]:
+		"Perawatan: tautan yang lama tak bisa diakses atau kehilangan domain bisa dihapus; kabari kalau sudah pulih.",
+	[Key.siteInfoNone]: "Tidak ada",
 	[Key.moments]: "Momen",
 	[Key.momentsNoResults]: "Tidak ada momen yang cocok dengan filter",
 	[Key.momentsBanner]:

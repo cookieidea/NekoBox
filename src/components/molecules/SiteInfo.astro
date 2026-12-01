@@ -1,16 +1,15 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 /**
  * 站点信息侧栏 widget。
  * 布局参考 Firefly：上半部分始终显示的四行列表，下半部分是可折叠的两列网格。
  * 所有数据在构建期算好，客户端只有折叠按钮那点逻辑。
  */
 import Icon from "@iconify/svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import type { SiteInfoWidget } from "@/types/sidebarConfig";
 import { detectBuildPlatform } from "@utils/build-platform";
-import { getInitialHostingPlatform } from "@utils/hosting-platform";
 import { licenseConfig, siteConfig } from "@/config";
+import type { SiteInfoWidget } from "@/types/sidebarConfig";
 import packageMetadata from "../../../package.json";
 import WidgetLayout from "./WidgetLayout.astro";
 
@@ -39,14 +38,15 @@ try {
 	astroVersion = pkg.version ?? "unknown";
 } catch {}
 
-const buildTime = new Intl.DateTimeFormat("zh-CN", {
+// 日期格式跟站点语言走，时区用 siteConfig.timeZone（站点时区是权威配置）
+const buildTime = new Intl.DateTimeFormat(siteConfig.lang.replace("_", "-"), {
 	year: "numeric",
 	month: "2-digit",
 	day: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit",
 	second: "2-digit",
-	timeZone: "Asia/Shanghai",
+	timeZone: siteConfig.timeZone,
 }).format(new Date());
 
 // 没装 ci-info，用常见 CI 环境变量代替它的 isCI / name
@@ -76,13 +76,15 @@ const buildPlatform = detectBuildPlatform({
 	unknownBuildPlatform: config?.unknownBuildPlatform,
 });
 
-// 构建期只能给个初值；真实托管平台在客户端读响应头修正
-const hostingPlatform = getInitialHostingPlatform({
-	env,
-	configuredHostingPlatform: config?.hostingPlatform,
-});
+// 托管平台和构建平台同源判断：站点构建与托管都跑在同一个平台上，
+// 认出 EdgeOne 时两个值一致，其余情况跟随构建平台
+const hostingPlatform =
+	config?.hostingPlatform ??
+	(env.EDGEONE_PROJECT_ID ? "EdgeOne Pages" : buildPlatform);
 
-const licenseName = licenseConfig.enable ? licenseConfig.name : "None";
+const licenseName = licenseConfig.enable
+	? licenseConfig.name
+	: i18n(I18nKey.siteInfoNone);
 
 const siteDomain =
 	siteConfig.site.replace(/^https?:\/\//, "").replace(/\/$/, "") ||
@@ -113,13 +115,22 @@ const mainItems = [
 		icon: "material-symbols:cloud-outline",
 		label: i18n(I18nKey.siteInfoHostingPlatform),
 		value: hostingPlatform,
-		hosting: true,
 	},
 	{
-		icon: "mdi:clover",
+		icon: "material-symbols:deployed-code-outline",
+		// 版本行用站点自己的图标，而不是通用图标
+		image: "https://docs.shirone.mysqil.com/icon.png",
 		label: i18n(I18nKey.siteInfoBlogVersion),
 		value: `Shirone v${blogVersion}`,
-		href: "https://github.com/cookieidea/NekoBox",
+		// 从 package.json 的 repository 字段推导，主题不写死某个 fork
+		href:
+			typeof packageMetadata.repository === "string"
+				? packageMetadata.repository
+				: packageMetadata.repository?.url
+					? packageMetadata.repository.url
+							.replace(/^git\+/, "")
+							.replace(/\.git$/, "")
+					: undefined,
 	},
 	{
 		icon: "material-symbols:copyright-outline",
@@ -172,7 +183,18 @@ const detailItems = [
 				<div class="flex items-center justify-between px-3 py-2 rounded-lg">
 					<div class="flex items-center gap-2.5">
 						<div class="text-(--primary) text-lg">
-							<Icon name={item.icon} />
+							{item.image ? (
+								<img
+									class="h-[1.125rem] w-[1.125rem] rounded-sm object-cover"
+									src={item.image}
+									alt=""
+									width="18"
+									height="18"
+									loading="lazy"
+								/>
+							) : (
+								<Icon icon={item.icon} />
+							)}
 						</div>
 						<span class="text-sm font-medium text-(--btn-content)">{item.label}</span>
 					</div>
@@ -190,7 +212,6 @@ const detailItems = [
 						<span
 							class="text-xs font-bold text-(--btn-content) text-right max-w-[55%] truncate"
 							title={item.value}
-							data-site-info-hosting={item.hosting ? "1" : undefined}
 						>
 							{item.value}
 						</span>
@@ -213,7 +234,7 @@ const detailItems = [
 							]}
 						>
 							<div class="text-(--primary) text-lg">
-								<Icon name={item.icon} />
+								<Icon icon={item.icon} />
 							</div>
 							<span class="text-xs text-(--content-muted)">{item.label}</span>
 							<span
@@ -234,7 +255,7 @@ const detailItems = [
 				type="button"
 			>
 				<span class="site-info-toggle-icon w-6 h-6 inline-flex items-center justify-center transition-transform duration-200">
-					<Icon name="material-symbols:keyboard-arrow-down-rounded" />
+					<Icon icon="material-symbols:keyboard-arrow-down-rounded" />
 				</span>
 				<span class="site-info-toggle-text"></span>
 			</button>
@@ -266,18 +287,6 @@ const detailItems = [
 </style>
 
 <script>
-	import { detectHostingPlatformClient } from "@utils/hosting-platform";
-
-	// 构建期拿不到真实托管平台，这里用同源 HEAD 请求读响应头补上
-	void detectHostingPlatformClient().then((platform) => {
-		if (!platform) return;
-		const el = document.querySelector("[data-site-info-hosting]");
-		if (el) {
-			el.textContent = platform;
-			el.setAttribute("title", platform);
-		}
-	});
-
 	class SiteInfoCollapse extends HTMLElement {
 		constructor() {
 			super();

@@ -18,32 +18,41 @@ export const vi: Translation = {
 	[Key.friendsCount]: "liên kết bạn bè",
 	[Key.friendsCounts]: "liên kết bạn bè",
 
-	[Key.friendApply]: "Apply for a link exchange",
-	[Key.friendApplyMySite]: "This site",
-	[Key.friendApplyStep1]: "Add this site first",
-	[Key.friendApplyStep1Desc]:
-		"Put my site on your links page — every field on the left has a copy button.",
-	[Key.friendApplyStep2]: "Send me your details",
-	[Key.friendApplyStep2Desc]:
-		"Open a GitHub issue for automatic review, or send an email.",
-	[Key.friendApplyStep3]: "Then wait for the deploy",
-	[Key.friendApplyStep3Desc]:
-		"Approved links go live after the next build, usually within a day.",
-	[Key.friendApplyIssue]: "GitHub issue",
-	[Key.friendApplyIssueDesc]:
-		"Bot-reviewed and deployed automatically, no manual wait.",
-	[Key.friendApplyOr]: "or use the traditional way",
-	[Key.friendApplyTemplate]: "Copy this template",
-	[Key.friendApplyRules]: "Link exchange notes",
-	[Key.friendApplyFieldTitle]: "Site name",
-	[Key.friendApplyFieldDesc]: "Description",
-	[Key.friendApplyFieldUrl]: "Site URL",
-	[Key.friendApplyFieldAvatar]: "Avatar URL",
-	[Key.friendApplyFieldRss]: "RSS feed (optional)",
-	[Key.friendApplyFieldShot]: "Screenshot (optional)",
-	[Key.friendApplyCopy]: "Copy",
-	[Key.friendApplyCopied]: "Copied",
+	[Key.friendsApply]: "Đăng ký trao đổi liên kết",
+	[Key.friendsApplyMySite]: "Trang này",
+	[Key.friendsApplyStep1]: "Thêm trang này trước",
+	[Key.friendsApplyStep1Desc]:
+		"Đặt trang của tôi vào trang liên kết của bạn — mỗi trường bên trái đều có nút sao chép.",
+	[Key.friendsApplyStep2]: "Gửi thông tin của bạn",
+	[Key.friendsApplyStep2Desc]:
+		"Mở issue trên GitHub để duyệt tự động, hoặc gửi email.",
+	[Key.friendsApplyStep3]: "Sau đó chờ triển khai",
+	[Key.friendsApplyStep3Desc]:
+		"Liên kết được duyệt sẽ hiển thị sau lần build tiếp theo, thường trong một ngày.",
+	[Key.friendsApplyIssue]: "Issue trên GitHub",
+	[Key.friendsApplyIssueDesc]:
+		"Bot duyệt và triển khai tự động, không phải chờ thủ công.",
+	[Key.friendsApplyOr]: "hoặc dùng cách truyền thống",
+	[Key.friendsApplyTemplate]: "Sao chép mẫu này",
+	[Key.friendsApplyRules]: "Ghi chú trao đổi liên kết",
+	[Key.friendsApplyFieldTitle]: "Tên trang",
+	[Key.friendsApplyFieldDesc]: "Mô tả",
+	[Key.friendsApplyFieldUrl]: "URL trang",
+	[Key.friendsApplyFieldAvatar]: "URL ảnh đại diện",
+	[Key.friendsApplyFieldRss]: "Feed RSS (tùy chọn)",
+	[Key.friendsApplyFieldShot]: "Ảnh chụp (tùy chọn)",
+	[Key.friendsApplyCopy]: "Sao chép",
+	[Key.friendsApplyCopied]: "Đã sao chép",
 
+	[Key.friendsApplyRule1]:
+		"Đổi link trước: thêm trang này vào trang liên kết của bạn, rồi gửi thông tin trang của bạn.",
+	[Key.friendsApplyRule2]:
+		"Không ngưỡng: không xét traffic, tuổi trang hay tần suất cập nhật; trang cá nhân đều được chào đón.",
+	[Key.friendsApplyRule3]:
+		"Yêu cầu cơ bản: trang phải mở được và có nội dung riêng; không nhận trang chỉ quảng cáo hoặc thu thập.",
+	[Key.friendsApplyRule4]:
+		"Bảo trì: liên kết lâu không truy cập được hoặc mất tên miền có thể bị gỡ; báo khi hoạt động lại.",
+	[Key.siteInfoNone]: "Không có",
 	[Key.moments]: "Khoảnh khắc",
 	[Key.momentsNoResults]: "Không có khoảnh khắc nào khớp bộ lọc",
 	[Key.momentsBanner]:

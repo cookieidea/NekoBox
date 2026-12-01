@@ -18,32 +18,41 @@ export const tr: Translation = {
 	[Key.friendsCount]: "arkadaş",
 	[Key.friendsCounts]: "arkadaş",
 
-	[Key.friendApply]: "Apply for a link exchange",
-	[Key.friendApplyMySite]: "This site",
-	[Key.friendApplyStep1]: "Add this site first",
-	[Key.friendApplyStep1Desc]:
-		"Put my site on your links page — every field on the left has a copy button.",
-	[Key.friendApplyStep2]: "Send me your details",
-	[Key.friendApplyStep2Desc]:
-		"Open a GitHub issue for automatic review, or send an email.",
-	[Key.friendApplyStep3]: "Then wait for the deploy",
-	[Key.friendApplyStep3Desc]:
-		"Approved links go live after the next build, usually within a day.",
-	[Key.friendApplyIssue]: "GitHub issue",
-	[Key.friendApplyIssueDesc]:
-		"Bot-reviewed and deployed automatically, no manual wait.",
-	[Key.friendApplyOr]: "or use the traditional way",
-	[Key.friendApplyTemplate]: "Copy this template",
-	[Key.friendApplyRules]: "Link exchange notes",
-	[Key.friendApplyFieldTitle]: "Site name",
-	[Key.friendApplyFieldDesc]: "Description",
-	[Key.friendApplyFieldUrl]: "Site URL",
-	[Key.friendApplyFieldAvatar]: "Avatar URL",
-	[Key.friendApplyFieldRss]: "RSS feed (optional)",
-	[Key.friendApplyFieldShot]: "Screenshot (optional)",
-	[Key.friendApplyCopy]: "Copy",
-	[Key.friendApplyCopied]: "Copied",
+	[Key.friendsApply]: "Bağlantı değişimi başvurusu",
+	[Key.friendsApplyMySite]: "Bu site",
+	[Key.friendsApplyStep1]: "Önce bu siteyi ekle",
+	[Key.friendsApplyStep1Desc]:
+		"Sitemi bağlantılar sayfana ekle — soldaki her alanın kopyalama düğmesi var.",
+	[Key.friendsApplyStep2]: "Bilgilerini gönder",
+	[Key.friendsApplyStep2Desc]:
+		"Otomatik inceleme için GitHub issue aç veya e-posta gönder.",
+	[Key.friendsApplyStep3]: "Sonra dağıtımı bekle",
+	[Key.friendsApplyStep3Desc]:
+		"Onaylanan bağlantılar bir sonraki derlemeden sonra yayına girer, genelde bir gün içinde.",
+	[Key.friendsApplyIssue]: "GitHub issue",
+	[Key.friendsApplyIssueDesc]:
+		"Bot tarafından incelenir ve otomatik dağıtılır, manuel bekleme yok.",
+	[Key.friendsApplyOr]: "veya geleneksel yolu kullan",
+	[Key.friendsApplyTemplate]: "Bu şablonu kopyala",
+	[Key.friendsApplyRules]: "Bağlantı değişimi notları",
+	[Key.friendsApplyFieldTitle]: "Site adı",
+	[Key.friendsApplyFieldDesc]: "Açıklama",
+	[Key.friendsApplyFieldUrl]: "Site URL'si",
+	[Key.friendsApplyFieldAvatar]: "Avatar URL'si",
+	[Key.friendsApplyFieldRss]: "RSS akışı (isteğe bağlı)",
+	[Key.friendsApplyFieldShot]: "Ekran görüntüsü (isteğe bağlı)",
+	[Key.friendsApplyCopy]: "Kopyala",
+	[Key.friendsApplyCopied]: "Kopyalandı",
 
+	[Key.friendsApplyRule1]:
+		"Önce karşılıklı: bu siteyi bağlantılar sayfana ekle, sonra site bilgilerini gönder.",
+	[Key.friendsApplyRule2]:
+		"Eşik yok: trafik, site yaşı ve güncelleme sıklığı önemli değil; kişisel siteler memnuniyetle.",
+	[Key.friendsApplyRule3]:
+		"Temel şartlar: site açılmalı ve özgün içeriği olmalı; sadece reklam veya kazıyıcı siteler eklenmez.",
+	[Key.friendsApplyRule4]:
+		"Bakım: uzun süre erişilemeyen veya alan adını kaybeden bağlantılar kaldırılabilir; düzelince haber ver.",
+	[Key.siteInfoNone]: "Yok",
 	[Key.moments]: "Anlar",
 	[Key.momentsNoResults]: "Filtrelerle eşleşen an yok",
 	[Key.momentsBanner]: "Kısa notlar — hayat, iş ve küçük mutluluklar.",

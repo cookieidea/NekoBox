@@ -4,8 +4,6 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 
 interface Props {
-	/** 邮箱与 Issue 链接都为空时为 false，整个面板不渲染 */
-	enabled: boolean;
 	/** 本站信息，供申请者复制 */
 	siteName: string;
 	siteDesc: string;
@@ -21,7 +19,6 @@ interface Props {
 }
 
 let {
-	enabled,
 	siteName,
 	siteDesc,
 	siteUrl,
@@ -62,22 +59,22 @@ const fields = $derived(
 	[
 		{
 			key: "title",
-			label: i18n(I18nKey.friendApplyFieldTitle),
+			label: i18n(I18nKey.friendsApplyFieldTitle),
 			value: siteName,
 		},
-		{ key: "desc", label: i18n(I18nKey.friendApplyFieldDesc), value: siteDesc },
-		{ key: "url", label: i18n(I18nKey.friendApplyFieldUrl), value: siteUrl },
+		{ key: "desc", label: i18n(I18nKey.friendsApplyFieldDesc), value: siteDesc },
+		{ key: "url", label: i18n(I18nKey.friendsApplyFieldUrl), value: siteUrl },
 		{
 			key: "avatar",
-			label: i18n(I18nKey.friendApplyFieldAvatar),
+			label: i18n(I18nKey.friendsApplyFieldAvatar),
 			value: avatar,
 		},
-		{ key: "rss", label: i18n(I18nKey.friendApplyFieldRss), value: rss },
+		{ key: "rss", label: i18n(I18nKey.friendsApplyFieldRss), value: rss },
 		...(screenshot
 			? [
 					{
 						key: "shot",
-						label: i18n(I18nKey.friendApplyFieldShot),
+						label: i18n(I18nKey.friendsApplyFieldShot),
 						value: screenshot,
 					},
 				]
@@ -87,29 +84,36 @@ const fields = $derived(
 
 const applyTemplate = $derived(
 	[
-		`${i18n(I18nKey.friendApplyFieldTitle)}: `,
-		`${i18n(I18nKey.friendApplyFieldDesc)}: `,
-		`${i18n(I18nKey.friendApplyFieldUrl)}: `,
-		`${i18n(I18nKey.friendApplyFieldAvatar)}: `,
-		`${i18n(I18nKey.friendApplyFieldRss)}: `,
+		`${i18n(I18nKey.friendsApplyFieldTitle)}: `,
+		`${i18n(I18nKey.friendsApplyFieldDesc)}: `,
+		`${i18n(I18nKey.friendsApplyFieldUrl)}: `,
+		`${i18n(I18nKey.friendsApplyFieldAvatar)}: `,
+		`${i18n(I18nKey.friendsApplyFieldRss)}: `,
 	].join("\n"),
 );
 </script>
 
-{#if enabled}
-	<div class="friend-apply">
+<div class="friend-apply">
+	<!-- 复制结果的无障碍播报：视觉上只有图标变化，读屏需要文字反馈 -->
+	<span class="sr-only" aria-live="polite"
+		>{copiedKey ? i18n(I18nKey.friendsApplyCopied) : ""}</span
+	>
 	<header class="friend-apply__header">
 		<span class="friend-apply__header-icon">
 			<Icon icon="material-symbols:handshake-outline-rounded" aria-hidden="true" />
 		</span>
-		<h2 class="friend-apply__header-title">{i18n(I18nKey.friendApply)}</h2>
+		<h2 class="friend-apply__header-title">{i18n(I18nKey.friendsApply)}</h2>
 	</header>
 
 	<div class="friend-apply__grid">
 		<section class="friend-apply__panel" aria-labelledby="friend-apply-site">
 			<div class="friend-apply__owner">
 				<span class="friend-apply__avatar">
-					<img src={avatar} alt={siteName} width="64" height="64" loading="lazy" />
+					{#if avatar}
+						<img src={avatar} alt={siteName} width="64" height="64" loading="lazy" />
+					{:else}
+						<span class="friend-apply__avatar-fallback" aria-hidden="true">{siteName.slice(0, 1)}</span>
+					{/if}
 				</span>
 				<span class="friend-apply__owner-text">
 					<span class="friend-apply__owner-name">{siteName}</span>
@@ -118,7 +122,7 @@ const applyTemplate = $derived(
 			</div>
 
 			<h3 id="friend-apply-site" class="friend-apply__section-title">
-				{i18n(I18nKey.friendApplyMySite)}
+				{i18n(I18nKey.friendsApplyMySite)}
 			</h3>
 
 			<ul class="friend-apply__fields">
@@ -129,7 +133,7 @@ const applyTemplate = $derived(
 						<button
 							type="button"
 							class="friend-apply__copy"
-							aria-label={`${i18n(I18nKey.friendApplyCopy)}: ${field.label}`}
+							aria-label={`${i18n(I18nKey.friendsApplyCopy)}: ${field.label}`}
 							onclick={() => copy(field.key, field.value)}
 						>
 							{#if copiedKey === field.key}
@@ -145,23 +149,23 @@ const applyTemplate = $derived(
 
 		<section class="friend-apply__panel" aria-labelledby="friend-apply-steps">
 			<h3 id="friend-apply-steps" class="friend-apply__section-title">
-				{i18n(I18nKey.friendApply)}
+				{i18n(I18nKey.friendsApply)}
 			</h3>
 
 			<ol class="friend-apply__steps">
 				<li class="friend-apply__step">
 					<span class="friend-apply__step-index" aria-hidden="true">1</span>
 					<div class="friend-apply__step-body">
-						<p class="friend-apply__step-title">{i18n(I18nKey.friendApplyStep1)}</p>
-						<p class="friend-apply__step-desc">{i18n(I18nKey.friendApplyStep1Desc)}</p>
+						<p class="friend-apply__step-title">{i18n(I18nKey.friendsApplyStep1)}</p>
+						<p class="friend-apply__step-desc">{i18n(I18nKey.friendsApplyStep1Desc)}</p>
 					</div>
 				</li>
 
 				<li class="friend-apply__step">
 					<span class="friend-apply__step-index" aria-hidden="true">2</span>
 					<div class="friend-apply__step-body">
-						<p class="friend-apply__step-title">{i18n(I18nKey.friendApplyStep2)}</p>
-						<p class="friend-apply__step-desc">{i18n(I18nKey.friendApplyStep2Desc)}</p>
+						<p class="friend-apply__step-title">{i18n(I18nKey.friendsApplyStep2)}</p>
+						<p class="friend-apply__step-desc">{i18n(I18nKey.friendsApplyStep2Desc)}</p>
 
 						{#if issueUrl}
 							<a class="friend-apply__issue" href={issueUrl} target="_blank" rel="noopener noreferrer">
@@ -169,15 +173,15 @@ const applyTemplate = $derived(
 									<Icon icon="fa7-brands:github" aria-hidden="true" />
 								</span>
 								<span class="friend-apply__issue-text">
-									<span class="friend-apply__issue-title">{i18n(I18nKey.friendApplyIssue)}</span>
-									<span class="friend-apply__issue-desc">{i18n(I18nKey.friendApplyIssueDesc)}</span>
+									<span class="friend-apply__issue-title">{i18n(I18nKey.friendsApplyIssue)}</span>
+									<span class="friend-apply__issue-desc">{i18n(I18nKey.friendsApplyIssueDesc)}</span>
 								</span>
 								<Icon icon="material-symbols:chevron-right-rounded" aria-hidden="true" />
 							</a>
 						{/if}
 
 						{#if email}
-							<p class="friend-apply__or">{i18n(I18nKey.friendApplyOr)}</p>
+							<p class="friend-apply__or">{i18n(I18nKey.friendsApplyOr)}</p>
 							<p class="friend-apply__email">
 								<Icon icon="material-symbols:mail-outline-rounded" aria-hidden="true" />
 								<a href={`mailto:${email}`}>{email}</a>
@@ -186,11 +190,11 @@ const applyTemplate = $derived(
 
 						<div class="friend-apply__template">
 							<span class="friend-apply__template-head">
-								<span>{i18n(I18nKey.friendApplyTemplate)}</span>
+								<span>{i18n(I18nKey.friendsApplyTemplate)}</span>
 								<button
 									type="button"
 									class="friend-apply__copy friend-apply__copy-inline"
-									aria-label={i18n(I18nKey.friendApplyCopy)}
+									aria-label={i18n(I18nKey.friendsApplyCopy)}
 									onclick={() => copy("template", applyTemplate)}
 								>
 									{#if copiedKey === "template"}
@@ -208,8 +212,8 @@ const applyTemplate = $derived(
 				<li class="friend-apply__step">
 					<span class="friend-apply__step-index" aria-hidden="true">3</span>
 					<div class="friend-apply__step-body">
-						<p class="friend-apply__step-title">{i18n(I18nKey.friendApplyStep3)}</p>
-						<p class="friend-apply__step-desc">{i18n(I18nKey.friendApplyStep3Desc)}</p>
+						<p class="friend-apply__step-title">{i18n(I18nKey.friendsApplyStep3)}</p>
+						<p class="friend-apply__step-desc">{i18n(I18nKey.friendsApplyStep3Desc)}</p>
 					</div>
 				</li>
 			</ol>
@@ -218,7 +222,7 @@ const applyTemplate = $derived(
 
 	{#if notes.length > 0}
 		<section class="friend-apply__rules">
-			<h3 class="friend-apply__section-title">{i18n(I18nKey.friendApplyRules)}</h3>
+			<h3 class="friend-apply__section-title">{i18n(I18nKey.friendsApplyRules)}</h3>
 			<ul>
 				{#each notes as note}
 					<li><span class="friend-apply__dot" aria-hidden="true"></span>{note}</li>
@@ -227,7 +231,6 @@ const applyTemplate = $derived(
 		</section>
 	{/if}
 	</div>
-{/if}
 
 <style>
 	.friend-apply {
@@ -289,6 +292,19 @@ const applyTemplate = $derived(
 		display: flex;
 		align-items: center;
 		gap: 0.875rem;
+	}
+
+	.friend-apply__avatar-fallback {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 4rem;
+		height: 4rem;
+		border-radius: var(--shape-corner-m);
+		background: var(--btn-regular-bg);
+		color: var(--primary);
+		font-size: 1.5rem;
+		font-weight: 700;
 	}
 
 	.friend-apply__avatar {

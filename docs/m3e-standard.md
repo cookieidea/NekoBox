@@ -243,7 +243,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | PagePagination | `blog/PagePagination.astro` | 分页器（数据驱动）：`currentPage`/`totalPages`/`buildUrl(page)`/`adjacent`（默认 2）；页码窗口 + 首尾省略号折叠，激活页 primary 实底 + `aria-current`，前后箭头（首/尾页渲染为 `aria-hidden` span 禁用，避免无 href 的 a）。与 `molecules/ListPagination.svelte` 共用样式和窗口算法，触摸目标 48px，以容器宽度切换页码/跳转形态 | primary / on-primary / surface-container-low | 原创 |
 | ArchiveList | `blog/ArchiveList.svelte` | 归档列表：`groups`（`{year, items:{title,href,date,tags?}}[]`）按年份分组；年份头 + primary 节点环 + 时间轴小圆点，条目 hover 标题变 primary 并右移；tags 桌面端显示 | primary / on-surface / on-surface-variant | 原创 |
 | SearchPanel | `blog/SearchPanel.svelte` | 搜索结果面板（Svelte，数据驱动）：`results`（{url,title,excerpt}[]，excerpt 可含 `<mark>` 高亮）、`query`（$bindable）、`placeholder`（传则渲染面板内胶囊搜索输入，`hideInputOnDesktop` 时 lg+ 隐藏）、`id`/`class` 透传；面板 float-panel 视觉（bg/圆角/阴影/滚动），开合由调用方 classList 控制（`float-panel-closed`，与 DisplaySettings 同款，Layout 点击外部关闭可复用）；结果项标题 hover primary + 箭头、摘要 on-surface-variant | `--float-panel-bg` / primary | 原创 |
-| FooterBar | `blog/FooterBar.astro` | 页脚栏：`name`/`year`/`links`/`poweredBy`；顶部虚线分隔 + 居中文本（on-surface-variant），链接 primary；`external` 链接自动补 `target=_blank` + rel | on-surface-variant / primary | 原创 |
+| FooterBar | `blog/FooterBar.astro` | 页脚栏：`name`（站点/作者名）、`year`（版权年份，默认当前年）、`links`（版权行链接组）、`poweredBy`（归属行链接组）、`version`（版本号文本，或配置 `footerConfig.signature` 时的署名文字）、`versionHref`（版本/署名链接地址）、`versionLabel`（版本行前缀文案，默认 `"Version"`；配了 `footerConfig.signature` 时为署名文案）、`customHtml`（自定义注入的 HTML，来自 `FooterConfig.html`）；顶部虚线分隔 + 居中文本（on-surface-variant），链接 primary；`external` 链接自动补 `target=_blank` + rel | on-surface-variant / primary | 原创 |
 
 约定：
 - 静态原子用 Astro，交互原子用 Svelte 5（runes 或 legacy `$:` 均可，同文件内不混用）。

@@ -38,6 +38,21 @@ test("resolvePageKey handles root deployment", () => {
 		resolvePageKey(new URL("https://example.com/archive/?tag=Accessibility")),
 		"tags",
 	);
+	// 独立入口：尾斜杠由函数统一归一化，带与不带都应命中。
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/guestbook")),
+		"guestbook",
+	);
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/guestbook/")),
+		"guestbook",
+	);
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/fcircle/")),
+		"fcircle",
+	);
+	assert.equal(resolvePageKey(new URL("https://example.com/rss/")), "rss");
+	assert.equal(resolvePageKey(new URL("https://example.com/atom/")), "atom");
 });
 
 test("resolvePageKey handles subpath deployment with base override", () => {
@@ -74,6 +89,22 @@ test("resolvePageKey handles subpath deployment with base override", () => {
 			base,
 		),
 		"tags",
+	);
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/Shirone/guestbook/"), base),
+		"guestbook",
+	);
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/Shirone/fcircle"), base),
+		"fcircle",
+	);
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/Shirone/rss/"), base),
+		"rss",
+	);
+	assert.equal(
+		resolvePageKey(new URL("https://example.com/Shirone/atom"), base),
+		"atom",
 	);
 });
 

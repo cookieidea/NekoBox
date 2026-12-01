@@ -62,8 +62,11 @@ if (footerConfig.enable) {
 	year={currentYear}
 	links={links}
 	poweredBy={poweredBy}
-	version="Cookieidea"
-	versionHref="https://github.com/cookieidea"
-	versionLabel="Customized & Maintained with ❤️ by"
+	version={footerConfig.signature?.text ?? packageMetadata.version}
+	versionHref={footerConfig.signature?.url ??
+		(isShironesPackage
+			? "https://www.npmjs.com/package/shirones"
+			: "https://github.com/LyraVoid/Shirone")}
+	versionLabel={footerConfig.signature?.label ?? "Version"}
 	customHtml={customFooterHtml}
 />

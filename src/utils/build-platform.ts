@@ -52,7 +52,8 @@ export function detectBuildPlatform({
 	}
 	//补充EdgeOne Pages 和 ESA Pages 识别逻辑
 	if (hasNonEmptyEnv(env, "EDGEONE_PROJECT_ID")) {
-		return "EdgeOne Pages";
+		// EdgeOne 的构建服务；托管产品是 EdgeOne Pages，见 SiteInfo 的托管平台行
+		return "EdgeOne";
 	}
 
 	if (envUrlHostEquals(env, "er_address", "build-script.esa.ialicdn.com")) {

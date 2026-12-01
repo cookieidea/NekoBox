@@ -398,3 +398,12 @@ test("changed-path browser classifier handles Git paths and fails closed", {
 		);
 	});
 });
+
+test("shirones pipeline job is never path-gated", () => {
+	const workflow = parseYaml(readFileSync(WORKFLOW, "utf8"));
+	const job = workflow.jobs?.["shirones-pipeline-tests"];
+	assert.ok(job, "shirones-pipeline-tests job must exist in ci.yml");
+	// AGENTS.md：该 job 必须无条件运行，不能被 needs / if 跳过
+	assert.equal(job.needs, undefined, "job must not depend on other jobs");
+	assert.equal(job.if, undefined, "job must not be skipped by an if condition");
+});

@@ -18,31 +18,40 @@ export const ko: Translation = {
 	[Key.friendsCount]: "개의 친구 링크",
 	[Key.friendsCounts]: "개의 친구 링크",
 
-	[Key.friendApply]: "링크 교환 신청",
-	[Key.friendApplyMySite]: "이 사이트 정보",
-	[Key.friendApplyStep1]: "먼저 이 사이트를 추가",
-	[Key.friendApplyStep1Desc]:
+	[Key.friendsApply]: "링크 교환 신청",
+	[Key.friendsApplyMySite]: "이 사이트 정보",
+	[Key.friendsApplyStep1]: "먼저 이 사이트를 추가",
+	[Key.friendsApplyStep1Desc]:
 		"왼쪽 정보를 당신의 링크 페이지에 추가하세요. 각 항목은 복사할 수 있습니다.",
-	[Key.friendApplyStep2]: "정보를 보내주세요",
-	[Key.friendApplyStep2Desc]:
+	[Key.friendsApplyStep2]: "정보를 보내주세요",
+	[Key.friendsApplyStep2Desc]:
 		"GitHub Issue로 자동 심사하거나 이메일로 보내세요.",
-	[Key.friendApplyStep3]: "그다음 공개를 기다리면 됩니다",
-	[Key.friendApplyStep3Desc]:
+	[Key.friendsApplyStep3]: "그다음 공개를 기다리면 됩니다",
+	[Key.friendsApplyStep3Desc]:
 		"승인 후 다음 빌드에서 공개됩니다(보통 하루 이내).",
-	[Key.friendApplyIssue]: "GitHub Issue로 신청",
-	[Key.friendApplyIssueDesc]: "봇이 자동으로 심사하고 배포합니다.",
-	[Key.friendApplyOr]: "또는 기존 방식으로",
-	[Key.friendApplyTemplate]: "신청 템플릿",
-	[Key.friendApplyRules]: "링크 교환 규칙",
-	[Key.friendApplyFieldTitle]: "사이트 이름",
-	[Key.friendApplyFieldDesc]: "설명",
-	[Key.friendApplyFieldUrl]: "사이트 URL",
-	[Key.friendApplyFieldAvatar]: "아바타 URL",
-	[Key.friendApplyFieldRss]: "RSS(선택)",
-	[Key.friendApplyFieldShot]: "스크린샷(선택)",
-	[Key.friendApplyCopy]: "복사",
-	[Key.friendApplyCopied]: "복사됨",
+	[Key.friendsApplyIssue]: "GitHub Issue로 신청",
+	[Key.friendsApplyIssueDesc]: "봇이 자동으로 심사하고 배포합니다.",
+	[Key.friendsApplyOr]: "또는 기존 방식으로",
+	[Key.friendsApplyTemplate]: "신청 템플릿",
+	[Key.friendsApplyRules]: "링크 교환 규칙",
+	[Key.friendsApplyFieldTitle]: "사이트 이름",
+	[Key.friendsApplyFieldDesc]: "설명",
+	[Key.friendsApplyFieldUrl]: "사이트 URL",
+	[Key.friendsApplyFieldAvatar]: "아바타 URL",
+	[Key.friendsApplyFieldRss]: "RSS(선택)",
+	[Key.friendsApplyFieldShot]: "스크린샷(선택)",
+	[Key.friendsApplyCopy]: "복사",
+	[Key.friendsApplyCopied]: "복사됨",
 
+	[Key.friendsApplyRule1]:
+		"먼저 상호 링크: 이 사이트를 당신의 링크 페이지에 추가한 뒤 사이트 정보를 보내주세요.",
+	[Key.friendsApplyRule2]:
+		"기준 없음: 트래픽, 개설 기간, 업데이트 빈도는 따지지 않습니다. 개인 사이트 환영합니다.",
+	[Key.friendsApplyRule3]:
+		"기본 조건: 사이트가 정상적으로 열리고 자체 콘텐츠가 있어야 합니다. 광고·수집 사이트는 불가.",
+	[Key.friendsApplyRule4]:
+		"링크 관리: 오랫동안 접속 불가하거나 도메인이 만료되면 삭제될 수 있습니다. 복구되면 알려주세요.",
+	[Key.siteInfoNone]: "없음",
 	[Key.moments]: "모먼트",
 	[Key.momentsNoResults]: "조건에 맞는 모먼트가 없습니다",
 	[Key.momentsBanner]: "일상과 작업, 그리고 사소한 행복을 짧게 기록합니다.",

@@ -2,6 +2,7 @@
 import FriendApplyPanel from "@components/organisms/FriendApplyPanel.svelte";
 import FriendSection from "@components/organisms/FriendSection.svelte";
 import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
 import {
@@ -41,19 +42,27 @@ const rssUrl = applyOptions?.rss?.startsWith("http")
 			client:visible
 		/>
 
-		<FriendApplyPanel
-			enabled={Boolean(applyOptions)}
-			siteName={resolveI18nText(siteConfig.title, I18nKey.friends)}
-			siteDesc={resolveI18nText(siteConfig.subtitle, I18nKey.friendsBanner)}
-			siteUrl={siteOrigin}
-			avatar={siteFavicon}
-			rss={rssUrl}
-			screenshot={applyOptions?.screenshot ?? ""}
-			email={applyOptions?.email ?? ""}
-			issueUrl={applyOptions?.issueUrl ?? ""}
-			notes={applyOptions?.notes ?? []}
-			client:visible
-		/>
+		{applyOptions && (
+			<FriendApplyPanel
+				siteName={resolveI18nText(siteConfig.title, I18nKey.friends)}
+				siteDesc={resolveI18nText(siteConfig.subtitle, I18nKey.friendsBanner)}
+				siteUrl={siteOrigin}
+				avatar={siteFavicon}
+				rss={rssUrl}
+				screenshot={applyOptions.screenshot ?? ""}
+				email={applyOptions.email ?? ""}
+				issueUrl={applyOptions.issueUrl ?? ""}
+				notes={applyOptions.notes?.length
+					? applyOptions.notes
+					: [
+							i18n(I18nKey.friendsApplyRule1),
+							i18n(I18nKey.friendsApplyRule2),
+							i18n(I18nKey.friendsApplyRule3),
+							i18n(I18nKey.friendsApplyRule4),
+						]}
+				client:visible
+			/>
+		)}
 	</div>
 </MainGridLayout>
 

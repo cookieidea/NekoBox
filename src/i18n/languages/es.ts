@@ -18,32 +18,41 @@ export const es: Translation = {
 	[Key.friendsCount]: "amigo",
 	[Key.friendsCounts]: "amigos",
 
-	[Key.friendApply]: "Apply for a link exchange",
-	[Key.friendApplyMySite]: "This site",
-	[Key.friendApplyStep1]: "Add this site first",
-	[Key.friendApplyStep1Desc]:
-		"Put my site on your links page — every field on the left has a copy button.",
-	[Key.friendApplyStep2]: "Send me your details",
-	[Key.friendApplyStep2Desc]:
-		"Open a GitHub issue for automatic review, or send an email.",
-	[Key.friendApplyStep3]: "Then wait for the deploy",
-	[Key.friendApplyStep3Desc]:
-		"Approved links go live after the next build, usually within a day.",
-	[Key.friendApplyIssue]: "GitHub issue",
-	[Key.friendApplyIssueDesc]:
-		"Bot-reviewed and deployed automatically, no manual wait.",
-	[Key.friendApplyOr]: "or use the traditional way",
-	[Key.friendApplyTemplate]: "Copy this template",
-	[Key.friendApplyRules]: "Link exchange notes",
-	[Key.friendApplyFieldTitle]: "Site name",
-	[Key.friendApplyFieldDesc]: "Description",
-	[Key.friendApplyFieldUrl]: "Site URL",
-	[Key.friendApplyFieldAvatar]: "Avatar URL",
-	[Key.friendApplyFieldRss]: "RSS feed (optional)",
-	[Key.friendApplyFieldShot]: "Screenshot (optional)",
-	[Key.friendApplyCopy]: "Copy",
-	[Key.friendApplyCopied]: "Copied",
+	[Key.friendsApply]: "Solicitar intercambio de enlaces",
+	[Key.friendsApplyMySite]: "Este sitio",
+	[Key.friendsApplyStep1]: "Añade este sitio primero",
+	[Key.friendsApplyStep1Desc]:
+		"Pon mi sitio en tu página de enlaces: cada campo de la izquierda tiene un botón de copiar.",
+	[Key.friendsApplyStep2]: "Envíame tus datos",
+	[Key.friendsApplyStep2Desc]:
+		"Abre un issue en GitHub para revisión automática, o envía un correo.",
+	[Key.friendsApplyStep3]: "Espera el despliegue",
+	[Key.friendsApplyStep3Desc]:
+		"Los enlaces aprobados se publican tras la siguiente compilación, normalmente en un día.",
+	[Key.friendsApplyIssue]: "Issue de GitHub",
+	[Key.friendsApplyIssueDesc]:
+		"Revisado por un bot y desplegado automáticamente, sin espera manual.",
+	[Key.friendsApplyOr]: "o usa el método tradicional",
+	[Key.friendsApplyTemplate]: "Copia esta plantilla",
+	[Key.friendsApplyRules]: "Notas del intercambio",
+	[Key.friendsApplyFieldTitle]: "Nombre del sitio",
+	[Key.friendsApplyFieldDesc]: "Descripción",
+	[Key.friendsApplyFieldUrl]: "URL del sitio",
+	[Key.friendsApplyFieldAvatar]: "URL del avatar",
+	[Key.friendsApplyFieldRss]: "Feed RSS (opcional)",
+	[Key.friendsApplyFieldShot]: "Captura (opcional)",
+	[Key.friendsApplyCopy]: "Copiar",
+	[Key.friendsApplyCopied]: "Copiado",
 
+	[Key.friendsApplyRule1]:
+		"Primero el intercambio: añade este sitio a tu página de enlaces y luego envíame tus datos.",
+	[Key.friendsApplyRule2]:
+		"Sin umbrales: el tráfico, la antigüedad y la frecuencia de actualización no importan; los sitios personales son bienvenidos.",
+	[Key.friendsApplyRule3]:
+		"Requisitos básicos: el sitio debe cargar y tener contenido propio; no se aceptan sitios de solo anuncios o scrapers.",
+	[Key.friendsApplyRule4]:
+		"Mantenimiento: los enlaces que sigan inaccesibles o pierdan su dominio pueden retirarse; avísame cuando vuelvan.",
+	[Key.siteInfoNone]: "Ninguna",
 	[Key.moments]: "Momentos",
 	[Key.momentsNoResults]: "No hay momentos que coincidan con los filtros",
 	[Key.momentsBanner]: "Notas cortas — vida, trabajo y pequeñas alegrías.",

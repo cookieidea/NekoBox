@@ -290,14 +290,6 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 
 	.top-app-bar__nav-link--active {
 		color: var(--primary);
-		/* 当前页给它一个胶囊底，和 hover 状态层区分开，切换页面时一眼能看到在哪 */
-		background: color-mix(in oklab, var(--primary) 12%, transparent);
-		border-radius: 9999px;
-	}
-
-	.top-app-bar__submenu-item.top-app-bar__nav-link--active {
-		color: var(--primary);
-		background: color-mix(in oklab, var(--primary) 12%, transparent);
 	}
 
 	.top-app-bar__nav-link--active::after {

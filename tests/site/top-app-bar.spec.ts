@@ -7,6 +7,7 @@ import { devicesConfig } from "../../src/config/devicesConfig";
 import { friendsConfig } from "../../src/config/friendsConfig";
 import { momentsConfig } from "../../src/config/momentsConfig";
 import { projectsConfig } from "../../src/config/projectsConfig";
+import { siteConfig } from "../../src/config/siteConfig";
 import { skillsConfig } from "../../src/config/skillsConfig";
 import { timelineConfig } from "../../src/config/timelineConfig";
 
@@ -37,7 +38,7 @@ test.describe("top app bar content alignment", () => {
 		const title = content.locator(":scope > a");
 		const nav = content.locator(":scope > nav");
 
-		await expect(title).toHaveText("Shirone");
+		await expect(title).toHaveText(siteConfig.title);
 		await expect(title).not.toHaveClass(/lg:absolute/);
 		await expect(nav).toBeVisible();
 		await expect(nav).toHaveClass(/lg:absolute/);
@@ -75,6 +76,10 @@ test.describe("navigation feature gating", () => {
 		// 抽屉只在窄屏出现（`lg:!hidden`），分组子项展开后才进入 DOM。
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/", { waitUntil: "domcontentloaded" });
+		// Astro 开发工具栏是客户端注入的覆盖层，会挡住抽屉按钮的点击；不属于主题 UI。
+		await page.addStyleTag({
+			content: "astro-dev-toolbar { display: none !important; }",
+		});
 		await page.locator("#nav-drawer-switch").click();
 
 		const groupHeads = page.locator(".site-drawer__group-head");
@@ -88,5 +93,90 @@ test.describe("navigation feature gating", () => {
 				`drawer entry for ${feature}`,
 			).toHaveCount(enabled ? 1 : 0);
 		}
+	});
+});
+
+/**
+ * 下拉菜单当前项：全部页面走 SSR 直出，DOM 里的子菜单项即使默认折叠
+ * 也带有 `aria-current` / `--active`，因此不需要 hover 展开。
+ */
+const submenuActiveCases: Array<{
+	path: string;
+	key: string;
+	parent: string;
+}> = [
+	{ path: "/friends/", key: "friends", parent: "曲奇" },
+	{ path: "/guestbook/", key: "guestbook", parent: "曲奇" },
+	{ path: "/fcircle/", key: "fcircle", parent: "曲奇" },
+	{ path: "/rss/", key: "rss", parent: "更多" },
+	{ path: "/atom/", key: "atom", parent: "更多" },
+];
+
+test.describe("submenu active state", () => {
+	test.use({ viewport: { width: 1280, height: 900 } });
+
+	for (const { path, key, parent } of submenuActiveCases) {
+		test(`marks ${key} as current in the ${parent} submenu on ${path}`, async ({
+			page,
+		}) => {
+			await page.goto(path, { waitUntil: "domcontentloaded" });
+
+			const item = page.locator(
+				`.top-app-bar__submenu-item[data-nav-key="${key}"]`,
+			);
+			await expect(item).toHaveCount(1);
+			await expect(item).toHaveAttribute("aria-current", "page");
+			await expect(item).toHaveClass(/top-app-bar__nav-link--active/);
+
+			// 当前项必须位于约定的父级下拉菜单内，且是该菜单唯一高亮项。
+			const group = page
+				.locator(".top-app-bar__nav-group")
+				.filter({ has: item });
+			await expect(
+				group.locator(":scope > button.top-app-bar__nav-link"),
+			).toContainText(parent);
+			await expect(
+				page.locator('.top-app-bar__submenu-item[aria-current="page"]'),
+			).toHaveCount(1);
+		});
+	}
+
+	test("keeps submenu active state in sync during Swup navigation", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.waitForFunction(() => Boolean(window.swup?.hooks));
+
+		const guestbook = page.locator(
+			'.top-app-bar__submenu-item[data-nav-key="guestbook"]',
+		);
+		await expect(guestbook).not.toHaveAttribute("aria-current", "page");
+		await expect(
+			page.locator('.top-app-bar__nav-link[data-nav-key="home"]'),
+		).toHaveClass(/top-app-bar__nav-link--active/);
+
+		await page.evaluate(() =>
+			(
+				window as unknown as { swup: { navigate: (url: string) => void } }
+			).swup.navigate("/guestbook/"),
+		);
+		await page.waitForFunction(
+			() =>
+				document.getElementById("swup-container")?.dataset.currentPage ===
+				"guestbook",
+		);
+
+		// 顶栏在 Swup 容器外，active 状态必须由内容替换事件同步过来。
+		await expect(guestbook).toHaveAttribute("aria-current", "page");
+		await expect(guestbook).toHaveClass(/top-app-bar__nav-link--active/);
+		await expect(
+			page.locator('.top-app-bar__nav-link[data-nav-key="home"]'),
+		).not.toHaveClass(/top-app-bar__nav-link--active/);
+		const cookieGroup = page
+			.locator(".top-app-bar__nav-group")
+			.filter({ has: guestbook });
+		await expect(
+			cookieGroup.locator(":scope > button.top-app-bar__nav-link"),
+		).toHaveClass(/top-app-bar__nav-link--active/);
 	});
 });

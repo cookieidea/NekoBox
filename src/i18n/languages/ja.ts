@@ -18,31 +18,40 @@ export const ja: Translation = {
 	[Key.friendsCount]: "件の友達リンク",
 	[Key.friendsCounts]: "件の友達リンク",
 
-	[Key.friendApply]: "相互リンク申請",
-	[Key.friendApplyMySite]: "当サイトの情報",
-	[Key.friendApplyStep1]: "まず当サイトを追加",
-	[Key.friendApplyStep1Desc]:
+	[Key.friendsApply]: "相互リンク申請",
+	[Key.friendsApplyMySite]: "当サイトの情報",
+	[Key.friendsApplyStep1]: "まず当サイトを追加",
+	[Key.friendsApplyStep1Desc]:
 		"左の情報をあなたのリンクページに追加してください。各項目はコピーできます。",
-	[Key.friendApplyStep2]: "あなたの情報を送る",
-	[Key.friendApplyStep2Desc]:
+	[Key.friendsApplyStep2]: "あなたの情報を送る",
+	[Key.friendsApplyStep2Desc]:
 		"GitHub Issue で自動審査、またはメールで送信できます。",
-	[Key.friendApplyStep3]: "あとは公開を待つだけ",
-	[Key.friendApplyStep3Desc]:
+	[Key.friendsApplyStep3]: "あとは公開を待つだけ",
+	[Key.friendsApplyStep3Desc]:
 		"承認後、次回のビルドで公開されます（通常 1 日以内）。",
-	[Key.friendApplyIssue]: "GitHub Issue で申請",
-	[Key.friendApplyIssueDesc]: "ボットが自動で審査・デプロイします。",
-	[Key.friendApplyOr]: "または従来の方法",
-	[Key.friendApplyTemplate]: "申請テンプレート",
-	[Key.friendApplyRules]: "相互リンクのルール",
-	[Key.friendApplyFieldTitle]: "サイト名",
-	[Key.friendApplyFieldDesc]: "説明",
-	[Key.friendApplyFieldUrl]: "サイト URL",
-	[Key.friendApplyFieldAvatar]: "アイコン URL",
-	[Key.friendApplyFieldRss]: "RSS（任意）",
-	[Key.friendApplyFieldShot]: "スクリーンショット（任意）",
-	[Key.friendApplyCopy]: "コピー",
-	[Key.friendApplyCopied]: "コピーしました",
+	[Key.friendsApplyIssue]: "GitHub Issue で申請",
+	[Key.friendsApplyIssueDesc]: "ボットが自動で審査・デプロイします。",
+	[Key.friendsApplyOr]: "または従来の方法",
+	[Key.friendsApplyTemplate]: "申請テンプレート",
+	[Key.friendsApplyRules]: "相互リンクのルール",
+	[Key.friendsApplyFieldTitle]: "サイト名",
+	[Key.friendsApplyFieldDesc]: "説明",
+	[Key.friendsApplyFieldUrl]: "サイト URL",
+	[Key.friendsApplyFieldAvatar]: "アイコン URL",
+	[Key.friendsApplyFieldRss]: "RSS（任意）",
+	[Key.friendsApplyFieldShot]: "スクリーンショット（任意）",
+	[Key.friendsApplyCopy]: "コピー",
+	[Key.friendsApplyCopied]: "コピーしました",
 
+	[Key.friendsApplyRule1]:
+		"まず相互リンク：当サイトをあなたのリンクページに追加してから、サイト情報を送ってください。",
+	[Key.friendsApplyRule2]:
+		"基準なし：アクセス数・開設期間・更新頻度は問いません。個人サイト歓迎です。",
+	[Key.friendsApplyRule3]:
+		"基本条件：サイトが正常に開けること、独自の内容があること。広告専用・収集サイトは不可。",
+	[Key.friendsApplyRule4]:
+		"リンク管理：長期に開けない、またはドメイン失効時は削除することがあります。復旧したらご連絡ください。",
+	[Key.siteInfoNone]: "なし",
 	[Key.moments]: "モーメンツ",
 	[Key.momentsNoResults]: "条件に一致するモーメンツはありません",
 	[Key.momentsBanner]:

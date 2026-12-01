@@ -1,6 +1,14 @@
 @reference "tailwindcss";
 
 /* Page transition animations with Swup */
+
+/* 切页期间把过渡元素提升到合成层，动画交给 GPU 合成，避免主线程重绘掉帧。
+   只在 is-changing / is-animating 期间声明：常驻 will-change 会一直占显存。 */
+html.is-changing .transition-swup-fade,
+html.is-animating .transition-swup-fade {
+    will-change: transform, opacity;
+}
+
 html.is-changing .transition-swup-fade {
     transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }

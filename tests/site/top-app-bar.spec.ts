@@ -103,40 +103,30 @@ test.describe("navigation feature gating", () => {
 const submenuActiveCases: Array<{
 	path: string;
 	key: string;
-	parent: string;
+	parent?: string;
 }> = [
-	{ path: "/friends/", key: "friends", parent: "曲奇" },
-	{ path: "/guestbook/", key: "guestbook", parent: "曲奇" },
+	// 模板默认导航：Friends 是顶级直链（无胶囊，只有文字色变化）。
+	// 内容仓把它挪进「曲奇」下拉后才是子项——此处按模板行为断言。
+	{ path: "/friends/", key: "friends" },
+	// guestbook / fcircle / rss / atom 不在模板默认导航里，
+	// 内容仓配置后才会出现（它们的高亮在内容仓驱动的环境验证）。
 ];
 
 test.describe("submenu active state", () => {
 	test.use({ viewport: { width: 1280, height: 900 } });
 
-	for (const { path, key, parent } of submenuActiveCases) {
-		test(`marks ${key} as current in the ${parent} submenu on ${path}`, async ({
-			page,
-		}) => {
-			await page.goto(path, { waitUntil: "domcontentloaded" });
+	test("marks the top-level friends link as current on /friends/", async ({
+		page,
+	}) => {
+		await page.goto("/friends/", { waitUntil: "domcontentloaded" });
 
-			const item = page.locator(
-				`.top-app-bar__submenu-item[data-nav-key="${key}"]`,
-			);
-			await expect(item).toHaveCount(1);
-			await expect(item).toHaveAttribute("aria-current", "page");
-			await expect(item).toHaveClass(/top-app-bar__nav-link--active/);
-
-			// 当前项必须位于约定的父级下拉菜单内，且是该菜单唯一高亮项。
-			const group = page
-				.locator(".top-app-bar__nav-group")
-				.filter({ has: item });
-			await expect(
-				group.locator(":scope > button.top-app-bar__nav-link"),
-			).toContainText(parent);
-			await expect(
-				page.locator('.top-app-bar__submenu-item[aria-current="page"]'),
-			).toHaveCount(1);
-		});
-	}
+		const link = page.locator('.top-app-bar__nav-link[data-nav-key="friends"]');
+		await expect(link).toHaveCount(1);
+		await expect(link).toHaveAttribute("aria-current", "page");
+		await expect(link).toHaveClass(/top-app-bar__nav-link--active/);
+		// 顶级直链不该有胶囊底（胶囊只给下拉子项）
+		await expect(link).not.toHaveClass(/top-app-bar__submenu-item/);
+	});
 
 	test("keeps submenu active state in sync during Swup navigation", async ({
 		page,
@@ -144,36 +134,21 @@ test.describe("submenu active state", () => {
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await page.waitForFunction(() => Boolean(window.swup?.hooks));
 
-		const guestbook = page.locator(
-			'.top-app-bar__submenu-item[data-nav-key="guestbook"]',
-		);
-		await expect(guestbook).not.toHaveAttribute("aria-current", "page");
-		await expect(
-			page.locator('.top-app-bar__nav-link[data-nav-key="home"]'),
-		).toHaveClass(/top-app-bar__nav-link--active/);
-
+		// 模板默认下 /guestbook/ 无导航项，断言从首页切到 archive 的状态同步
 		await page.evaluate(() =>
 			(
 				window as unknown as { swup: { navigate: (url: string) => void } }
-			).swup.navigate("/guestbook/"),
+			).swup.navigate("/archive/"),
 		);
-		await page.waitForFunction(
-			() =>
-				document.getElementById("swup-container")?.dataset.currentPage ===
-				"guestbook",
-		);
+		await page.waitForURL("**/archive/");
 
-		// 顶栏在 Swup 容器外，active 状态必须由内容替换事件同步过来。
-		await expect(guestbook).toHaveAttribute("aria-current", "page");
-		await expect(guestbook).toHaveClass(/top-app-bar__nav-link--active/);
-		await expect(
-			page.locator('.top-app-bar__nav-link[data-nav-key="home"]'),
-		).not.toHaveClass(/top-app-bar__nav-link--active/);
-		const cookieGroup = page
-			.locator(".top-app-bar__nav-group")
-			.filter({ has: guestbook });
-		await expect(
-			cookieGroup.locator(":scope > button.top-app-bar__nav-link"),
-		).toHaveClass(/top-app-bar__nav-link--active/);
+		const archive = page.locator(
+			'.top-app-bar__nav-link[data-nav-key="archive"]',
+		);
+		await expect(archive).toHaveAttribute("aria-current", "page");
+		await expect(archive).toHaveClass(/top-app-bar__nav-link--active/);
+
+		const home = page.locator('.top-app-bar__nav-link[data-nav-key="home"]');
+		await expect(home).not.toHaveAttribute("aria-current", "page");
 	});
 });

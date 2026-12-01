@@ -62,7 +62,11 @@ const fields = $derived(
 			label: i18n(I18nKey.friendsApplyFieldTitle),
 			value: siteName,
 		},
-		{ key: "desc", label: i18n(I18nKey.friendsApplyFieldDesc), value: siteDesc },
+		{
+			key: "desc",
+			label: i18n(I18nKey.friendsApplyFieldDesc),
+			value: siteDesc,
+		},
 		{ key: "url", label: i18n(I18nKey.friendsApplyFieldUrl), value: siteUrl },
 		{
 			key: "avatar",

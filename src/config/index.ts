@@ -40,7 +40,7 @@ export {
 	resolveFontOptions,
 } from "./fontConfig";
 export { footerConfig } from "./footerConfig";
-export { friendsConfig } from "./friendsConfig";
+export { friendsConfig, resolveFriendsApplyOptions } from "./friendsConfig";
 export { gamesConfig } from "./gamesConfig";
 export { i18nConfig } from "./i18nConfig";
 export {

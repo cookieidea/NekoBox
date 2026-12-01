@@ -1,9 +1,14 @@
 ---
+import FriendApplyPanel from "@components/organisms/FriendApplyPanel.svelte";
 import FriendSection from "@components/organisms/FriendSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
-import { friendsConfig } from "@/config/friendsConfig";
+import {
+	friendsConfig,
+	resolveFriendsApplyOptions,
+	siteConfig,
+} from "@/config";
 import { getFriendsList } from "../data/friends";
 
 if (!friendsConfig.enable) {
@@ -15,14 +20,47 @@ const pageDescription = resolveI18nText(
 	friendsConfig.description,
 	I18nKey.friendsBanner,
 );
+
+const applyOptions = resolveFriendsApplyOptions(friendsConfig);
+// NekoBox 旁的站点标识用 favicon，和浏览器标签页一致
+const siteFavicon = siteConfig.favicon?.[0]?.src ?? "";
+// 标题图标用站点 favicon（与浏览器标签页一致），没有配置时组件内回退到默认图标
+const siteOrigin = (siteConfig.site || "").replace(/\/+$/, "");
+const rssUrl = applyOptions?.rss?.startsWith("http")
+	? applyOptions.rss
+	: `${siteOrigin}${applyOptions?.rss ?? "/rss.xml"}`;
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="friends">
-	<FriendSection
-		friends={getFriendsList()}
-		title={pageTitle}
-		subtitle={pageDescription}
-		pageSize={friendsConfig.pageSize}
-		client:visible
-	/>
+	<div class="friends-page">
+		<FriendSection
+			friends={getFriendsList()}
+			title={pageTitle}
+			subtitle={pageDescription}
+			pageSize={friendsConfig.pageSize}
+			client:visible
+		/>
+
+		<FriendApplyPanel
+			enabled={Boolean(applyOptions)}
+			siteName={resolveI18nText(siteConfig.title, I18nKey.friends)}
+			siteDesc={resolveI18nText(siteConfig.subtitle, I18nKey.friendsBanner)}
+			siteUrl={siteOrigin}
+			avatar={siteFavicon}
+			rss={rssUrl}
+			screenshot={applyOptions?.screenshot ?? ""}
+			email={applyOptions?.email ?? ""}
+			issueUrl={applyOptions?.issueUrl ?? ""}
+			notes={applyOptions?.notes ?? []}
+			client:visible
+		/>
+	</div>
 </MainGridLayout>
+
+<style>
+	.friends-page {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+</style>

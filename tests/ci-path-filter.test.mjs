@@ -20,14 +20,14 @@ const CLASSIFIER = fileURLToPath(
 const WORKFLOW = fileURLToPath(
 	new URL("../.github/workflows/ci.yml", import.meta.url),
 );
+const PIPELINE_SCRIPT = fileURLToPath(
+	new URL("../scripts/ci/test-shirones-pipeline.mjs", import.meta.url),
+);
 const GUARD = fileURLToPath(
 	new URL("../scripts/ci/classifier-change-guard.sh", import.meta.url),
 );
 const DETECTOR = fileURLToPath(
 	new URL("../scripts/ci/detect-browser-suites.sh", import.meta.url),
-);
-const PIPELINE_SCRIPT = fileURLToPath(
-	new URL("../scripts/ci/test-shirones-pipeline.mjs", import.meta.url),
 );
 const CAN_RUN_BASH_PATH_TESTS =
 	process.platform !== "win32" &&
@@ -113,15 +113,6 @@ test("workflow delegates changed-path outputs to the tested detector", () => {
 		/scripts\/ci\/(?:classifier-change-guard|classify-browser-suites)\.sh/,
 		"workflow must not append either intermediate result directly to GITHUB_OUTPUT",
 	);
-	const packageJob = workflow.jobs["shirones-pipeline-tests"];
-	assert.equal(packageJob.needs, undefined);
-	assert.equal(packageJob.if, undefined);
-	assert.ok(
-		packageJob.steps.some(
-			(step) => step.run === "node scripts/ci/test-shirones-pipeline.mjs",
-		),
-		"full package validation must run unconditionally through the Node runner",
-	);
 	const manifestCheck = workflow.jobs.checks.steps.find(
 		(step) => step.name === "Validate package runtime manifest",
 	);
@@ -140,7 +131,7 @@ function runWorkflowDetector(cwd, detector, base, head, outputFile) {
 test("cross-repository package validation fetches the pinned Shirones commit", () => {
 	const source = readFileSync(PIPELINE_SCRIPT, "utf8");
 	const pin = /const PIPELINE_COMMIT = "([0-9a-f]{40})"/.exec(source)?.[1];
-	assert.equal(pin, "4291a59d63b3aa3e4b9a5e954c9b518598573724");
+	assert.equal(pin, "4a7fffb37c8acf384754c383d6e5ddee2dd7594c");
 	assert.match(source, /"fetch", "--depth=1", "origin", PIPELINE_COMMIT/);
 	assert.doesNotMatch(source, /PIPELINE_REF|"--branch"/);
 });

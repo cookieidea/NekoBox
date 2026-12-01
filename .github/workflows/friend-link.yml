@@ -1,0 +1,205 @@
+# 友链申请自动审核
+#
+# 访客用 issue 模板提交申请 → 机器人检查反链与可访问性 → 通过则写入私有内容仓。
+#
+# 只有打了 friend-apply 标签、还没处理过（无 friend-added）、Issue 仍开启时才跑，
+# 避免每个新 Issue 都触发一次。
+name: Friend Link Apply
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "要重新审核的 Issue 编号（留空则仅手动添加时不填）"
+        required: false
+        default: ""
+      title:
+        description: "站点名称（手动添加时必填）"
+        required: false
+        default: ""
+      siteurl:
+        description: "站点链接"
+        required: false
+        default: ""
+      imgurl:
+        description: "头像链接"
+        required: false
+        default: ""
+      desc:
+        description: "一句话描述"
+        required: false
+        default: ""
+      rss:
+        description: "RSS 地址（可选）"
+        required: false
+        default: ""
+      bypass_check:
+        description: "跳过反链检查（博主手动添加时勾选）"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: friend-apply-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  CONTENT_REPOSITORY: cookieidea/Shirone-Content
+  CONTENT_WORKING_COPY: .content-src
+  SITE_DOMAIN: nekobox.cyou
+
+jobs:
+  review:
+    name: 审核友链申请
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # 只处理带 friend-apply、且还没通过、且未关闭的 Issue；
+    # issue_comment 排除 bot 自己的评论，避免回复触发自己无限循环。
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.issue.labels.*.name, 'friend-apply') &&
+       !contains(github.event.issue.labels.*.name, 'friend-added') &&
+       github.event.issue.state != 'closed' &&
+       (github.event_name != 'issue_comment' ||
+        (github.event.comment.user.login != 'github-actions[bot]' &&
+         github.event.comment.user.type != 'Bot')))
+
+    steps:
+      - name: Checkout theme
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Checkout content
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ env.CONTENT_REPOSITORY }}
+          path: ${{ env.CONTENT_WORKING_COPY }}
+          token: ${{ secrets.CONTENT_REPO_TOKEN }}
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version: 24
+
+      - name: Review application
+        id: review
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          INPUT_TITLE: ${{ github.event.inputs.title }}
+          INPUT_SITEURL: ${{ github.event.inputs.siteurl }}
+          INPUT_IMGURL: ${{ github.event.inputs.imgurl }}
+          INPUT_DESC: ${{ github.event.inputs.desc }}
+          INPUT_RSS: ${{ github.event.inputs.rss }}
+          INPUT_BYPASS: ${{ github.event.inputs.bypass_check }}
+          CONTENT_DIR: ${{ github.workspace }}/${{ env.CONTENT_WORKING_COPY }}
+        run: |
+          set -euo pipefail
+
+          # 手动触发时用输入的表单值拼成同格式正文，复用同一套解析逻辑
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            export ISSUE_BODY="### 站点名称
+
+          ${INPUT_TITLE}
+
+          ### 站点链接
+
+          ${INPUT_SITEURL}
+
+          ### 头像链接
+
+          ${INPUT_IMGURL}
+
+          ### 一句话描述
+
+          ${INPUT_DESC}
+
+          ### RSS / Atom 地址（可选）
+
+          ${INPUT_RSS}"
+            if [ "$INPUT_BYPASS" = "true" ]; then
+              export FORCE_BYPASS=true
+            fi
+          fi
+
+          node scripts/friends/apply.mjs
+
+      # ── 通过：提交内容仓、回帖、打标签 ──────────────────────
+      - name: Commit and push
+        id: commit
+        if: steps.review.outputs.ok == 'true'
+        working-directory: ${{ env.CONTENT_WORKING_COPY }}
+        run: |
+          set -euo pipefail
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet data/friends.ts; then
+            echo "文件没有变化。"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git add data/friends.ts
+          git commit -m "feat(friends): 新增友链 ${{ steps.review.outputs.title }} [skip ci]"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Comment approved
+        if: steps.review.outputs.ok == 'true' && github.event.issue.number
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: ${{ steps.review.outputs.title }}
+          SITEURL: ${{ steps.review.outputs.siteurl }}
+          HAS_RSS: ${{ steps.review.outputs.hasRss }}
+        run: |
+          set -euo pipefail
+          body=$(cat <<EOF
+          ✅ 友链已添加：**${TITLE}**
+
+          - 站点：${SITEURL}
+          - 朋友圈：$( [ "$HAS_RSS" = "yes" ] && echo '已填写 RSS，会抓取文章' || echo '未填写 RSS，暂不抓取（可自行补上或改用订阅源）' )
+
+          部署完成后会出现在 https://nekobox.cyou/friends/ 。感谢交换！
+          EOF
+          )
+          gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body "$body"
+          gh issue edit "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --add-label "friend-added" --remove-label "check-failed" || true
+
+      # ── 未通过：回帖说明原因 ────────────────────────────────
+      - name: Comment rejected
+        if: steps.review.outputs.ok != 'true' && github.event.issue.number
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REASON: ${{ steps.review.outputs.reason }}
+        run: |
+          set -euo pipefail
+          body=$(cat <<EOF
+          ❌ 这次没能通过自动检查：
+
+          > ${REASON}
+
+          按提示修改后，编辑这个 Issue 或重新提交即可，会自动重跑。
+          EOF
+          )
+          gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body "$body"
+          gh issue edit "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --add-label "check-failed" || true
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### 友链申请审核"
+            echo ""
+            echo "- 结果：${{ steps.review.outputs.ok == 'true' && '✅ 通过' || '❌ 未通过' }}"
+            echo "- 说明：${{ steps.review.outputs.reason }}"
+          } >> "$GITHUB_STEP_SUMMARY"

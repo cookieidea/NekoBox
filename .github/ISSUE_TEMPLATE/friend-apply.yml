@@ -1,0 +1,70 @@
+name: 申请友链
+description: 想把你的站点加进我的友链，请按这个表单填
+title: "[友链申请] "
+labels: ["friend-apply"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢申请！提交后我会尽快处理。
+
+        要求：**请先在你的站点加上 https://nekobox.cyou/ 的链接**，否则会被自动驳回。
+
+  - type: input
+    id: title
+    attributes:
+      label: 站点名称
+      placeholder: 例如：某某的小窝
+    validations:
+      required: true
+
+  - type: input
+    id: siteurl
+    attributes:
+      label: 站点链接
+      placeholder: https://example.com/
+    validations:
+      required: true
+
+  - type: input
+    id: imgurl
+    attributes:
+      label: 头像链接
+      description: 建议 256×256 的正方形图片
+      placeholder: https://example.com/avatar.png
+    validations:
+      required: true
+
+  - type: input
+    id: desc
+    attributes:
+      label: 一句话描述
+      placeholder: 例如：一个写代码和折腾服务器的地方
+    validations:
+      required: true
+
+  - type: input
+    id: rss
+    attributes:
+      label: RSS / Atom 地址（可选）
+      description: 填了就会出现在朋友圈；不填则自动探测常见路径
+      placeholder: https://example.com/rss.xml
+    validations:
+      required: false
+
+  - type: input
+    id: tags
+    attributes:
+      label: 标签（可选）
+      description: 逗号分隔
+      placeholder: 技术,随笔
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我已经在我的站点上添加了 https://nekobox.cyou/ 的链接
+          required: true

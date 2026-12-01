@@ -147,6 +147,20 @@ export interface MusicWidget {
 	pages?: SidebarPage[];
 }
 
+/** 站点信息 widget：构建平台 / 托管平台 / 版本 / 许可证 */
+export interface SiteInfoWidget {
+	type: "siteInfo";
+	enable: boolean;
+	slot: SidebarWidgetSlot;
+	column?: SidebarColumn;
+	/** 限定显示的页面，省略或空数组表示所有页面 */
+	pages?: SidebarPage[];
+	/** 识别不出 CI 时的兜底文案，默认 Unknown */
+	unknownBuildPlatform?: string;
+	/** 手动指定托管平台，省略则按部署环境变量推断 */
+	hostingPlatform?: string;
+}
+
 export type SidebarWidget =
 	| ProfileWidget
 	| CategoriesWidget
@@ -156,7 +170,8 @@ export type SidebarWidget =
 	| StatsWidget
 	| CalendarWidget
 	| TocWidget
-	| MusicWidget;
+	| MusicWidget
+	| SiteInfoWidget;
 
 /**
  * 侧栏整体配置。components 渲染顺序 = 数组顺序，top 恒排在 sticky 之前。

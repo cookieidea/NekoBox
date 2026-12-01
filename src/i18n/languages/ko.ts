@@ -232,6 +232,11 @@ export const ko: Translation = {
 	[Key.tagsCount]: "개의 태그",
 	[Key.noData]: "데이터 없음",
 
+	[Key.siteInfo]: "사이트 정보",
+	[Key.siteInfoBuildPlatform]: "빌드",
+	[Key.siteInfoHostingPlatform]: "호스팅",
+	[Key.siteInfoBlogVersion]: "버전",
+	[Key.siteInfoLicense]: "라이선스",
 	[Key.stats]: "통계",
 	[Key.statsPosts]: "게시글",
 	[Key.statsWords]: "총 글자 수",

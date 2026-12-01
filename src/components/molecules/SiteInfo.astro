@@ -1,0 +1,155 @@
+---
+/**
+ * 站点信息侧栏 widget。
+ * 构建平台 / 托管平台 / 版本 / 许可证，全部在构建期取值，客户端零请求。
+ */
+import MetaIcon from "@components/atoms/display/MetaIcon.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import type { SiteInfoWidget } from "@/types/sidebarConfig";
+import { licenseConfig } from "@/config";
+import packageMetadata from "../../../package.json";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+	widget?: SiteInfoWidget;
+}
+
+const className = Astro.props.class;
+const style = Astro.props.style;
+const config = Astro.props.widget;
+
+const env = process.env;
+// 构建平台：按 CI 环境变量推断，识别不出时回落到配置或 Unknown
+const buildPlatform = env.GITHUB_ACTIONS
+	? "GitHub Actions"
+	: env.VERCEL
+		? "Vercel"
+		: env.CF_PAGES
+			? "Cloudflare Pages"
+			: env.NETLIFY
+				? "Netlify"
+				: import.meta.env.DEV
+					? "Local"
+					: (config?.unknownBuildPlatform ?? "Unknown");
+
+// 托管平台：配置优先，否则按部署环境变量推断
+const hostingPlatform =
+	config?.hostingPlatform ??
+	(env.CF_PAGES
+		? "Cloudflare Pages"
+		: env.VERCEL
+			? "Vercel"
+			: env.NETLIFY
+				? "Netlify"
+				: "Unknown");
+
+const licenseName = licenseConfig.enable ? licenseConfig.name : "None";
+
+const rows = [
+	{
+		icon: "material-symbols:build-outline",
+		label: i18n(I18nKey.siteInfoBuildPlatform),
+		value: buildPlatform,
+	},
+	{
+		icon: "material-symbols:cloud-outline",
+		label: i18n(I18nKey.siteInfoHostingPlatform),
+		value: hostingPlatform,
+	},
+	{
+		icon: "mdi:clover",
+		label: i18n(I18nKey.siteInfoBlogVersion),
+		value: `v${packageMetadata.version}`,
+		href: "https://github.com/cookieidea/NekoBox",
+	},
+	{
+		icon: "material-symbols:copyright-outline",
+		label: i18n(I18nKey.siteInfoLicense),
+		value: licenseName,
+	},
+];
+---
+
+<WidgetLayout
+	id="site-info"
+	name={i18n(I18nKey.siteInfo)}
+	class={className}
+	style={style}
+>
+	<ul class="site-info">
+		{rows.map((row) => (
+			<li class="site-info__row">
+				<span class="site-info__icon">
+					<MetaIcon icon={row.icon} />
+				</span>
+				<span class="site-info__label">{row.label}</span>
+				<span class="site-info__leader" aria-hidden="true"></span>
+				{row.href ? (
+					<a
+						class="site-info__value site-info__value--link"
+						href={row.href}
+						target="_blank"
+						rel="noopener noreferrer"
+					>{row.value}</a>
+				) : (
+					<span class="site-info__value">{row.value}</span>
+				)}
+			</li>
+		))}
+	</ul>
+</WidgetLayout>
+
+<style>
+	.site-info {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.site-info__row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: var(--m3e-type-body-small, 0.8125rem);
+	}
+
+	.site-info__icon {
+		display: inline-flex;
+		flex-shrink: 0;
+		color: var(--primary);
+	}
+
+	.site-info__label {
+		color: var(--content-muted);
+		white-space: nowrap;
+	}
+
+	.site-info__leader {
+		flex: 1;
+		min-width: 0.75rem;
+		margin-bottom: 0.15rem;
+		border-bottom: 1px dotted var(--line-divider);
+	}
+
+	.site-info__value {
+		font-weight: 600;
+		color: var(--btn-content);
+		text-align: right;
+		word-break: break-word;
+	}
+
+	.site-info__value--link {
+		text-decoration: none;
+	}
+
+	.site-info__value--link:hover {
+		color: var(--primary);
+		text-decoration: underline;
+	}
+</style>

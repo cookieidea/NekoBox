@@ -224,6 +224,11 @@ export const zh_CN: Translation = {
 	[Key.tagsCount]: "个标签",
 	[Key.noData]: "暂无数据",
 
+	[Key.siteInfo]: "站点信息",
+	[Key.siteInfoBuildPlatform]: "构建平台",
+	[Key.siteInfoHostingPlatform]: "托管平台",
+	[Key.siteInfoBlogVersion]: "博客版本",
+	[Key.siteInfoLicense]: "许可证",
 	[Key.stats]: "统计",
 	[Key.statsPosts]: "文章",
 	[Key.statsWords]: "总字数",

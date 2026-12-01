@@ -221,6 +221,11 @@ enum I18nKey {
 	tagsCount = "tagsCount",
 	noData = "noData",
 
+	siteInfo = "siteInfo",
+	siteInfoBuildPlatform = "siteInfoBuildPlatform",
+	siteInfoHostingPlatform = "siteInfoHostingPlatform",
+	siteInfoBlogVersion = "siteInfoBlogVersion",
+	siteInfoLicense = "siteInfoLicense",
 	stats = "stats",
 	statsPosts = "statsPosts",
 	statsWords = "statsWords",

@@ -226,6 +226,11 @@ export const th: Translation = {
 	[Key.tagsCount]: "แท็ก",
 	[Key.noData]: "ไม่มีข้อมูล",
 
+	[Key.siteInfo]: "ข้อมูลเว็บไซต์",
+	[Key.siteInfoBuildPlatform]: "บิลด์",
+	[Key.siteInfoHostingPlatform]: "โฮสติ้ง",
+	[Key.siteInfoBlogVersion]: "เวอร์ชัน",
+	[Key.siteInfoLicense]: "สัญญาอนุญาต",
 	[Key.stats]: "สถิติ",
 	[Key.statsPosts]: "บทความ",
 	[Key.statsWords]: "จำนวนคำ",

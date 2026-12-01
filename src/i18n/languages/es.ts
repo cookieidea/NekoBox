@@ -236,6 +236,11 @@ export const es: Translation = {
 	[Key.tagsCount]: "etiquetas",
 	[Key.noData]: "Sin datos",
 
+	[Key.siteInfo]: "Información del sitio",
+	[Key.siteInfoBuildPlatform]: "Compilación",
+	[Key.siteInfoHostingPlatform]: "Alojamiento",
+	[Key.siteInfoBlogVersion]: "Versión",
+	[Key.siteInfoLicense]: "Licencia",
 	[Key.stats]: "Estadísticas",
 	[Key.statsPosts]: "Artículos",
 	[Key.statsWords]: "Palabras",

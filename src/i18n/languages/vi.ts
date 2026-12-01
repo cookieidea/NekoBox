@@ -236,6 +236,11 @@ export const vi: Translation = {
 	[Key.tagsCount]: "thẻ",
 	[Key.noData]: "Không có dữ liệu",
 
+	[Key.siteInfo]: "Thông tin trang",
+	[Key.siteInfoBuildPlatform]: "Bản dựng",
+	[Key.siteInfoHostingPlatform]: "Lưu trữ",
+	[Key.siteInfoBlogVersion]: "Phiên bản",
+	[Key.siteInfoLicense]: "Giấy phép",
 	[Key.stats]: "Thống kê",
 	[Key.statsPosts]: "Bài viết",
 	[Key.statsWords]: "Tổng số từ",

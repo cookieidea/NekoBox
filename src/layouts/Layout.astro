@@ -139,10 +139,14 @@ const tabTitleAlertScript = tabTitleAlert
   const HOLD = ${Number(tabTitleAlert.backDurationMs ?? 1200)};
   let original = document.title;
   let timer = 0;
+  const isAlertTitle = () => document.title === AWAY || document.title === BACK;
+
   document.addEventListener("visibilitychange", () => {
     window.clearTimeout(timer);
     if (document.hidden) {
-      original = document.title;
+      // 只有当前不是提醒标题时才记录原标题。
+      // 否则上一次的 BACK 会被当成原文存下来，恢复后就永远停在 BACK。
+      if (!isAlertTitle()) original = document.title;
       document.title = AWAY;
       return;
     }
@@ -152,6 +156,14 @@ const tabTitleAlertScript = tabTitleAlert
       // 期间若 swup 已换页改过标题，就不要覆盖新标题
       if (document.title === BACK) document.title = original;
     }, HOLD);
+  });
+
+  // 从外站后退回来时可能走 bfcache：页面不会重新执行脚本，
+  // 之前排的定时器也不会继续跑，这里兜底把卡住的提醒标题还原。
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && isAlertTitle()) {
+      document.title = original;
+    }
   });
 })();`
 	: "";

@@ -83,8 +83,7 @@ function toGameItem(
 		name,
 		developer: developer || "Steam",
 		category: String(game.category ?? options.defaultCategory),
-		status: (game.status ??
-			options.defaultStatus) as GameItem["status"],
+		status: (game.status ?? options.defaultStatus) as GameItem["status"],
 		cover: game.cover || undefined,
 		icon: game.cover ? undefined : "fa7-brands:steam",
 		hours: options.display.showHours ? hours : undefined,

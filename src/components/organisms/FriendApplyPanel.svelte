@@ -1,91 +1,99 @@
 <script lang="ts">
-	import Icon from "@components/atoms/display/Icon.svelte";
-	import I18nKey from "@i18n/i18nKey";
-	import { i18n } from "@i18n/translation";
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 
-	interface Props {
-		/** 邮箱与 Issue 链接都为空时为 false，整个面板不渲染 */
-		enabled: boolean;
-		/** 本站信息，供申请者复制 */
-		siteName: string;
-		siteDesc: string;
-		siteUrl: string;
-		avatar: string;
-		rss: string;
-		screenshot: string;
-		/** 申请入口 */
-		email: string;
-		issueUrl: string;
-		/** 友链规则 */
-		notes: readonly string[];
+interface Props {
+	/** 邮箱与 Issue 链接都为空时为 false，整个面板不渲染 */
+	enabled: boolean;
+	/** 本站信息，供申请者复制 */
+	siteName: string;
+	siteDesc: string;
+	siteUrl: string;
+	avatar: string;
+	rss: string;
+	screenshot: string;
+	/** 申请入口 */
+	email: string;
+	issueUrl: string;
+	/** 友链规则 */
+	notes: readonly string[];
+}
+
+let {
+	enabled,
+	siteName,
+	siteDesc,
+	siteUrl,
+	avatar,
+	rss,
+	screenshot,
+	email,
+	issueUrl,
+	notes,
+}: Props = $props();
+
+/** 复制成功后高亮哪一行（用字段 key 标识） */
+let copiedKey = $state("");
+let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function copy(key: string, value: string): Promise<void> {
+	try {
+		await navigator.clipboard.writeText(value);
+	} catch {
+		// 剪贴板不可用（非安全上下文等）时不打断交互
+		return;
 	}
+	copiedKey = key;
+	if (copiedTimer) clearTimeout(copiedTimer);
+	copiedTimer = setTimeout(() => {
+		copiedKey = "";
+		copiedTimer = null;
+	}, 1500);
+}
 
-	let {
-		enabled,
-		siteName,
-		siteDesc,
-		siteUrl,
-		avatar,
-		rss,
-		screenshot,
-		email,
-		issueUrl,
-		notes,
-	}: Props = $props();
-
-	/** 复制成功后高亮哪一行（用字段 key 标识） */
-	let copiedKey = $state("");
-	let copiedTimer: ReturnType<typeof setTimeout> | null = null;
-
-	async function copy(key: string, value: string): Promise<void> {
-		try {
-			await navigator.clipboard.writeText(value);
-		} catch {
-			// 剪贴板不可用（非安全上下文等）时不打断交互
-			return;
-		}
-		copiedKey = key;
+$effect(() => {
+	return () => {
 		if (copiedTimer) clearTimeout(copiedTimer);
-		copiedTimer = setTimeout(() => {
-			copiedKey = "";
-			copiedTimer = null;
-		}, 1500);
-	}
+	};
+});
 
-	$effect(() => {
-		return () => {
-			if (copiedTimer) clearTimeout(copiedTimer);
-		};
-	});
+const fields = $derived(
+	[
+		{
+			key: "title",
+			label: i18n(I18nKey.friendApplyFieldTitle),
+			value: siteName,
+		},
+		{ key: "desc", label: i18n(I18nKey.friendApplyFieldDesc), value: siteDesc },
+		{ key: "url", label: i18n(I18nKey.friendApplyFieldUrl), value: siteUrl },
+		{
+			key: "avatar",
+			label: i18n(I18nKey.friendApplyFieldAvatar),
+			value: avatar,
+		},
+		{ key: "rss", label: i18n(I18nKey.friendApplyFieldRss), value: rss },
+		...(screenshot
+			? [
+					{
+						key: "shot",
+						label: i18n(I18nKey.friendApplyFieldShot),
+						value: screenshot,
+					},
+				]
+			: []),
+	].filter((field) => field.value),
+);
 
-	const fields = $derived(
-		[
-			{ key: "title", label: i18n(I18nKey.friendApplyFieldTitle), value: siteName },
-			{ key: "desc", label: i18n(I18nKey.friendApplyFieldDesc), value: siteDesc },
-			{ key: "url", label: i18n(I18nKey.friendApplyFieldUrl), value: siteUrl },
-			{ key: "avatar", label: i18n(I18nKey.friendApplyFieldAvatar), value: avatar },
-			{ key: "rss", label: i18n(I18nKey.friendApplyFieldRss), value: rss },
-			...(screenshot
-				? [
-						{
-							key: "shot",
-							label: i18n(I18nKey.friendApplyFieldShot),
-							value: screenshot,
-						},
-					]
-				: []),
-		].filter((field) => field.value),
-	);
-
-	const applyTemplate = $derived(
-		[
-			`${i18n(I18nKey.friendApplyFieldTitle)}: `,
-			`${i18n(I18nKey.friendApplyFieldDesc)}: `,
-			`${i18n(I18nKey.friendApplyFieldUrl)}: `,
-			`${i18n(I18nKey.friendApplyFieldAvatar)}: `,
-			`${i18n(I18nKey.friendApplyFieldRss)}: `,
-		].join("\n"),
-	);
+const applyTemplate = $derived(
+	[
+		`${i18n(I18nKey.friendApplyFieldTitle)}: `,
+		`${i18n(I18nKey.friendApplyFieldDesc)}: `,
+		`${i18n(I18nKey.friendApplyFieldUrl)}: `,
+		`${i18n(I18nKey.friendApplyFieldAvatar)}: `,
+		`${i18n(I18nKey.friendApplyFieldRss)}: `,
+	].join("\n"),
+);
 </script>
 
 {#if enabled}

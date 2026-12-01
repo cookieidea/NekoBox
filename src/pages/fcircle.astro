@@ -16,9 +16,9 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import {
+	type FriendFeedItem,
 	groupFriendsFeedByDate,
 	loadFriendsFeed,
-	type FriendFeedItem,
 } from "@utils/friends-feed";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { fcircleConfig, resolveFcircleOptions, siteConfig } from "@/config";

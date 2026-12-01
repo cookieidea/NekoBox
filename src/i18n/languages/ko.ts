@@ -21,11 +21,14 @@ export const ko: Translation = {
 	[Key.friendApply]: "링크 교환 신청",
 	[Key.friendApplyMySite]: "이 사이트 정보",
 	[Key.friendApplyStep1]: "먼저 이 사이트를 추가",
-	[Key.friendApplyStep1Desc]: "왼쪽 정보를 당신의 링크 페이지에 추가하세요. 각 항목은 복사할 수 있습니다.",
+	[Key.friendApplyStep1Desc]:
+		"왼쪽 정보를 당신의 링크 페이지에 추가하세요. 각 항목은 복사할 수 있습니다.",
 	[Key.friendApplyStep2]: "정보를 보내주세요",
-	[Key.friendApplyStep2Desc]: "GitHub Issue로 자동 심사하거나 이메일로 보내세요.",
+	[Key.friendApplyStep2Desc]:
+		"GitHub Issue로 자동 심사하거나 이메일로 보내세요.",
 	[Key.friendApplyStep3]: "그다음 공개를 기다리면 됩니다",
-	[Key.friendApplyStep3Desc]: "승인 후 다음 빌드에서 공개됩니다(보통 하루 이내).",
+	[Key.friendApplyStep3Desc]:
+		"승인 후 다음 빌드에서 공개됩니다(보통 하루 이내).",
 	[Key.friendApplyIssue]: "GitHub Issue로 신청",
 	[Key.friendApplyIssueDesc]: "봇이 자동으로 심사하고 배포합니다.",
 	[Key.friendApplyOr]: "또는 기존 방식으로",

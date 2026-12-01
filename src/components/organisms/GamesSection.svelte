@@ -82,7 +82,9 @@ const filteredItems = $derived.by(() => {
 // 分页：与番剧页同一套（utils/pagination + ListPagination），
 // 游戏库动辄上百款，全量堆在一页会拖慢首屏与滚动。
 const size = $derived(normalizePageSize(pageSize));
-const totalPages = $derived(Math.max(1, Math.ceil(filteredItems.length / size)));
+const totalPages = $derived(
+	Math.max(1, Math.ceil(filteredItems.length / size)),
+);
 const currentPage = $derived(normalizePage(page, totalPages));
 const visibleItems = $derived(
 	filteredItems.slice((currentPage - 1) * size, currentPage * size),

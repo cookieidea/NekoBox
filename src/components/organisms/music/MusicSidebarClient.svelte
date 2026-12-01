@@ -83,7 +83,9 @@ const modeIcons: Record<PlaybackMode, string> = {
 function parseLrc(text: string): { time: number; text: string }[] {
 	const out: { time: number; text: string }[] = [];
 	for (const rawLine of text.split(/\r?\n/)) {
-		const match = rawLine.match(/^((?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])+)(.*)$/);
+		const match = rawLine.match(
+			/^((?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])+)(.*)$/,
+		);
 		if (!match) continue;
 		const content = match[2].trim();
 		if (!content) continue;
@@ -156,7 +158,7 @@ const currentLyricIndex = $derived.by(() => {
 	return index;
 });
 const currentLyricText = $derived(
-	currentLyricIndex >= 0 ? lyricLines[currentLyricIndex]?.text ?? "" : "",
+	currentLyricIndex >= 0 ? (lyricLines[currentLyricIndex]?.text ?? "") : "",
 );
 
 // 展开时让当前行保持在可视区中部。

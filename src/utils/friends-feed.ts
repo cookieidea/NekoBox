@@ -32,7 +32,10 @@ const DEFAULT_FEED_PATHS = [
 ];
 
 /** 快照位置：与 steam 快照一样只存在于本地 */
-const SNAPSHOT_FILE = join(process.cwd(), "src/data/friends-feed-snapshot.json");
+const SNAPSHOT_FILE = join(
+	process.cwd(),
+	"src/data/friends-feed-snapshot.json",
+);
 
 /**
  * 朋友圈只需要友链的这几个字段。
@@ -133,14 +136,10 @@ function decodeXmlEntities(value: string): string {
 		(_, entity: string) => {
 			const normalized = entity.toLowerCase();
 			if (normalized.startsWith("#x")) {
-				return String.fromCodePoint(
-					Number.parseInt(normalized.slice(2), 16),
-				);
+				return String.fromCodePoint(Number.parseInt(normalized.slice(2), 16));
 			}
 			if (normalized.startsWith("#")) {
-				return String.fromCodePoint(
-					Number.parseInt(normalized.slice(1), 10),
-				);
+				return String.fromCodePoint(Number.parseInt(normalized.slice(1), 10));
 			}
 			return NAMED_ENTITIES[normalized] ?? `&${entity};`;
 		},
@@ -305,7 +304,10 @@ async function writeSnapshot(records: FeedRecord[]): Promise<void> {
 
 type FeedDocument = { url: string; text: string };
 
-async function fetchText(url: string, accept: string): Promise<FeedDocument | null> {
+async function fetchText(
+	url: string,
+	accept: string,
+): Promise<FeedDocument | null> {
 	for (let attempt = 1; attempt <= FETCH_RETRY_ATTEMPTS; attempt += 1) {
 		const controller = new AbortController();
 		const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -323,7 +325,10 @@ async function fetchText(url: string, accept: string): Promise<FeedDocument | nu
 			});
 			if (response.ok) {
 				const text = await response.text();
-				return { url: response.url || url, text: text.slice(0, MAX_FEED_LENGTH) };
+				return {
+					url: response.url || url,
+					text: text.slice(0, MAX_FEED_LENGTH),
+				};
 			}
 			// 只对「可能是临时故障」的状态码重试
 			const retryable =
@@ -585,16 +590,17 @@ export function hasFriendsFeedSnapshot(): boolean {
 }
 
 /** 按日期分组，供时间线渲染（今天 / 昨天 / 2026-11-28） */
-export function groupFriendsFeedByDate(
-	items: FriendFeedItem[],
-): Array<{
+export function groupFriendsFeedByDate(items: FriendFeedItem[]): Array<{
 	label: string;
 	date: Date | null;
 	/** 距今多少天：0 = 今天，1 = 昨天，其余为正常日期 */
 	relativeDays: number | null;
 	items: FriendFeedItem[];
 }> {
-	const groups = new Map<string, { date: Date | null; items: FriendFeedItem[] }>();
+	const groups = new Map<
+		string,
+		{ date: Date | null; items: FriendFeedItem[] }
+	>();
 	for (const item of items) {
 		const date = item.publishedAt ?? null;
 		const label = date

@@ -37,7 +37,8 @@ const STATUS_DISPLAY_ORDER: Record<string, number> = {
 };
 mergedGames.sort(
 	(a, b) =>
-		(STATUS_DISPLAY_ORDER[a.status] ?? 9) - (STATUS_DISPLAY_ORDER[b.status] ?? 9),
+		(STATUS_DISPLAY_ORDER[a.status] ?? 9) -
+		(STATUS_DISPLAY_ORDER[b.status] ?? 9),
 );
 
 // 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、

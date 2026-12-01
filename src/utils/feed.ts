@@ -142,7 +142,7 @@ export function buildAtomXml({
 	items,
 }: BuildAtomXmlOptions): string {
 	const latestUpdated = items.reduce(
-		(latest, item) => (item.updated > latest ? item.updated : latest),
+		(latest, item) => Math.max(item.updated, latest),
 		new Date(0),
 	);
 

@@ -21,7 +21,8 @@ export const zh_CN: Translation = {
 	[Key.friendApply]: "申请友链",
 	[Key.friendApplyMySite]: "本站信息",
 	[Key.friendApplyStep1]: "先添加此网站",
-	[Key.friendApplyStep1Desc]: "把左边的本站信息加到你的友链页，字段都可以直接复制。",
+	[Key.friendApplyStep1Desc]:
+		"把左边的本站信息加到你的友链页，字段都可以直接复制。",
 	[Key.friendApplyStep2]: "把你的信息发给我",
 	[Key.friendApplyStep2Desc]: "通过 GitHub Issue 自动审核，或发一封邮件。",
 	[Key.friendApplyStep3]: "然后就等上线啦",

@@ -1,4 +1,7 @@
-import type { ResolvedSteamOptions, SteamConfig } from "../types/steamConfig.ts";
+import type {
+	ResolvedSteamOptions,
+	SteamConfig,
+} from "../types/steamConfig.ts";
 import { withUserConfig } from "../utils/config-overlay.ts";
 
 /**
@@ -88,12 +91,7 @@ export const steamConfig: SteamConfig = withUserConfig("steam", {
 
 const SAFE_FILENAME_PATTERN = /^[a-zA-Z0-9_-]+\.json$/;
 const SAFE_DIRECTORY_PATTERN = /^[a-zA-Z0-9_\-/]+$/;
-const STEAM_STATUSES = new Set([
-	"playing",
-	"completed",
-	"backlog",
-	"wishlist",
-]);
+const STEAM_STATUSES = new Set(["playing", "completed", "backlog", "wishlist"]);
 const STEAM_SORT_MODES = new Set(["playtime", "name", "lastPlayed"]);
 
 function positiveNumber(value: unknown, fallback: number): number {
@@ -112,9 +110,7 @@ function numberArray(value: unknown): number[] {
 
 function stringArray(value: unknown): string[] {
 	return Array.isArray(value)
-		? value
-				.map((item) => String(item).trim())
-				.filter((item) => item.length > 0)
+		? value.map((item) => String(item).trim()).filter((item) => item.length > 0)
 		: [];
 }
 
@@ -158,10 +154,7 @@ export function resolveSteamOptions(
 			filePath: `${directory}/${file}`,
 		},
 		sync: {
-			staleAfterDays: Math.max(
-				0,
-				positiveNumber(sync.staleAfterDays, 1),
-			),
+			staleAfterDays: Math.max(0, positiveNumber(sync.staleAfterDays, 1)),
 			includeFreeGames: sync.includeFreeGames !== false,
 			maxGames: Math.floor(positiveNumber(sync.maxGames, 0)),
 			includeAppIds: numberArray(sync.includeAppIds),
@@ -191,10 +184,11 @@ export function resolveSteamOptions(
 			enabled: details.enabled !== false,
 			maxGames: Math.floor(positiveNumber(details.maxGames, 0)),
 			delayMs: Math.floor(positiveNumber(details.delayMs, 0)),
-			language:
-				String(details.language ?? "schinese").trim() || "schinese",
+			language: String(details.language ?? "schinese").trim() || "schinese",
 			countryCode:
-				String(details.countryCode ?? "cn").trim().toLowerCase() || "cn",
+				String(details.countryCode ?? "cn")
+					.trim()
+					.toLowerCase() || "cn",
 		},
 	};
 }

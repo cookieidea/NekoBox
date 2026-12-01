@@ -79,7 +79,9 @@ export function parseMetingSong(
 	}
 
 	const lrc =
-		typeof song.lrc === "string" && song.lrc.trim() ? song.lrc.trim() : undefined;
+		typeof song.lrc === "string" && song.lrc.trim()
+			? song.lrc.trim()
+			: undefined;
 
 	return Object.freeze({
 		id,

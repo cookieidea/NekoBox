@@ -10,7 +10,11 @@
 export type SteamSortBy = "playtime" | "name" | "lastPlayed";
 
 /** 同步条目允许的展示状态，与 GameItem.status 保持一致 */
-export type SteamDefaultStatus = "playing" | "completed" | "backlog" | "wishlist";
+export type SteamDefaultStatus =
+	| "playing"
+	| "completed"
+	| "backlog"
+	| "wishlist";
 
 export interface SteamSyncConfig {
 	/** 快照超过多少天视为过期，`--if-stale` 时会重新拉取 */

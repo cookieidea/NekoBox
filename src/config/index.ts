@@ -34,6 +34,7 @@ export { contextMenuConfig } from "./contextMenuConfig";
 export { devicesConfig } from "./devicesConfig";
 export { expressiveCodeConfig } from "./expressiveCodeConfig";
 export { fabConfig } from "./fabConfig";
+export { fcircleConfig, resolveFcircleOptions } from "./fcircleConfig";
 export {
 	fontConfig,
 	resolvedFontOptions,
@@ -42,6 +43,7 @@ export {
 export { footerConfig } from "./footerConfig";
 export { friendsConfig, resolveFriendsApplyOptions } from "./friendsConfig";
 export { gamesConfig } from "./gamesConfig";
+export { guestbookConfig } from "./guestbookConfig";
 export { i18nConfig } from "./i18nConfig";
 export {
 	imageBloomConfig,
@@ -50,8 +52,6 @@ export {
 export { licenseConfig } from "./licenseConfig";
 export { llmsConfig } from "./llmsConfig";
 export { momentsConfig } from "./momentsConfig";
-export { guestbookConfig } from "./guestbookConfig";
-export { fcircleConfig, resolveFcircleOptions } from "./fcircleConfig";
 export {
 	clampMusicVolume,
 	musicConfig,

@@ -21,11 +21,14 @@ export const ja: Translation = {
 	[Key.friendApply]: "相互リンク申請",
 	[Key.friendApplyMySite]: "当サイトの情報",
 	[Key.friendApplyStep1]: "まず当サイトを追加",
-	[Key.friendApplyStep1Desc]: "左の情報をあなたのリンクページに追加してください。各項目はコピーできます。",
+	[Key.friendApplyStep1Desc]:
+		"左の情報をあなたのリンクページに追加してください。各項目はコピーできます。",
 	[Key.friendApplyStep2]: "あなたの情報を送る",
-	[Key.friendApplyStep2Desc]: "GitHub Issue で自動審査、またはメールで送信できます。",
+	[Key.friendApplyStep2Desc]:
+		"GitHub Issue で自動審査、またはメールで送信できます。",
 	[Key.friendApplyStep3]: "あとは公開を待つだけ",
-	[Key.friendApplyStep3Desc]: "承認後、次回のビルドで公開されます（通常 1 日以内）。",
+	[Key.friendApplyStep3Desc]:
+		"承認後、次回のビルドで公開されます（通常 1 日以内）。",
 	[Key.friendApplyIssue]: "GitHub Issue で申請",
 	[Key.friendApplyIssueDesc]: "ボットが自動で審査・デプロイします。",
 	[Key.friendApplyOr]: "または従来の方法",

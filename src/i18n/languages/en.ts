@@ -21,13 +21,17 @@ export const en: Translation = {
 	[Key.friendApply]: "Apply for a link exchange",
 	[Key.friendApplyMySite]: "This site",
 	[Key.friendApplyStep1]: "Add this site first",
-	[Key.friendApplyStep1Desc]: "Put my site on your links page — every field on the left has a copy button.",
+	[Key.friendApplyStep1Desc]:
+		"Put my site on your links page — every field on the left has a copy button.",
 	[Key.friendApplyStep2]: "Send me your details",
-	[Key.friendApplyStep2Desc]: "Open a GitHub issue for automatic review, or send an email.",
+	[Key.friendApplyStep2Desc]:
+		"Open a GitHub issue for automatic review, or send an email.",
 	[Key.friendApplyStep3]: "Then wait for the deploy",
-	[Key.friendApplyStep3Desc]: "Approved links go live after the next build, usually within a day.",
+	[Key.friendApplyStep3Desc]:
+		"Approved links go live after the next build, usually within a day.",
 	[Key.friendApplyIssue]: "GitHub issue",
-	[Key.friendApplyIssueDesc]: "Bot-reviewed and deployed automatically, no manual wait.",
+	[Key.friendApplyIssueDesc]:
+		"Bot-reviewed and deployed automatically, no manual wait.",
 	[Key.friendApplyOr]: "or use the traditional way",
 	[Key.friendApplyTemplate]: "Copy this template",
 	[Key.friendApplyRules]: "Link exchange notes",

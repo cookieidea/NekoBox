@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { musicConfig, resolveMusicOptions } from "../../src/config/musicConfig";
+import { musicTracks } from "../../src/data/music";
 import I18nKey from "../../src/i18n/i18nKey";
 import { en } from "../../src/i18n/languages/en";
 import { es } from "../../src/i18n/languages/es";
@@ -133,6 +134,10 @@ test.describe("music sidebar architecture", () => {
 		test.skip(
 			musicConfig.provider !== "local" && musicConfig.provider !== "mixed",
 			"Local configuration is not using local tracks",
+		);
+		test.skip(
+			musicTracks.length === 0,
+			"No local tracks configured, so there is no local cover to assert",
 		);
 
 		await page.goto("/");

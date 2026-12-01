@@ -260,6 +260,17 @@ export function createMusicRuntime(
 		) {
 			return;
 		}
+		// 远程模式且当前没有任何曲目：只有显式配置 preload: "metadata" 才允许
+		// 主动预取。默认（未配置 preload）必须等用户播放或展开歌单，
+		// 否则组件一挂载就会打出一次第三方请求，违背按需加载。
+		if (
+			currentPlaylist.length === 0 &&
+			options.provider !== "local" &&
+			options.provider !== "custom" &&
+			options.meting?.preload !== "metadata"
+		) {
+			return;
+		}
 		if (initializePromise) return initializePromise;
 		const generation = lifecycleGeneration;
 		const pending = Promise.resolve().then(async () => {

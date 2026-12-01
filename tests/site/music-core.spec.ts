@@ -166,16 +166,29 @@ test.describe("music configuration and playlist helpers", () => {
 		).toBeNull();
 	});
 
-	test("resolves default local data source when tracks is omitted", () => {
+	test("closes the player when the local playlist is empty", () => {
+		// 本地曲目由 src/data/music.ts 提供，用户可以把列表清空；
+		// 空歌单不产生任何 DOM 与请求，所以这里应当整体返回 null。
 		const resolved = resolveMusicOptions({
 			enable: true,
 			provider: "local",
 			defaultVolume: 0.7,
 			defaultMode: "sequence",
 		});
+		expect(resolved).toBeNull();
+	});
+
+	test("resolves the local playlist from an explicit tracks list", () => {
+		const resolved = resolveMusicOptions({
+			enable: true,
+			provider: "local",
+			tracks: [{ id: "t1", title: "Local Song", source: "/local.mp3" }],
+			defaultVolume: 0.7,
+			defaultMode: "sequence",
+		});
 		expect(resolved).not.toBeNull();
-		expect(resolved?.playlist.length).toBeGreaterThan(0);
-		expect(resolved?.playlist[0].id).toBe("dazbee");
+		expect(resolved?.playlist).toHaveLength(1);
+		expect(resolved?.playlist[0].id).toBe("t1");
 	});
 
 	test("resolves custom and meting provider configurations", () => {
@@ -231,7 +244,8 @@ test.describe("music configuration and playlist helpers", () => {
 		});
 		expect(mixedResolved).not.toBeNull();
 		expect(mixedResolved?.provider).toBe("mixed");
-		expect(mixedResolved?.playlist.length).toBeGreaterThan(0);
+		// mixed 的本地部分来自 musicTracks，本仓可以清空，因此只验证结构
+		expect(Array.isArray(mixedResolved?.playlist)).toBe(true);
 		expect(mixedResolved?.meting?.id).toBe("12345");
 		expect(mixedResolved?.meting?.preload).toBe("none");
 	});

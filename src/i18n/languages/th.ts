@@ -226,6 +226,12 @@ export const th: Translation = {
 	[Key.tagsCount]: "แท็ก",
 	[Key.noData]: "ไม่มีข้อมูล",
 
+	[Key.siteInfoDomain]: "โดเมน",
+	[Key.siteInfoAstro]: "Astro",
+	[Key.siteInfoNode]: "Node",
+	[Key.siteInfoPnpm]: "pnpm",
+	[Key.siteInfoBuildTime]: "สร้างเมื่อ",
+	[Key.siteInfoSystem]: "ระบบ",
 	[Key.siteInfo]: "ข้อมูลเว็บไซต์",
 	[Key.siteInfoBuildPlatform]: "บิลด์",
 	[Key.siteInfoHostingPlatform]: "โฮสติ้ง",

@@ -221,6 +221,12 @@ enum I18nKey {
 	tagsCount = "tagsCount",
 	noData = "noData",
 
+	siteInfoDomain = "siteInfoDomain",
+	siteInfoAstro = "siteInfoAstro",
+	siteInfoNode = "siteInfoNode",
+	siteInfoPnpm = "siteInfoPnpm",
+	siteInfoBuildTime = "siteInfoBuildTime",
+	siteInfoSystem = "siteInfoSystem",
 	siteInfo = "siteInfo",
 	siteInfoBuildPlatform = "siteInfoBuildPlatform",
 	siteInfoHostingPlatform = "siteInfoHostingPlatform",

@@ -236,6 +236,12 @@ export const tr: Translation = {
 	[Key.tagsCount]: "etiket",
 	[Key.noData]: "Veri yok",
 
+	[Key.siteInfoDomain]: "Alan adı",
+	[Key.siteInfoAstro]: "Astro",
+	[Key.siteInfoNode]: "Node",
+	[Key.siteInfoPnpm]: "pnpm",
+	[Key.siteInfoBuildTime]: "Derleme zamanı",
+	[Key.siteInfoSystem]: "Sistem",
 	[Key.siteInfo]: "Site bilgisi",
 	[Key.siteInfoBuildPlatform]: "Derleme",
 	[Key.siteInfoHostingPlatform]: "Barındırma",

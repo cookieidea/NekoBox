@@ -232,6 +232,12 @@ export const ja: Translation = {
 	[Key.tagsCount]: "つのタグ",
 	[Key.noData]: "データがありません",
 
+	[Key.siteInfoDomain]: "ドメイン",
+	[Key.siteInfoAstro]: "Astro",
+	[Key.siteInfoNode]: "Node",
+	[Key.siteInfoPnpm]: "pnpm",
+	[Key.siteInfoBuildTime]: "ビルド日時",
+	[Key.siteInfoSystem]: "システム",
 	[Key.siteInfo]: "サイト情報",
 	[Key.siteInfoBuildPlatform]: "ビルド",
 	[Key.siteInfoHostingPlatform]: "ホスティング",

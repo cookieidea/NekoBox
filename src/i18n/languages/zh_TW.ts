@@ -224,6 +224,12 @@ export const zh_TW: Translation = {
 	[Key.tagsCount]: "個標籤",
 	[Key.noData]: "暫無資料",
 
+	[Key.siteInfoDomain]: "站點域名",
+	[Key.siteInfoAstro]: "Astro",
+	[Key.siteInfoNode]: "Node",
+	[Key.siteInfoPnpm]: "pnpm",
+	[Key.siteInfoBuildTime]: "構建時間",
+	[Key.siteInfoSystem]: "系統資訊",
 	[Key.siteInfo]: "站點資訊",
 	[Key.siteInfoBuildPlatform]: "構建平台",
 	[Key.siteInfoHostingPlatform]: "託管平台",

@@ -7,7 +7,7 @@ import MetaIcon from "@components/atoms/display/MetaIcon.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import type { SiteInfoWidget } from "@/types/sidebarConfig";
-import { licenseConfig } from "@/config";
+import { licenseConfig, siteConfig } from "@/config";
 import packageMetadata from "../../../package.json";
 import WidgetLayout from "./WidgetLayout.astro";
 
@@ -48,6 +48,42 @@ const hostingPlatform =
 
 const licenseName = licenseConfig.enable ? licenseConfig.name : "None";
 
+// 站点域名：去掉协议与结尾斜杠
+const siteDomain =
+	siteConfig.site.replace(/^https?:\/\//, "").replace(/\/$/, "") ||
+	siteConfig.site;
+
+// 工具链版本全部在构建期读取
+const astroVersion =
+	packageMetadata.dependencies?.astro?.replace(/^[\^~]/, "") ?? "—";
+const nodeVersion = process.version;
+const pnpmVersion =
+	packageMetadata.packageManager?.split("@").pop() ?? "—";
+
+const platformMap: Record<string, string> = {
+	win32: "Windows",
+	darwin: "macOS",
+	linux: "Linux",
+	freebsd: "FreeBSD",
+};
+const archMap: Record<string, string> = {
+	x64: "x86_64",
+	arm64: "ARM64",
+	arm: "ARM",
+	ia32: "x86",
+};
+const systemInfo = `${platformMap[process.platform] ?? process.platform} / ${archMap[process.arch] ?? process.arch}`;
+
+const buildTime = new Intl.DateTimeFormat("zh-CN", {
+	year: "numeric",
+	month: "long",
+	day: "numeric",
+	hour: "2-digit",
+	minute: "2-digit",
+	second: "2-digit",
+	timeZone: "Asia/Shanghai",
+}).format(new Date());
+
 const rows = [
 	{
 		icon: "material-symbols:build-outline",
@@ -64,6 +100,36 @@ const rows = [
 		label: i18n(I18nKey.siteInfoBlogVersion),
 		value: `v${packageMetadata.version}`,
 		href: "https://github.com/cookieidea/NekoBox",
+	},
+	{
+		icon: "material-symbols:language",
+		label: i18n(I18nKey.siteInfoDomain),
+		value: siteDomain,
+	},
+	{
+		icon: "simple-icons:astro",
+		label: i18n(I18nKey.siteInfoAstro),
+		value: `v${astroVersion}`,
+	},
+	{
+		icon: "simple-icons:nodedotjs",
+		label: i18n(I18nKey.siteInfoNode),
+		value: nodeVersion,
+	},
+	{
+		icon: "simple-icons:pnpm",
+		label: i18n(I18nKey.siteInfoPnpm),
+		value: `v${pnpmVersion}`,
+	},
+	{
+		icon: "material-symbols:schedule",
+		label: i18n(I18nKey.siteInfoBuildTime),
+		value: buildTime,
+	},
+	{
+		icon: "material-symbols:computer",
+		label: i18n(I18nKey.siteInfoSystem),
+		value: systemInfo,
 	},
 	{
 		icon: "material-symbols:copyright-outline",

@@ -236,6 +236,12 @@ export const vi: Translation = {
 	[Key.tagsCount]: "thẻ",
 	[Key.noData]: "Không có dữ liệu",
 
+	[Key.siteInfoDomain]: "Tên miền",
+	[Key.siteInfoAstro]: "Astro",
+	[Key.siteInfoNode]: "Node",
+	[Key.siteInfoPnpm]: "pnpm",
+	[Key.siteInfoBuildTime]: "Thời điểm build",
+	[Key.siteInfoSystem]: "Hệ thống",
 	[Key.siteInfo]: "Thông tin trang",
 	[Key.siteInfoBuildPlatform]: "Bản dựng",
 	[Key.siteInfoHostingPlatform]: "Lưu trữ",

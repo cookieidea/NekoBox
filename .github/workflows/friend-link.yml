@@ -154,6 +154,20 @@ jobs:
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
+      # 只有新友链带了 rss 才需要补抓朋友圈：没填 rss 的友链本来就不进朋友圈，
+      # 同步一次也抓不到任何东西，白白跑一遍。
+      - name: Sync friends feed now
+        if: steps.commit.outputs.changed == 'true' && steps.review.outputs.hasRss == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.CONTENT_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ env.CONTENT_REPOSITORY }}/dispatches" \
+            -f event_type=friend-added \
+            -f "client_payload[providers]=fcircle" \
+            && echo "已派发 friend-added，朋友圈会重新抓取。" \
+            || echo "派发失败（不影响友链本身，下一次定时同步仍会补上）。"
+
       - name: Comment approved
         if: steps.review.outputs.ok == 'true' && github.event.issue.number
         env:

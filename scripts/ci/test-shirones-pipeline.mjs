@@ -1,5 +1,5 @@
 /**
- * Run yCENzh/shirones' complete pre-publish pipeline against this exact
+ * Run cookieidea/NekoBox-npm's complete pre-publish pipeline against this exact
  * Shirone checkout. `pnpm all` covers the pipeline tests, template generation,
  * package build, packed-tarball/CLI validation, and override tests; it never
  * publishes. CI sets up Node and pnpm, while this script owns the temporary

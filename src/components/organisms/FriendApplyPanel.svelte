@@ -6,8 +6,6 @@
 	interface Props {
 		/** 邮箱与 Issue 链接都为空时为 false，整个面板不渲染 */
 		enabled: boolean;
-		/** 站点图标，用作品申请面板的标题图标 */
-		favicon: string;
 		/** 本站信息，供申请者复制 */
 		siteName: string;
 		siteDesc: string;
@@ -24,7 +22,6 @@
 
 	let {
 		enabled,
-		favicon,
 		siteName,
 		siteDesc,
 		siteUrl,

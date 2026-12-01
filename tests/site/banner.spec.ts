@@ -285,7 +285,7 @@ test.describe("banner wallpaper", () => {
 		await expect(
 			context.locator("[data-banner-context-description]"),
 		).toHaveText(
-			"Link exchange is welcome — see the About page for how to apply.",
+			"Link exchange is welcome",
 		);
 		await expect(context.locator("[data-banner-context-meta]")).toBeHidden();
 	});
@@ -710,7 +710,7 @@ test.describe("banner wallpaper", () => {
 			"Friends",
 		);
 		await expect(page.locator("[data-banner-context-description]")).toHaveText(
-			"Link exchange is welcome — see the About page for how to apply.",
+			"Link exchange is welcome",
 		);
 		await expect(page.locator("[data-banner-context-meta]")).toBeHidden();
 		expect(

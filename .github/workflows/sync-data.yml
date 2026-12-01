@@ -48,7 +48,7 @@ jobs:
           repository: ${{ env.CONTENT_REPOSITORY }}
           path: ${{ env.CONTENT_WORKING_COPY }}
           # 内容仓是私有仓库，且这里要往它 push 快照，必须用 PAT
-          token: ${{ secrets.CONTENT_TOKEN }}
+          token: ${{ secrets.CONTENT_REPO_TOKEN }}
           persist-credentials: true
 
       - name: Set up pnpm

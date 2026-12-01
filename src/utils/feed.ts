@@ -142,7 +142,8 @@ export function buildAtomXml({
 	items,
 }: BuildAtomXmlOptions): string {
 	const latestUpdated = items.reduce(
-		(latest, item) => Math.max(item.updated, latest),
+		// biome-ignore lint/complexity/useMathMinMax: item.updated 是 Date，Math.max 会把它转成 number，导致后面的 toISOString 崩
+		(latest, item) => (item.updated > latest ? item.updated : latest),
 		new Date(0),
 	);
 

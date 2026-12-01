@@ -266,9 +266,12 @@ onMount(() => {
 		unsubscribe = runtime.subscribe((next) => {
 			snapshot = next;
 		});
-		// 挂载即初始化：立刻恢复上次音量并拉取歌单元数据（实测约 80ms），
-		// 不必等用户点播放或展开播放列表。与 lengxiqwq 的 DOMContentLoaded init 一致。
-		void runtime.initialize();
+		// 挂载即初始化：有本地曲目、或显式配置了 preload: "metadata" 时才主动拉取。
+		// 纯远程（mixed/meting）且本地为空时保持按需——否则组件一进页面就打出
+		// 一次第三方请求，违背零额外负担；用户点播放或展开歌单时才初始化。
+		if (hasInitialTracks || options.meting?.preload === "metadata") {
+			void runtime.initialize();
+		}
 		// preload: "metadata" —— 组件进入视口时预取歌单元数据（仅元信息，不预取音频）。
 		// 未配置/配置 "none" 时保持按需：等用户播放或展开播放列表才请求。
 		if (
@@ -317,8 +320,7 @@ function togglePlaylist(): void {
 	playlistOpen = !playlistOpen;
 	// 与歌词抽屉互斥：同一时间只展开一个（与 lengxiqwq 的行为一致）
 	if (playlistOpen) lyricsOpen = false;
-	// 用户主动展开歌单：此时必须去拉取远程歌单，不受 preload 配置限制
-	if (playlistOpen) void runtime?.initialize(true);
+	if (playlistOpen) void runtime?.initialize();
 }
 
 function onProgressPointerDown(): void {

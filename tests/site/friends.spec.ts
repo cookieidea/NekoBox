@@ -11,8 +11,13 @@ import { expect, test } from "@playwright/test";
 
 import { getFriendsList } from "../../src/data/friends";
 
-// 友链是用户可编辑的数据，不能硬编码条数
-const FRIEND_COUNT = getFriendsList().length;
+// 友链是用户可编辑的数据：所有断言都从实际数据派生，不硬编码具体站点。
+const FRIENDS = getFriendsList();
+const FRIEND_COUNT = FRIENDS.length;
+const FIRST = FRIENDS[0];
+const ALL_TAGS = [...new Set(FRIENDS.flatMap((f) => f.tags))];
+const FIRST_TAG = ALL_TAGS[0];
+const FIRST_TAG_COUNT = FRIENDS.filter((f) => f.tags.includes(FIRST_TAG)).length;
 
 test.describe("友链页", () => {
 	test.beforeEach(async ({ page }) => {
@@ -22,15 +27,15 @@ test.describe("友链页", () => {
 
 	test("渲染友链卡片（整卡可点，标题 / 描述 / 标签）", async ({ page }) => {
 		const first = page.locator(".friend-card").first();
-		await expect(first).toHaveAttribute("href", "https://mizuki.mysqil.com");
+		await expect(first).toHaveAttribute("href", FIRST.siteurl);
 		await expect(first).toHaveAttribute("target", "_blank");
-		await expect(first).toContainText("Mizuki");
-		await expect(first).toContainText(
-			"Another Fuwari-based blog theme with docs",
-		);
-		await expect(first.locator(".friend-card__tag").first()).toHaveText(
-			"#Blog",
-		);
+		await expect(first).toContainText(FIRST.title);
+		await expect(first).toContainText(FIRST.desc);
+		if (FIRST.tags.length > 0) {
+			await expect(first.locator(".friend-card__tag").first()).toHaveText(
+				`#${FIRST.tags[0]}`,
+			);
+		}
 	});
 
 	test("使用站点统一的友链视觉结构", async ({ page }) => {
@@ -43,7 +48,7 @@ test.describe("友链页", () => {
 		// 官方 Chips 原子（filter 形态）承担标签筛选
 		await expect(
 			page.locator(".friend-section__chips .m3-chip--filter"),
-		).toHaveCount(4);
+		).toHaveCount(ALL_TAGS.length);
 		// 换链说明为 PageHeader 副标题
 		await expect(page.locator(".page-header__subtitle")).toBeVisible();
 		await expect(page.locator(".page-header__subtitle")).toContainText(
@@ -52,29 +57,37 @@ test.describe("友链页", () => {
 	});
 
 	test("筛选状态同步到 URL（?q= / ?tag=）", async ({ page }) => {
-		await page.locator(".friend-section__search input").fill("Mizuki");
-		await expect(page).toHaveURL(/[?&]q=Mizuki/);
-		await page.getByRole("button", { name: "Blog", exact: true }).click();
-		await expect(page).toHaveURL(/[?&]tag=Blog/);
+		await page.locator(".friend-section__search input").fill(FIRST.title);
+		await expect(page).toHaveURL(new RegExp(`[?&]q=${encodeURIComponent(FIRST.title).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+		await page
+			.getByRole("button", { name: FIRST_TAG, exact: true })
+			.click();
+		await expect(page).toHaveURL(
+			new RegExp(`[?&]tag=${encodeURIComponent(FIRST_TAG)}`),
+		);
 		await page.locator(".friend-section__search input").fill("");
-		await expect(page).toHaveURL(/[?&]tag=Blog/);
+		await expect(page).toHaveURL(
+			new RegExp(`[?&]tag=${encodeURIComponent(FIRST_TAG)}`),
+		);
 	});
 
 	test("单选标签筛选（再点取消恢复全部，aria-pressed 同步）", async ({
 		page,
 	}) => {
-		const blogFilter = page.getByRole("button", { name: "Blog", exact: true });
-		await blogFilter.click();
-		await expect(blogFilter).toHaveAttribute("aria-pressed", "true");
-		await expect(page.locator(".friend-card")).toHaveCount(1);
-		await expect(page.getByText("Mizuki", { exact: true })).toBeVisible();
-		await blogFilter.click();
+		const tagFilter = page.getByRole("button", {
+			name: FIRST_TAG,
+			exact: true,
+		});
+		await tagFilter.click();
+		await expect(tagFilter).toHaveAttribute("aria-pressed", "true");
+		await expect(page.locator(".friend-card")).toHaveCount(FIRST_TAG_COUNT);
+		await tagFilter.click();
 		await expect(page.locator(".friend-card")).toHaveCount(FRIEND_COUNT);
-		await expect(blogFilter).toHaveAttribute("aria-pressed", "false");
+		await expect(tagFilter).toHaveAttribute("aria-pressed", "false");
 	});
 
 	test("搜索过滤 + 空态", async ({ page }) => {
-		await page.locator(".friend-section__search input").fill("Astro");
+		await page.locator(".friend-section__search input").fill(FIRST.title);
 		await expect(page.locator(".friend-card")).toHaveCount(1);
 		await page.locator(".friend-section__search input").fill("no such site");
 		await expect(page.locator(".friend-section__empty")).toBeVisible();
@@ -99,12 +112,14 @@ test.describe("友链页 Swup 导航", () => {
 				/\d+(\.\d+)?px \d+(\.\d+)?px/,
 			);
 
-			const blogFilter = page.getByRole("button", {
-				name: "Blog",
+			const tagFilter = page.getByRole("button", {
+				name: FIRST_TAG,
 				exact: true,
 			});
-			await blogFilter.click();
-			await expect(page.locator(".friend-card")).toHaveCount(1);
+			await tagFilter.click();
+			await expect(page.locator(".friend-card")).toHaveCount(
+				FIRST_TAG_COUNT,
+			);
 			await expect(page.locator(".friend-section__loading")).toHaveCount(0);
 
 			await page.locator('#top-row a[data-nav-key="home"]').click();

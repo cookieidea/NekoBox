@@ -251,29 +251,12 @@ export function createMusicRuntime(
 		}
 	}
 
-	/**
-	 * @param force 由用户操作触发（点击播放、展开歌单）时传 true：
-	 *   即使当前没有曲目也要去拉取远程歌单。
-	 *   挂载时的自动调用不传，由 preload 配置决定是否预取。
-	 */
-	async function initialize(force = false): Promise<void> {
+	async function initialize(): Promise<void> {
 		if (
 			audio &&
 			(options.provider === "local" ||
 				options.provider === "custom" ||
 				currentPlaylist.length > 0)
-		) {
-			return;
-		}
-		// 远程模式且当前没有任何曲目：只有显式配置 preload: "metadata" 才允许
-		// 主动预取。默认（未配置 preload）必须等用户播放或展开歌单，
-		// 否则组件一挂载就会打出一次第三方请求，违背按需加载。
-		if (
-			!force &&
-			currentPlaylist.length === 0 &&
-			options.provider !== "local" &&
-			options.provider !== "custom" &&
-			options.meting?.preload !== "metadata"
 		) {
 			return;
 		}

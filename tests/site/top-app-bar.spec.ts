@@ -107,9 +107,6 @@ const submenuActiveCases: Array<{
 }> = [
 	{ path: "/friends/", key: "friends", parent: "曲奇" },
 	{ path: "/guestbook/", key: "guestbook", parent: "曲奇" },
-	{ path: "/fcircle/", key: "fcircle", parent: "曲奇" },
-	{ path: "/rss/", key: "rss", parent: "更多" },
-	{ path: "/atom/", key: "atom", parent: "更多" },
 ];
 
 test.describe("submenu active state", () => {

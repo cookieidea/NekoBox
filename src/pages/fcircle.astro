@@ -17,39 +17,36 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import {
 	groupFriendsFeedByDate,
-	hasFriendsFeedSnapshot,
 	loadFriendsFeed,
 	type FriendFeedItem,
 } from "@utils/friends-feed";
 import { resolveI18nText } from "@utils/i18n-utils";
-import { fcircleConfig, siteConfig } from "@/config";
+import { fcircleConfig, resolveFcircleOptions, siteConfig } from "@/config";
 import { getFriendsList } from "@/data/friends";
 
-if (!fcircleConfig.enable) {
+// 关闭时 resolver 返回 null，页面直接 404——不读快照、不产生任何 DOM
+const options = resolveFcircleOptions(fcircleConfig);
+if (!options) {
 	return Astro.redirect("/404/");
 }
 
-const pageTitle = resolveI18nText(fcircleConfig.title, I18nKey.fcircle);
+const pageTitle = resolveI18nText(
+	options.title || fcircleConfig.title,
+	I18nKey.fcircle,
+);
 const pageDescription = resolveI18nText(
-	fcircleConfig.description,
+	options.description || fcircleConfig.description,
 	I18nKey.fcircleDescription,
 );
 
 const friends = getFriendsList();
-// 开发模式：有快照就只读快照（避免每次热更新都去抓友站）；
-// 还没有快照时抓一次，否则页面会一直是空的。
-const feed = await loadFriendsFeed(friends, {
-	cachedOnly:
-		import.meta.env.DEV &&
-		fcircleConfig.useSnapshot !== false &&
-		hasFriendsFeedSnapshot(),
-});
+// 页面永远只读快照——与 steam / anime 两个数据源保持一致：
+// 抓取和写盘只由 `pnpm fcircle:sync` 负责，构建期零网络、零文件写入。
+// 没有快照时页面显示空状态，不会偷偷联网。
+const feed = await loadFriendsFeed(friends, { cachedOnly: true });
 
-const maxItems =
-	typeof fcircleConfig.maxItems === "number" && fcircleConfig.maxItems > 0
-		? fcircleConfig.maxItems
-		: 60;
-const items = feed.items.slice(0, maxItems);
+const items =
+	options.maxItems > 0 ? feed.items.slice(0, options.maxItems) : feed.items;
 const groups = groupFriendsFeedByDate(items);
 
 /* ── 概览统计 ───────────────────────────────────────────── */

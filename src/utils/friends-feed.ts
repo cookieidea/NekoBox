@@ -262,6 +262,11 @@ async function readSnapshot(): Promise<Map<string, SnapshotSource>> {
 }
 
 async function writeSnapshot(records: FeedRecord[]): Promise<void> {
+	// 只有显式同步（pnpm fcircle:sync）才允许写盘。
+	// 页面构建走 cachedOnly 分支本来就不会调到这里，这层守卫是二重保险：
+	// 防止将来有调用方误以 cachedOnly: false 跑构建，把工作区改脏。
+	if (process.env.FRIENDS_FEED_WRITE_SNAPSHOT !== "1") return;
+
 	const payload: Snapshot = {
 		version: 1,
 		sources: records
@@ -538,6 +543,11 @@ export function loadFriendsFeed(
 	options: { cachedOnly?: boolean } = {},
 ): Promise<FriendsFeed> {
 	const cachedOnly = Boolean(options.cachedOnly);
+
+	// 只读快照不走内存缓存：读到的是本地 JSON（几 KB），成本可忽略；
+	// 而缓存会让 `pnpm fcircle:sync` 之后页面仍是旧内容，开发时很迷惑。
+	if (cachedOnly) return refreshFriendsFeed(friends, true);
+
 	const key = `${cachedOnly}:${JSON.stringify(
 		friends.map((friend) => [friend.siteurl, friend.rss, friend.title]),
 	)}`;

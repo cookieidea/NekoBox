@@ -317,7 +317,8 @@ function togglePlaylist(): void {
 	playlistOpen = !playlistOpen;
 	// 与歌词抽屉互斥：同一时间只展开一个（与 lengxiqwq 的行为一致）
 	if (playlistOpen) lyricsOpen = false;
-	if (playlistOpen) void runtime?.initialize();
+	// 用户主动展开歌单：此时必须去拉取远程歌单，不受 preload 配置限制
+	if (playlistOpen) void runtime?.initialize(true);
 }
 
 function onProgressPointerDown(): void {

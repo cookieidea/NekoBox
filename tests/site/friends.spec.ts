@@ -9,7 +9,10 @@ import { expect, test } from "@playwright/test";
  * 站点默认语言为 en（siteConfig.lang），文案断言用英文。
  */
 
-const FRIEND_COUNT = 3;
+import { getFriendsList } from "../../src/data/friends";
+
+// 友链是用户可编辑的数据，不能硬编码条数
+const FRIEND_COUNT = getFriendsList().length;
 
 test.describe("友链页", () => {
 	test.beforeEach(async ({ page }) => {

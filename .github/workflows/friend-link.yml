@@ -52,7 +52,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  CONTENT_REPOSITORY: cookieidea/Shirone-Content
+  CONTENT_REPOSITORY: cookieidea/NekoBox-Content
   CONTENT_WORKING_COPY: .content-src
   SITE_DOMAIN: nekobox.cyou
 

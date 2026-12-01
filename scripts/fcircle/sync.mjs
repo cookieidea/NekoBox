@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getFriendsList } from "../../src/data/friends.ts";
+import { getEnabledSubscriptions } from "../../src/data/subscriptions.ts";
 import { loadFriendsFeed } from "../../src/utils/friends-feed.ts";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -54,9 +55,22 @@ function snapshotSourceCount() {
 }
 
 async function main() {
-	const friends = getFriendsList();
-	if (friends.length === 0) {
-		log("友链列表为空，无需同步。");
+	// 两个来源：友链里填了 rss 的 + 独立的单向订阅源
+	const friends = getFriendsList()
+		.filter((friend) => Boolean(friend.rss?.trim()))
+		.map((friend) => ({ ...friend, sourceType: "friend" }));
+
+	const subscriptions = getEnabledSubscriptions().map((item) => ({
+		title: item.title,
+		imgurl: item.imgurl ?? "",
+		siteurl: item.siteurl ?? "",
+		rss: item.feedUrl,
+		sourceType: "subscription",
+	}));
+
+	const sources = [...friends, ...subscriptions];
+	if (sources.length === 0) {
+		log("友链和订阅源都为空，无需同步。");
 		return;
 	}
 
@@ -69,13 +83,13 @@ async function main() {
 
 	if (dryRun) {
 		log(
-			`dry-run：将抓取 ${friends.length} 个友站（${friends.map((f) => f.title).join("、")}）→ src/data/friends-feed-snapshot.json`,
+			`dry-run：将抓取 ${sources.length} 个来源（${sources.map((f) => f.title).join("、")}）→ src/data/friends-feed-snapshot.json`,
 		);
 		return;
 	}
 
-	log(`正在抓取 ${friends.length} 个友站的 RSS/Atom…`);
-	const feed = await loadFriendsFeed(friends, { cachedOnly: false });
+	log(`正在抓取 ${sources.length} 个来源的 RSS/Atom…`);
+	const feed = await loadFriendsFeed(sources, { cachedOnly: false });
 
 	if (feed.sources.length === 0) {
 		log(
@@ -86,7 +100,7 @@ async function main() {
 	}
 
 	log(
-		`✓ ${feed.freshSources}/${feed.checkedCount} 个友站有更新，共 ${feed.items.length} 篇文章` +
+		`✓ ${feed.freshSources}/${feed.checkedCount} 个来源有更新，共 ${feed.items.length} 篇文章` +
 			(feed.staleCount > 0 ? `（${feed.staleCount} 个未获取到数据）` : ""),
 	);
 	for (const source of feed.sources) {

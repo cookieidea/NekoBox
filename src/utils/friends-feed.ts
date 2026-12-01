@@ -46,6 +46,14 @@ export type FeedFriend = {
 	siteurl: string;
 	/** 可选：该站的 RSS/Atom 地址；留空则自动探测常见路径 */
 	rss?: string;
+	/**
+	 * 来源类型，仅用于展示区分：
+	 * - `friend`：友链（双向互换）
+	 * - `subscription`：单向订阅源（只进朋友圈）
+	 *
+	 * 缺省按 `friend` 处理，保证既有调用方不用改。
+	 */
+	sourceType?: "friend" | "subscription";
 };
 
 export type FriendFeedItem = {

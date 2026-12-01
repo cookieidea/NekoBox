@@ -23,6 +23,7 @@ import {
 import { resolveI18nText } from "@utils/i18n-utils";
 import { fcircleConfig, resolveFcircleOptions, siteConfig } from "@/config";
 import { getFriendsList } from "@/data/friends";
+import { getEnabledSubscriptions } from "@/data/subscriptions";
 
 // 关闭时 resolver 返回 null，页面直接 404——不读快照、不产生任何 DOM
 const options = resolveFcircleOptions(fcircleConfig);
@@ -40,10 +41,34 @@ const pageDescription = resolveI18nText(
 );
 
 const friends = getFriendsList();
+const subscriptions = getEnabledSubscriptions();
+
+// 朋友圈有两个数据来源：
+//   1. 友链（friends）——只收填了 rss 的，双向互换的站点
+//   2. 订阅源（subscriptions）——单向订阅，友站没有 RSS 时用它补内容
+const sources = [
+	...friends
+		.filter((friend) => Boolean(friend.rss?.trim()))
+		.map((friend) => ({
+			title: friend.title,
+			imgurl: friend.imgurl,
+			siteurl: friend.siteurl,
+			rss: friend.rss,
+			sourceType: "friend" as const,
+		})),
+	...subscriptions.map((item) => ({
+		title: item.title,
+		imgurl: item.imgurl ?? "",
+		siteurl: item.siteurl ?? "",
+		rss: item.feedUrl,
+		sourceType: "subscription" as const,
+	})),
+];
+
 // 页面永远只读快照——与 steam / anime 两个数据源保持一致：
 // 抓取和写盘只由 `pnpm fcircle:sync` 负责，构建期零网络、零文件写入。
 // 没有快照时页面显示空状态，不会偷偷联网。
-const feed = await loadFriendsFeed(friends, { cachedOnly: true });
+const feed = await loadFriendsFeed(sources, { cachedOnly: true });
 
 const items =
 	options.maxItems > 0 ? feed.items.slice(0, options.maxItems) : feed.items;

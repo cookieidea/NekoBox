@@ -21,7 +21,6 @@ export interface FriendItem {
 }
 
 export const friendsData: FriendItem[] = [
-
 	{
 		id: 1,
 		title: "NekoBox-DDNet",
@@ -33,10 +32,11 @@ export const friendsData: FriendItem[] = [
 	{
 		id: 2,
 		title: "XMJ的小窝",
-		imgurl: "https://q.qlogo.cn/headimg_dl?dst_uin=3078780148&spec=640&img_type=jpg",
+		imgurl:
+			"https://q.qlogo.cn/headimg_dl?dst_uin=3078780148&spec=640&img_type=jpg",
 		desc: "个人主页",
 		siteurl: "https://im.xmjjs.top/",
-		tags: ["个人主页"]
+		tags: ["个人主页"],
 	},
 ];
 

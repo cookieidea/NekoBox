@@ -13,5 +13,6 @@ import type { TrackDescriptor } from "@/types/musicConfig";
  *
  * 列表为空时 local 模式整体关闭；mixed 模式只保留远程歌单。
  */
+// biome-ignore format: shirones override-test 依赖数组结束符独占一行
 export const musicTracks: readonly TrackDescriptor[] = [
 ];

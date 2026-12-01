@@ -77,7 +77,8 @@ function isActive(link: (typeof links)[number]): boolean {
 						{link.children && <div class="top-app-bar__submenu" role="menu">
 							{link.children.map((child) => {
 								const childHref = child.external ? child.url : hrefFor(child.url);
-							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} role="menuitem" data-nav-key={child.pageKey ?? ""} class="top-app-bar__submenu-item">
+								const childActive = Boolean(child.pageKey) && child.pageKey === currentPageKey;
+							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} role="menuitem" data-nav-key={child.pageKey ?? ""} aria-current={childActive ? "page" : undefined} class={`top-app-bar__submenu-item${childActive ? " top-app-bar__nav-link--active" : ""}`}>
 									{child.icon && <Icon icon={child.icon} class="text-[1.2rem]"></Icon>}{child.name}{child.external && <Icon icon="material-symbols:arrow-outward-rounded" class="ml-auto text-[0.875rem]"></Icon>}
 								</a>;
 							})}
@@ -289,6 +290,14 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 
 	.top-app-bar__nav-link--active {
 		color: var(--primary);
+		/* 当前页给它一个胶囊底，和 hover 状态层区分开，切换页面时一眼能看到在哪 */
+		background: color-mix(in oklab, var(--primary) 12%, transparent);
+		border-radius: 9999px;
+	}
+
+	.top-app-bar__submenu-item.top-app-bar__nav-link--active {
+		color: var(--primary);
+		background: color-mix(in oklab, var(--primary) 12%, transparent);
 	}
 
 	.top-app-bar__nav-link--active::after {

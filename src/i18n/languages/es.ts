@@ -236,6 +236,8 @@ export const es: Translation = {
 	[Key.tagsCount]: "etiquetas",
 	[Key.noData]: "Sin datos",
 
+	[Key.siteInfoExpand]: "Mostrar info de compilación",
+	[Key.siteInfoCollapse]: "Ocultar info de compilación",
 	[Key.siteInfoDomain]: "Dominio",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

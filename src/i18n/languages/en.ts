@@ -235,6 +235,8 @@ export const en: Translation = {
 	[Key.tagsCount]: "tags",
 	[Key.noData]: "No data",
 
+	[Key.siteInfoExpand]: "Show build info",
+	[Key.siteInfoCollapse]: "Hide build info",
 	[Key.siteInfoDomain]: "Domain",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

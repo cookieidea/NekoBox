@@ -23,6 +23,7 @@ SideBar 通过 `src/config/sidebarConfig.ts` 中的 `components` 数组动态编
 | `calendar` | `Calendar` | sticky | 月度文章历（SSR 直出 + 水合岛） |
 | `music` | `MusicSidebar` | top | 持久音乐播放器（全局配置 + widget 双开关，默认关闭） |
 | `toc` | `SidebarTOC` | sticky | 当前文章目录（通常只在文章页显示） |
+| `siteInfo` | `SiteInfo` | top | 站点信息：构建/托管/版本/许可证 + 可折叠工具链 |
 
 ### 1.1 通用字段
 
@@ -146,3 +147,63 @@ interface SidebarWidgetBase {
 4. **文案**：标题与标签用 `i18n(I18nKey.*)`，新增 key 必须补全 `src/i18n/languages/` 全部 10 种语言；
 5. **默认关闭**：新 widget 的默认条目 `enable: false`，保证存量站点 DOM 零变化；
 6. **文档同步**：`sidebar-system.md` §7 总览表 + 本文件补一节；新增 organism 同步更新 `atomic-structure.md` §6 的清单与数量。
+
+## 13. SiteInfo — 站点信息
+
+构建期收集的运行环境信息，客户端零请求。布局参考 Firefly：上半部分四行常驻，下半部分两列网格可折叠。
+
+### 显示内容
+
+**常驻四行**
+
+| 标签 | 值来源 |
+| --- | --- |
+| 构建平台 | 按 CI 环境变量推断（GitHub Actions / Vercel / Cloudflare Pages / Netlify / Local），识别不出时回落到 `unknownBuildPlatform` |
+| 托管平台 | `hostingPlatform` 配置优先，否则按部署环境变量推断 |
+| 博客版本 | `package.json` 的 `version`，链接指向仓库 |
+| 许可证 | `licenseConfig.enable ? licenseConfig.name : "None"` |
+
+**折叠区六项**（两列网格，后两项占满整行）
+
+| 标签 | 值来源 |
+| --- | --- |
+| 站点域名 | `siteConfig.site` 去掉协议与结尾斜杠 |
+| Astro | `require("astro/package.json").version` |
+| Node | `process.version` |
+| pnpm | 从 `npm_config_user_agent` 解析 |
+| 构建时间 | `new Date()`，固定 `Asia/Shanghai` 时区格式化 |
+| 系统信息 | `process.platform` + `process.arch` 映射成 `Linux / x86_64` 这类可读形式 |
+
+### 配置形状
+
+```ts
+interface SiteInfoWidget {
+    type: "siteInfo";
+    enable: boolean;
+    slot: SidebarWidgetSlot;
+    column?: SidebarColumn;
+    pages?: SidebarPage[];
+    /** 识别不出 CI 时的兜底文案，默认 Unknown CI */
+    unknownBuildPlatform?: string;
+    /** 手动指定托管平台，省略则按部署环境变量推断 */
+    hostingPlatform?: string;
+}
+```
+
+### 使用示例
+
+```yaml
+- type: "siteInfo"
+  enable: true
+  slot: "top"
+  column: "secondary"
+  # 以下可选
+  unknownBuildPlatform: "Unknown CI"
+  hostingPlatform: "Cloudflare Pages"
+```
+
+### 行为说明
+
+- 折叠区默认收起，`max-height` + `opacity` 过渡 250ms；`prefers-reduced-motion` 下直接切换
+- 折叠逻辑由内联 web component `<site-info-collapse>` 提供，不依赖框架运行时
+- 值过长时 `text-overflow: ellipsis` 截断，`title` 属性保留完整文本

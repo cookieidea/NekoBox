@@ -18,7 +18,11 @@ export default defineConfig({
 	reporter: [["list"]],
 	use: {
 		baseURL: "http://localhost:4321",
-		channel: "chrome",
+		// 默认复用系统 Chrome；本地 Chrome 不在默认位置时，
+		// 用 PLAYWRIGHT_CHROME_PATH 指到实际可执行文件
+		...(process.env.PLAYWRIGHT_CHROME_PATH
+			? { launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROME_PATH } }
+			: { channel: "chrome" }),
 		viewport: { width: 1280, height: 900 },
 		trace: "retain-on-failure",
 	},

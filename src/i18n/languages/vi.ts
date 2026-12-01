@@ -236,6 +236,8 @@ export const vi: Translation = {
 	[Key.tagsCount]: "thẻ",
 	[Key.noData]: "Không có dữ liệu",
 
+	[Key.siteInfoExpand]: "Hiện thông tin build",
+	[Key.siteInfoCollapse]: "Ẩn thông tin build",
 	[Key.siteInfoDomain]: "Tên miền",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

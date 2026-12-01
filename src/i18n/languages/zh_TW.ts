@@ -224,6 +224,8 @@ export const zh_TW: Translation = {
 	[Key.tagsCount]: "個標籤",
 	[Key.noData]: "暫無資料",
 
+	[Key.siteInfoExpand]: "展開構建資訊",
+	[Key.siteInfoCollapse]: "收起構建資訊",
 	[Key.siteInfoDomain]: "站點域名",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

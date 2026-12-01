@@ -236,6 +236,8 @@ export const tr: Translation = {
 	[Key.tagsCount]: "etiket",
 	[Key.noData]: "Veri yok",
 
+	[Key.siteInfoExpand]: "Derleme bilgisini göster",
+	[Key.siteInfoCollapse]: "Derleme bilgisini gizle",
 	[Key.siteInfoDomain]: "Alan adı",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

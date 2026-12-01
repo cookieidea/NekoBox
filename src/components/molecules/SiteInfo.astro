@@ -1,12 +1,15 @@
 ---
 /**
  * 站点信息侧栏 widget。
- * 构建平台 / 托管平台 / 版本 / 许可证，全部在构建期取值，客户端零请求。
+ * 布局参考 Firefly：上半部分始终显示的四行列表，下半部分是可折叠的两列网格。
+ * 所有数据在构建期算好，客户端只有折叠按钮那点逻辑。
  */
-import MetaIcon from "@components/atoms/display/MetaIcon.astro";
+import Icon from "@iconify/svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import type { SiteInfoWidget } from "@/types/sidebarConfig";
+import { detectBuildPlatform } from "@utils/build-platform";
+import { getInitialHostingPlatform } from "@utils/hosting-platform";
 import { licenseConfig, siteConfig } from "@/config";
 import packageMetadata from "../../../package.json";
 import WidgetLayout from "./WidgetLayout.astro";
@@ -22,8 +25,40 @@ const style = Astro.props.style;
 const config = Astro.props.widget;
 
 const env = process.env;
-// 构建平台：按 CI 环境变量推断，识别不出时回落到配置或 Unknown
-const buildPlatform = env.GITHUB_ACTIONS
+
+const blogVersion = packageMetadata.version ?? "unknown";
+const nodeVersion = process.version;
+const pnpmMatch = (env.npm_config_user_agent ?? "").match(/pnpm\/([\d.]+)/);
+const pnpmVersion = pnpmMatch ? `v${pnpmMatch[1]}` : "unknown";
+
+let astroVersion = "unknown";
+try {
+	const { createRequire } = await import("node:module");
+	const require = createRequire(import.meta.url);
+	const pkg = require("astro/package.json") as { version?: string };
+	astroVersion = pkg.version ?? "unknown";
+} catch {}
+
+const buildTime = new Intl.DateTimeFormat("zh-CN", {
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+	hour: "2-digit",
+	minute: "2-digit",
+	second: "2-digit",
+	timeZone: "Asia/Shanghai",
+}).format(new Date());
+
+// 没装 ci-info，用常见 CI 环境变量代替它的 isCI / name
+const isCI = Boolean(
+	env.CI ||
+		env.GITHUB_ACTIONS ||
+		env.VERCEL ||
+		env.CF_PAGES ||
+		env.NETLIFY ||
+		env.EDGEONE_PROJECT_ID,
+);
+const ciName = env.GITHUB_ACTIONS
 	? "GitHub Actions"
 	: env.VERCEL
 		? "Vercel"
@@ -31,34 +66,27 @@ const buildPlatform = env.GITHUB_ACTIONS
 			? "Cloudflare Pages"
 			: env.NETLIFY
 				? "Netlify"
-				: import.meta.env.DEV
-					? "Local"
-					: (config?.unknownBuildPlatform ?? "Unknown");
+				: null;
 
-// 托管平台：配置优先，否则按部署环境变量推断
-const hostingPlatform =
-	config?.hostingPlatform ??
-	(env.CF_PAGES
-		? "Cloudflare Pages"
-		: env.VERCEL
-			? "Vercel"
-			: env.NETLIFY
-				? "Netlify"
-				: "Unknown");
+const buildPlatform = detectBuildPlatform({
+	env,
+	isCI,
+	ciName,
+	isDev: import.meta.env.DEV,
+	unknownBuildPlatform: config?.unknownBuildPlatform,
+});
+
+// 构建期只能给个初值；真实托管平台在客户端读响应头修正
+const hostingPlatform = getInitialHostingPlatform({
+	env,
+	configuredHostingPlatform: config?.hostingPlatform,
+});
 
 const licenseName = licenseConfig.enable ? licenseConfig.name : "None";
 
-// 站点域名：去掉协议与结尾斜杠
 const siteDomain =
 	siteConfig.site.replace(/^https?:\/\//, "").replace(/\/$/, "") ||
 	siteConfig.site;
-
-// 工具链版本全部在构建期读取
-const astroVersion =
-	packageMetadata.dependencies?.astro?.replace(/^[\^~]/, "") ?? "—";
-const nodeVersion = process.version;
-const pnpmVersion =
-	packageMetadata.packageManager?.split("@").pop() ?? "—";
 
 const platformMap: Record<string, string> = {
 	win32: "Windows",
@@ -74,17 +102,8 @@ const archMap: Record<string, string> = {
 };
 const systemInfo = `${platformMap[process.platform] ?? process.platform} / ${archMap[process.arch] ?? process.arch}`;
 
-const buildTime = new Intl.DateTimeFormat("zh-CN", {
-	year: "numeric",
-	month: "long",
-	day: "numeric",
-	hour: "2-digit",
-	minute: "2-digit",
-	second: "2-digit",
-	timeZone: "Asia/Shanghai",
-}).format(new Date());
-
-const rows = [
+// 始终显示的四项
+const mainItems = [
 	{
 		icon: "material-symbols:build-outline",
 		label: i18n(I18nKey.siteInfoBuildPlatform),
@@ -94,13 +113,23 @@ const rows = [
 		icon: "material-symbols:cloud-outline",
 		label: i18n(I18nKey.siteInfoHostingPlatform),
 		value: hostingPlatform,
+		hosting: true,
 	},
 	{
 		icon: "mdi:clover",
 		label: i18n(I18nKey.siteInfoBlogVersion),
-		value: `v${packageMetadata.version}`,
+		value: `Shirone v${blogVersion}`,
 		href: "https://github.com/cookieidea/NekoBox",
 	},
+	{
+		icon: "material-symbols:copyright-outline",
+		label: i18n(I18nKey.siteInfoLicense),
+		value: licenseName,
+	},
+];
+
+// 折叠区里的六项，后两项占满整行
+const detailItems = [
 	{
 		icon: "material-symbols:language",
 		label: i18n(I18nKey.siteInfoDomain),
@@ -119,103 +148,163 @@ const rows = [
 	{
 		icon: "simple-icons:pnpm",
 		label: i18n(I18nKey.siteInfoPnpm),
-		value: `v${pnpmVersion}`,
+		value: pnpmVersion,
 	},
 	{
-		icon: "material-symbols:schedule",
+		icon: "material-symbols:build-outline",
 		label: i18n(I18nKey.siteInfoBuildTime),
 		value: buildTime,
+		fullWidth: true,
 	},
 	{
-		icon: "material-symbols:computer",
+		icon: "material-symbols:computer-outline",
 		label: i18n(I18nKey.siteInfoSystem),
 		value: systemInfo,
-	},
-	{
-		icon: "material-symbols:copyright-outline",
-		label: i18n(I18nKey.siteInfoLicense),
-		value: licenseName,
+		fullWidth: true,
 	},
 ];
 ---
 
-<WidgetLayout
-	id="site-info"
-	name={i18n(I18nKey.siteInfo)}
-	class={className}
-	style={style}
->
-	<ul class="site-info">
-		{rows.map((row) => (
-			<li class="site-info__row">
-				<span class="site-info__icon">
-					<MetaIcon icon={row.icon} />
+<WidgetLayout id="site-info" name={i18n(I18nKey.siteInfo)} class={className} style={style}>
+	<div class="flex flex-col gap-2">
+		<div class="flex flex-col gap-2">
+			{mainItems.map((item) => (
+				<div class="flex items-center justify-between px-3 py-2 rounded-lg">
+					<div class="flex items-center gap-2.5">
+						<div class="text-(--primary) text-lg">
+							<Icon name={item.icon} />
+						</div>
+						<span class="text-sm font-medium text-(--btn-content)">{item.label}</span>
+					</div>
+					{item.href ? (
+						<a
+							href={item.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="text-xs font-bold text-(--btn-content) text-right max-w-[55%] truncate hover:text-(--primary) transition-colors"
+							title={item.value}
+						>
+							{item.value}
+						</a>
+					) : (
+						<span
+							class="text-xs font-bold text-(--btn-content) text-right max-w-[55%] truncate"
+							title={item.value}
+							data-site-info-hosting={item.hosting ? "1" : undefined}
+						>
+							{item.value}
+						</span>
+					)}
+				</div>
+			))}
+		</div>
+
+		<site-info-collapse
+			data-expand-text={i18n(I18nKey.siteInfoExpand)}
+			data-collapse-text={i18n(I18nKey.siteInfoCollapse)}
+		>
+			<div class="site-info-detail overflow-hidden collapsed">
+				<div class="grid grid-cols-2 gap-2">
+					{detailItems.map((item) => (
+						<div
+							class:list={[
+								"flex flex-col items-center gap-1 py-2 px-1 rounded-lg bg-[var(--btn-regular-bg)]",
+								{ "col-span-2": item.fullWidth },
+							]}
+						>
+							<div class="text-(--primary) text-lg">
+								<Icon name={item.icon} />
+							</div>
+							<span class="text-xs text-(--content-muted)">{item.label}</span>
+							<span
+								class:list={[
+									"text-sm font-bold text-(--btn-content) text-center truncate w-full",
+									{ "text-xs": item.fullWidth },
+								]}
+								title={item.value}
+							>
+								{item.value}
+							</span>
+						</div>
+					))}
+				</div>
+			</div>
+			<button
+				class="site-info-toggle-btn rounded-lg w-full h-8 flex items-center justify-center gap-1.5 mt-1 text-(--primary) text-sm cursor-pointer bg-transparent border-0"
+				type="button"
+			>
+				<span class="site-info-toggle-icon w-6 h-6 inline-flex items-center justify-center transition-transform duration-200">
+					<Icon name="material-symbols:keyboard-arrow-down-rounded" />
 				</span>
-				<span class="site-info__label">{row.label}</span>
-				<span class="site-info__leader" aria-hidden="true"></span>
-				{row.href ? (
-					<a
-						class="site-info__value site-info__value--link"
-						href={row.href}
-						target="_blank"
-						rel="noopener noreferrer"
-					>{row.value}</a>
-				) : (
-					<span class="site-info__value">{row.value}</span>
-				)}
-			</li>
-		))}
-	</ul>
+				<span class="site-info-toggle-text"></span>
+			</button>
+		</site-info-collapse>
+	</div>
 </WidgetLayout>
 
 <style>
-	.site-info {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
+	site-info-collapse .site-info-detail {
+		overflow: hidden;
+		max-height: 24rem;
+		opacity: 1;
+		transition:
+			max-height var(--m3e-duration-medium, 250ms) var(--m3e-easing-standard, ease),
+			opacity var(--m3e-duration-short, 150ms) var(--m3e-easing-standard, ease);
 	}
 
-	.site-info__row {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: var(--m3e-type-body-small, 0.8125rem);
+	site-info-collapse .site-info-detail.collapsed {
+		max-height: 0;
+		opacity: 0;
 	}
 
-	.site-info__icon {
-		display: inline-flex;
-		flex-shrink: 0;
-		color: var(--primary);
-	}
-
-	.site-info__label {
-		color: var(--content-muted);
-		white-space: nowrap;
-	}
-
-	.site-info__leader {
-		flex: 1;
-		min-width: 0.75rem;
-		margin-bottom: 0.15rem;
-		border-bottom: 1px dotted var(--line-divider);
-	}
-
-	.site-info__value {
-		font-weight: 600;
-		color: var(--btn-content);
-		text-align: right;
-		word-break: break-word;
-	}
-
-	.site-info__value--link {
-		text-decoration: none;
-	}
-
-	.site-info__value--link:hover {
-		color: var(--primary);
-		text-decoration: underline;
+	/* 减少动效偏好下直接切换，不做高度过渡 */
+	@media (prefers-reduced-motion: reduce) {
+		site-info-collapse .site-info-detail {
+			transition: none;
+		}
 	}
 </style>
+
+<script>
+	import { detectHostingPlatformClient } from "@utils/hosting-platform";
+
+	// 构建期拿不到真实托管平台，这里用同源 HEAD 请求读响应头补上
+	void detectHostingPlatformClient().then((platform) => {
+		if (!platform) return;
+		const el = document.querySelector("[data-site-info-hosting]");
+		if (el) {
+			el.textContent = platform;
+			el.setAttribute("title", platform);
+		}
+	});
+
+	class SiteInfoCollapse extends HTMLElement {
+		constructor() {
+			super();
+			const btn = this.querySelector(
+				".site-info-toggle-btn",
+			) as HTMLButtonElement | null;
+			const detail = this.querySelector(".site-info-detail") as HTMLElement | null;
+			const textEl = this.querySelector(".site-info-toggle-text") as HTMLElement | null;
+			const iconEl = this.querySelector(".site-info-toggle-icon") as HTMLElement | null;
+			if (!btn || !detail || !textEl) return;
+
+			const expandText = this.dataset.expandText || "展开";
+			const collapseText = this.dataset.collapseText || "收起";
+
+			let expanded = false;
+			textEl.textContent = expandText;
+
+			btn.addEventListener("click", () => {
+				expanded = !expanded;
+				detail.classList.toggle("collapsed", !expanded);
+				textEl.textContent = expanded ? collapseText : expandText;
+				iconEl?.classList.toggle("rotate-180", expanded);
+			});
+		}
+	}
+
+	if (!customElements.get("site-info-collapse")) {
+		customElements.define("site-info-collapse", SiteInfoCollapse);
+	}
+</script>

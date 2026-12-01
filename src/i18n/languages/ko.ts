@@ -232,6 +232,8 @@ export const ko: Translation = {
 	[Key.tagsCount]: "개의 태그",
 	[Key.noData]: "데이터 없음",
 
+	[Key.siteInfoExpand]: "빌드 정보 펼치기",
+	[Key.siteInfoCollapse]: "빌드 정보 접기",
 	[Key.siteInfoDomain]: "도메인",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

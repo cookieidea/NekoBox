@@ -221,6 +221,8 @@ enum I18nKey {
 	tagsCount = "tagsCount",
 	noData = "noData",
 
+	siteInfoExpand = "siteInfoExpand",
+	siteInfoCollapse = "siteInfoCollapse",
 	siteInfoDomain = "siteInfoDomain",
 	siteInfoAstro = "siteInfoAstro",
 	siteInfoNode = "siteInfoNode",

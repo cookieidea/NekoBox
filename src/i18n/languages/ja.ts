@@ -232,6 +232,8 @@ export const ja: Translation = {
 	[Key.tagsCount]: "つのタグ",
 	[Key.noData]: "データがありません",
 
+	[Key.siteInfoExpand]: "ビルド情報を表示",
+	[Key.siteInfoCollapse]: "ビルド情報を隠す",
 	[Key.siteInfoDomain]: "ドメイン",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

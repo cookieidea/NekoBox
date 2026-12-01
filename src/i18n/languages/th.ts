@@ -226,6 +226,8 @@ export const th: Translation = {
 	[Key.tagsCount]: "แท็ก",
 	[Key.noData]: "ไม่มีข้อมูล",
 
+	[Key.siteInfoExpand]: "แสดงข้อมูลบิลด์",
+	[Key.siteInfoCollapse]: "ซ่อนข้อมูลบิลด์",
 	[Key.siteInfoDomain]: "โดเมน",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

@@ -238,6 +238,8 @@ export const id: Translation = {
 	[Key.tagsCount]: "tag",
 	[Key.noData]: "Tidak ada data",
 
+	[Key.siteInfoExpand]: "Tampilkan info build",
+	[Key.siteInfoCollapse]: "Sembunyikan info build",
 	[Key.siteInfoDomain]: "Domain",
 	[Key.siteInfoAstro]: "Astro",
 	[Key.siteInfoNode]: "Node",

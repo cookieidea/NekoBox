@@ -162,6 +162,10 @@ const currentLyricText = $derived(
 // 展开时让当前行保持在可视区中部。
 // 注意：不能用 scrollIntoView——它会连带滚动整个页面，导致展开歌词时页面跳。
 // 这里只改歌词容器自身的 scrollTop。
+//
+// 用 rect 差值而不是 offsetTop：歌词列表自身没有 position，
+// offsetTop 会以最近的定位祖先（整个播放器）为基准，导致每一行都偏下。
+// rect 差值只关心两个元素的实际位置，与定位上下文无关。
 $effect(() => {
 	if (!lyricsOpen) return;
 	const index = currentLyricIndex;
@@ -170,8 +174,14 @@ $effect(() => {
 	if (!list) return;
 	const active = list.querySelector<HTMLElement>("[data-active='true']");
 	if (!active) return;
+
+	const listRect = list.getBoundingClientRect();
+	const activeRect = active.getBoundingClientRect();
+	// active 相对列表内容顶部的距离 = 当前 scrollTop + 两者视口偏移差
+	const offsetWithinContent = list.scrollTop + (activeRect.top - listRect.top);
 	const targetTop =
-		active.offsetTop - list.clientHeight / 2 + active.offsetHeight / 2;
+		offsetWithinContent - (listRect.height - activeRect.height) / 2;
+
 	list.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
 });
 

@@ -13,4 +13,5 @@ import type { TrackDescriptor } from "@/types/musicConfig";
  *
  * 列表为空时 local 模式整体关闭；mixed 模式只保留远程歌单。
  */
-export const musicTracks: readonly TrackDescriptor[] = [];
+export const musicTracks: readonly TrackDescriptor[] = [
+];

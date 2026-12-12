@@ -415,6 +415,12 @@ enum I18nKey {
 	recentComments = "recentComments",
 	recentCommentsEmpty = "recentCommentsEmpty",
 	recentCommentsError = "recentCommentsError",
+	recentCommentsSourcePost = "recentCommentsSourcePost",
+	recentCommentsSourceOther = "recentCommentsSourceOther",
+	recentCommentsJustNow = "recentCommentsJustNow",
+	recentCommentsMinutesAgo = "recentCommentsMinutesAgo",
+	recentCommentsHoursAgo = "recentCommentsHoursAgo",
+	recentCommentsDaysAgo = "recentCommentsDaysAgo",
 }
 
 export default I18nKey;

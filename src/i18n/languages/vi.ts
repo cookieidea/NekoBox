@@ -435,4 +435,10 @@ export const vi: Translation = {
 	[Key.recentComments]: "Bình luận gần đây",
 	[Key.recentCommentsEmpty]: "Chưa có bình luận",
 	[Key.recentCommentsError]: "Không tải được bình luận",
+	[Key.recentCommentsSourcePost]: "Bài viết",
+	[Key.recentCommentsSourceOther]: "Khác",
+	[Key.recentCommentsJustNow]: "vừa xong",
+	[Key.recentCommentsMinutesAgo]: "{n} phút trước",
+	[Key.recentCommentsHoursAgo]: "{n} giờ trước",
+	[Key.recentCommentsDaysAgo]: "{n} ngày trước",
 };

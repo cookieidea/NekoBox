@@ -419,4 +419,10 @@ export const zh_TW: Translation = {
 	[Key.recentComments]: "最近評論",
 	[Key.recentCommentsEmpty]: "暫無評論",
 	[Key.recentCommentsError]: "評論載入失敗",
+	[Key.recentCommentsSourcePost]: "文章",
+	[Key.recentCommentsSourceOther]: "其他",
+	[Key.recentCommentsJustNow]: "剛剛",
+	[Key.recentCommentsMinutesAgo]: "{n} 分鐘前",
+	[Key.recentCommentsHoursAgo]: "{n} 小時前",
+	[Key.recentCommentsDaysAgo]: "{n} 天前",
 };

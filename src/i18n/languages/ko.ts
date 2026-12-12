@@ -431,4 +431,10 @@ export const ko: Translation = {
 	[Key.recentComments]: "최근 댓글",
 	[Key.recentCommentsEmpty]: "아직 댓글이 없습니다",
 	[Key.recentCommentsError]: "댓글을 불러오지 못했습니다",
+	[Key.recentCommentsSourcePost]: "게시글",
+	[Key.recentCommentsSourceOther]: "기타",
+	[Key.recentCommentsJustNow]: "방금 전",
+	[Key.recentCommentsMinutesAgo]: "{n}분 전",
+	[Key.recentCommentsHoursAgo]: "{n}시간 전",
+	[Key.recentCommentsDaysAgo]: "{n}일 전",
 };

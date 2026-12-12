@@ -431,4 +431,10 @@ export const ja: Translation = {
 	[Key.recentComments]: "最近のコメント",
 	[Key.recentCommentsEmpty]: "まだコメントはありません",
 	[Key.recentCommentsError]: "コメントを読み込めませんでした",
+	[Key.recentCommentsSourcePost]: "記事",
+	[Key.recentCommentsSourceOther]: "その他",
+	[Key.recentCommentsJustNow]: "たった今",
+	[Key.recentCommentsMinutesAgo]: "{n}分前",
+	[Key.recentCommentsHoursAgo]: "{n}時間前",
+	[Key.recentCommentsDaysAgo]: "{n}日前",
 };

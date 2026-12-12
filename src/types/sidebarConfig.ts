@@ -173,6 +173,8 @@ export interface RecentCommentsWidget {
 	limit?: number;
 	/** 评论正文摘要的最大字符数，默认 60 */
 	excerptLength?: number;
+	/** 过滤博主本人的评论（按 Waline 的 label 判定），默认 true */
+	excludeAdmin?: boolean;
 }
 
 export type SidebarWidget =

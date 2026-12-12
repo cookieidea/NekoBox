@@ -436,4 +436,10 @@ export const tr: Translation = {
 	[Key.recentComments]: "Son Yorumlar",
 	[Key.recentCommentsEmpty]: "Henüz yorum yok",
 	[Key.recentCommentsError]: "Yorumlar yüklenemedi",
+	[Key.recentCommentsSourcePost]: "Yazı",
+	[Key.recentCommentsSourceOther]: "Diğer",
+	[Key.recentCommentsJustNow]: "az önce",
+	[Key.recentCommentsMinutesAgo]: "{n} dk önce",
+	[Key.recentCommentsHoursAgo]: "{n} sa önce",
+	[Key.recentCommentsDaysAgo]: "{n} gün önce",
 };

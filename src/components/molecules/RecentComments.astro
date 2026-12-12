@@ -32,6 +32,7 @@ const serverURL =
 
 const limit = Math.max(1, widget?.limit ?? 5);
 const excerptLength = Math.max(10, widget?.excerptLength ?? 60);
+const excludeAdmin = widget?.excludeAdmin ?? true;
 ---
 
 {
@@ -47,6 +48,7 @@ const excerptLength = Math.max(10, widget?.excerptLength ?? 60);
 				serverURL={serverURL}
 				limit={limit}
 				excerptLength={excerptLength}
+				excludeAdmin={excludeAdmin}
 			/>
 		</WidgetLayout>
 	)

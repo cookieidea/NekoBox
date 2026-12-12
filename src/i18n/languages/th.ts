@@ -418,4 +418,10 @@ export const th: Translation = {
 	[Key.recentComments]: "ความคิดเห็นล่าสุด",
 	[Key.recentCommentsEmpty]: "ยังไม่มีความคิดเห็น",
 	[Key.recentCommentsError]: "โหลดความคิดเห็นไม่สำเร็จ",
+	[Key.recentCommentsSourcePost]: "บทความ",
+	[Key.recentCommentsSourceOther]: "อื่น ๆ",
+	[Key.recentCommentsJustNow]: "เมื่อสักครู่",
+	[Key.recentCommentsMinutesAgo]: "{n} นาทีที่แล้ว",
+	[Key.recentCommentsHoursAgo]: "{n} ชั่วโมงที่แล้ว",
+	[Key.recentCommentsDaysAgo]: "{n} วันที่แล้ว",
 };

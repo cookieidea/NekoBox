@@ -438,4 +438,10 @@ export const id: Translation = {
 	[Key.recentComments]: "Komentar Terbaru",
 	[Key.recentCommentsEmpty]: "Belum ada komentar",
 	[Key.recentCommentsError]: "Gagal memuat komentar",
+	[Key.recentCommentsSourcePost]: "Artikel",
+	[Key.recentCommentsSourceOther]: "Lainnya",
+	[Key.recentCommentsJustNow]: "baru saja",
+	[Key.recentCommentsMinutesAgo]: "{n} menit lalu",
+	[Key.recentCommentsHoursAgo]: "{n} jam lalu",
+	[Key.recentCommentsDaysAgo]: "{n} hari lalu",
 };

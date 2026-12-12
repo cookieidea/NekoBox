@@ -239,6 +239,8 @@ interface RecentCommentsWidget {
     limit?: number;
     /** 评论正文摘要的最大字符数，默认 60 */
     excerptLength?: number;
+    /** 过滤博主本人的评论（按 Waline 的 label 判定），默认 true */
+    excludeAdmin?: boolean;
 }
 ```
 
@@ -253,10 +255,26 @@ interface RecentCommentsWidget {
   excerptLength: 60
 ```
 
+### 每条评论展示
+
+| 元素 | 说明 |
+| --- | --- |
+| 头像 | `avatar` 字段；为空或加载失败时回退内置 SVG 占位，不发起额外请求 |
+| 昵称 | 单行省略；为空时不渲染该行 |
+| 相对时间 | `刚刚` / `N 分钟前` / `N 小时前` / `N 天前`，走 i18n |
+| 来源分类 | 按评论所在路径映射：文章 / 留言板 / 动态 / 相册 / 设备 / 项目 / 友链 / 游戏 / 关于 / 其他 |
+| 正文摘要 | 单行省略，字符数由 `excerptLength` 控制 |
+
+### 交互
+
+- **同页点击**：阻止默认跳转，`scrollIntoView({ behavior: "smooth", block: "center" })` 平滑滚到目标评论，并用 `outline` 高亮 2.2 秒
+- **跨页点击**：目标评论 id 写入 `sessionStorage`，落地页挂载后每 400 ms 轮询查找元素（最长 15 秒），找到后滚动并高亮——Waline 是视口懒加载，不能依赖 `hash` 的原生跳转
+- **高亮样式**用 `:global(.recent-comments__target)`，因为目标节点由 Waline 渲染，在组件作用域之外
+
 ### 行为说明
 
 - **只取纯文本**：`comment` 字段是 HTML（段落、链接、表情 `<img>`），组件用 `DOMParser` 剥成单行文本后再截断，避免评论里的图片把卡片撑高
 - **零额外负担**：当评论系统不是 Waline、或 `waline.serverURL` 未配置时，整个 widget 不产出 DOM，也不会发起请求
+- **排除站长**：`excludeAdmin`（默认开启）按 Waline 用户 `label` 匹配 `admin` / `administrator` / `管理员`；开启时会多拉 4 倍条目再过滤
 - 客户端拉取（`client:idle`），加载期间渲染三条骨架占位；失败时显示「评论加载失败」，空列表显示「暂无评论」
-- 摘要按 `-webkit-line-clamp: 2` 截断两行；`prefers-reduced-motion` 下关闭骨架动画与悬停过渡
-- 昵称为空的评论只显示正文，不占昵称行
+- `prefers-reduced-motion` 下关闭骨架动画与悬停过渡

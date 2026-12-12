@@ -435,4 +435,10 @@ export const es: Translation = {
 	[Key.recentComments]: "Comentarios recientes",
 	[Key.recentCommentsEmpty]: "Aún no hay comentarios",
 	[Key.recentCommentsError]: "No se pudieron cargar los comentarios",
+	[Key.recentCommentsSourcePost]: "Artículo",
+	[Key.recentCommentsSourceOther]: "Otro",
+	[Key.recentCommentsJustNow]: "ahora mismo",
+	[Key.recentCommentsMinutesAgo]: "hace {n} min",
+	[Key.recentCommentsHoursAgo]: "hace {n} h",
+	[Key.recentCommentsDaysAgo]: "hace {n} d",
 };

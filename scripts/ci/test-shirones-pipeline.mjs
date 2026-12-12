@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const THEME_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PIPELINE_REPO = "https://github.com/cookieidea/NekoBox-npm.git";
-const PIPELINE_COMMIT = "d7a749384cf6ba7167477610ee9e10b3fe90d424";
+const PIPELINE_COMMIT = "a29d6cf4b4371bdfd9e011e5de3bb44f11b86f90";
 const TEMP_BASE = process.env.RUNNER_TEMP || tmpdir();
 const TEMP_DIR = await mkdtemp(join(TEMP_BASE, "shirones-pipeline-tests-"));
 const PIPELINE_DIR = join(TEMP_DIR, "shirones");

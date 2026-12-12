@@ -328,6 +328,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | `src/components/molecules/Announcement.astro` | 公告侧栏 widget（Banner round，内容源 `announcementConfig`），见 `docs/common-components.md` §3.1 |
 | `src/components/molecules/LastUpdatedNotice.astro` | 文章最后更新提示（SSR 语义化日期 + UTC 日历天数），由 `src/utils/last-updated-notice.ts` 在首屏及 Swup 换页后校正 |
 | `src/components/molecules/ArticleDiscoveryItem.astro` | 文章内部延伸阅读链接行：使用 AccentBar、SSR 图标与整行状态层，按主题关联/稳定随机轨道映射 primary/tertiary 语义角色，无嵌套 Card、无客户端水合 |
+| `src/components/molecules/RecentComments.astro` / `RecentCommentsList.svelte` | 最近评论侧栏 widget：SSR 外壳负责 i18n 标题与挂载条件，客户端列表拉 Waline `/api/comment?type=recent`，头像 / 相对时间 / 来源分类 / 纯文本摘要 + 点击定位与高亮，支持排除站长 |
 | `src/components/molecules/Series.astro` | 系列列表侧栏 widget（WidgetLayout + 复用 `CategoryList`，按最近更新排序，受 `seriesConfig.enable` 门控），见 `docs/sidebar-widgets.md` 第 11 节 |
 | `src/components/molecules/SeriesCard.astro` | 文章内系列块（系列名 + 第 N/共 M + 组内上一篇/下一篇，位置由 `seriesConfig.cardPosition` 决定），两条文章路由共用；无容器背景的分节，状态 pill 走 M3 tonal 配对 |
 | `src/components/organisms/ArticleDiscovery.astro` | 文章主 Card 内的延伸阅读编排：接收页面构建期选好的相关文章与随机文章，以分隔线和语义列表承接正文，随 Swup 主内容整体替换 |

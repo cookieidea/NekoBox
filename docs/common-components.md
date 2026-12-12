@@ -79,6 +79,7 @@
 | `SiteInfo` | 站点信息侧栏 widget（molecules；`siteInfo` 类型，两段式：常驻四行构建平台/托管平台/版本/许可证 + 可折叠两列工具链网格，构建期收集、客户端负责折叠与托管平台回填）；侧栏全页面可用，默认条目 `enable: false`、`slot: "top"`、`column: "secondary"` |
 | `Calendar` | 月度文章历侧栏 widget（SSR 直出当月网格，文章数据取自全站共享的 `/widget-data/calendar.json` + CalendarView 水合岛：单月视图、切月 reveal、点击有文日 collapse 展开当日文章） |
 | `SidebarTOC` | 文章目录侧栏 widget（WidgetLayout 外壳 + 内嵌 `<table-of-contents>` 自定义元素及 `TocList` 原子） |
+| `RecentComments` | 最近评论侧栏 widget（molecules；`recentComments` 类型，WidgetLayout 外壳 + `RecentCommentsList` 客户端列表：头像/昵称/相对时间/来源分类/纯文本摘要，支持排除站长与点击定位）；数据来自 Waline `/api/comment?type=recent`，评论系统非 Waline 时不产出 DOM |
 | `Series` | 系列列表侧栏 widget（WidgetLayout + 复用 `CategoryList` 的名称/数量形态，按最近更新排序，受 `seriesConfig.enable` 门控；新增页面标识 `"series"`） |
 | `SeriesCard` | 文章内系列块（系列名 + 第 N/共 M + 组内上一篇/下一篇，位置由 `seriesConfig.cardPosition` 决定）。分节语言与 `ArticleDiscovery` 一致：无容器背景/描边，lane 标题（图标 + 标题 + 横线 + 状态 pill），条目是整行状态层链接 |
 | `FloatingActionButton` | 右下角浮动操作按钮包装器（响应式设备类受控 + 页面范围过滤属性） |

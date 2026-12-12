@@ -22,7 +22,7 @@ checks out the exact Shirone revision under test (including a PR merge commit),
 sets up Node 26.13.0 and the pnpm version pinned by `packageManager`, then runs
 `scripts/ci/test-shirones-pipeline.mjs`. The runner fetches the immutable
 `cookieidea/NekoBox-npm` commit
-`d7a749384cf6ba7167477610ee9e10b3fe90d424` (not the moving `work` ref), creates
+`a29d6cf4b4371bdfd9e011e5de3bb44f11b86f90` (not the moving `work` ref), creates
 a temporary local ref for the tested theme revision, installs the pipeline's
 locked dependencies, and runs `pnpm all` against it. That suite runs its
 JavaScript tests, syncs templates, builds the package, installs and exercises

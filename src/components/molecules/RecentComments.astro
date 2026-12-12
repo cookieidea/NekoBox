@@ -12,6 +12,7 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { commentConfig, resolveCommentOptions } from "@/config/commentConfig";
+import { profileConfig } from "@/config/profileConfig";
 import type { RecentCommentsWidget } from "@/types/sidebarConfig";
 import RecentCommentsList from "./RecentCommentsList.svelte";
 import WidgetLayout from "./WidgetLayout.astro";
@@ -33,6 +34,7 @@ const serverURL =
 const limit = Math.max(1, widget?.limit ?? 5);
 const excerptLength = Math.max(10, widget?.excerptLength ?? 60);
 const excludeAdmin = widget?.excludeAdmin ?? true;
+const ownerName = (widget?.ownerName ?? profileConfig.name ?? "").trim();
 ---
 
 {
@@ -49,6 +51,7 @@ const excludeAdmin = widget?.excludeAdmin ?? true;
 				limit={limit}
 				excerptLength={excerptLength}
 				excludeAdmin={excludeAdmin}
+				ownerName={ownerName}
 			/>
 		</WidgetLayout>
 	)

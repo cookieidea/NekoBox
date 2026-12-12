@@ -239,8 +239,10 @@ interface RecentCommentsWidget {
     limit?: number;
     /** 评论正文摘要的最大字符数，默认 60 */
     excerptLength?: number;
-    /** 过滤博主本人的评论（按 Waline 的 label 判定），默认 true */
+    /** 过滤博主本人的评论，默认 true */
     excludeAdmin?: boolean;
+    /** 博主昵称；与评论者昵称一致时视为站长，省略则取 profileConfig.name */
+    ownerName?: string;
 }
 ```
 
@@ -275,6 +277,6 @@ interface RecentCommentsWidget {
 
 - **只取纯文本**：`comment` 字段是 HTML（段落、链接、表情 `<img>`），组件用 `DOMParser` 剥成单行文本后再截断，避免评论里的图片把卡片撑高
 - **零额外负担**：当评论系统不是 Waline、或 `waline.serverURL` 未配置时，整个 widget 不产出 DOM，也不会发起请求
-- **排除站长**：`excludeAdmin`（默认开启）按 Waline 用户 `label` 匹配 `admin` / `administrator` / `管理员`；开启时会多拉 4 倍条目再过滤
+- **排除站长**：`excludeAdmin`（默认开启）四项任一命中即过滤——`type === "administrator"`、`user_id === 1`、`label` 含 `admin` / `administrator` / `管理员` / `站长`、昵称等于 `ownerName`（省略时取 `profileConfig.name`）；开启时会多拉 4 倍条目再筛选
 - 客户端拉取（`client:idle`），加载期间渲染三条骨架占位；失败时显示「评论加载失败」，空列表显示「暂无评论」
 - `prefers-reduced-motion` 下关闭骨架动画与悬停过渡

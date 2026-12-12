@@ -22,9 +22,12 @@ interface Props {
 	excerptLength: number;
 	/** 过滤博主本人的评论 */
 	excludeAdmin: boolean;
+	/** 博主昵称，用于按昵称识别站长评论 */
+	ownerName: string;
 }
 
-let { serverURL, limit, excerptLength, excludeAdmin }: Props = $props();
+let { serverURL, limit, excerptLength, excludeAdmin, ownerName }: Props =
+	$props();
 
 interface WalineRecentComment {
 	id?: number | string;
@@ -37,6 +40,8 @@ interface WalineRecentComment {
 	createdAt?: string;
 	url?: string;
 	label?: string;
+	type?: string;
+	user_id?: number | null;
 }
 
 interface Item {
@@ -128,8 +133,19 @@ function relativeTime(ms: number): string {
 	return i18n(I18nKey.recentCommentsDaysAgo).replace("{n}", String(days));
 }
 
+/**
+ * 站长评论判定，四项任一命中：
+ * 1. `type === "administrator"`（Waline 标记的博主回复）
+ * 2. `user_id === 1`（首个注册用户即管理员）
+ * 3. `label` 带 admin / administrator / 管理员 / 站长
+ * 4. 昵称与 `ownerName` 完全一致
+ */
 function isAdminComment(row: WalineRecentComment): boolean {
-	return /admin|administrator|管理员/iu.test(row.label ?? "");
+	if (row.type === "administrator") return true;
+	if (row.user_id === 1) return true;
+	if (/admin|administrator|管理员|站长/iu.test(row.label ?? "")) return true;
+	const nick = (row.nick ?? "").trim();
+	return Boolean(ownerName) && nick === ownerName;
 }
 
 function highlight(element: Element): void {

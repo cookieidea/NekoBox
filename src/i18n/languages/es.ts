@@ -432,4 +432,7 @@ export const es: Translation = {
 	[Key.lightDarkMode]: "Modo claro/oscuro",
 	[Key.resetToDefault]: "Restablecer valores predeterminados",
 	[Key.goToAboutPage]: "Ir a la página Acerca de",
+	[Key.recentComments]: "Comentarios recientes",
+	[Key.recentCommentsEmpty]: "Aún no hay comentarios",
+	[Key.recentCommentsError]: "No se pudieron cargar los comentarios",
 };

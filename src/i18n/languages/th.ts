@@ -415,4 +415,7 @@ export const th: Translation = {
 	[Key.lightDarkMode]: "โหมดสว่าง/มืด",
 	[Key.resetToDefault]: "รีเซ็ตเป็นค่าเริ่มต้น",
 	[Key.goToAboutPage]: "ไปยังหน้าเกี่ยวกับ",
+	[Key.recentComments]: "ความคิดเห็นล่าสุด",
+	[Key.recentCommentsEmpty]: "ยังไม่มีความคิดเห็น",
+	[Key.recentCommentsError]: "โหลดความคิดเห็นไม่สำเร็จ",
 };

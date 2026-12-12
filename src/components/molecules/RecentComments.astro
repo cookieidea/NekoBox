@@ -1,0 +1,53 @@
+---
+/**
+ * 最近评论侧栏 widget。
+ *
+ * 数据来自 Waline 的 `/api/comment?type=recent`（公开接口，无需鉴权）。
+ * 只在评论系统确实配置为 Waline 且拿到 serverURL 时渲染；否则整个
+ * widget 不产出 DOM，沿用主题的零额外负担约定。
+ *
+ * 正文只取纯文本摘要：Waline 的 comment 是 HTML，侧栏空间有限，
+ * 剥成文本可以避免评论里的图片、表格把卡片撑高。
+ */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { commentConfig, resolveCommentOptions } from "@/config/commentConfig";
+import type { RecentCommentsWidget } from "@/types/sidebarConfig";
+import RecentCommentsList from "./RecentCommentsList.svelte";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+	widget?: RecentCommentsWidget;
+}
+
+const { class: className, style, widget } = Astro.props;
+
+const commentOptions = resolveCommentOptions(commentConfig);
+const serverURL =
+	commentOptions?.provider === "waline"
+		? (commentOptions.waline?.serverURL ?? "").replace(/\/+$/, "")
+		: "";
+
+const limit = Math.max(1, widget?.limit ?? 5);
+const excerptLength = Math.max(10, widget?.excerptLength ?? 60);
+---
+
+{
+	serverURL && (
+		<WidgetLayout
+			id="recent-comments"
+			name={i18n(I18nKey.recentComments)}
+			class={className}
+			style={style}
+		>
+			<RecentCommentsList
+				client:idle
+				serverURL={serverURL}
+				limit={limit}
+				excerptLength={excerptLength}
+			/>
+		</WidgetLayout>
+	)
+}

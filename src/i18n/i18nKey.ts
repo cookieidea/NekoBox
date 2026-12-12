@@ -412,6 +412,9 @@ enum I18nKey {
 	lightDarkMode = "lightDarkMode",
 	resetToDefault = "resetToDefault",
 	goToAboutPage = "goToAboutPage",
+	recentComments = "recentComments",
+	recentCommentsEmpty = "recentCommentsEmpty",
+	recentCommentsError = "recentCommentsError",
 }
 
 export default I18nKey;

@@ -433,4 +433,7 @@ export const tr: Translation = {
 	[Key.lightDarkMode]: "Açık/koyu mod",
 	[Key.resetToDefault]: "Varsayılana sıfırla",
 	[Key.goToAboutPage]: "Hakkında sayfasına git",
+	[Key.recentComments]: "Son Yorumlar",
+	[Key.recentCommentsEmpty]: "Henüz yorum yok",
+	[Key.recentCommentsError]: "Yorumlar yüklenemedi",
 };

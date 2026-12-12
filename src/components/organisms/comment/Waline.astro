@@ -74,7 +74,9 @@ const walineStylus = `
 	--waline-badge-color: var(--primary)
 	--waline-info-bg-color: var(--surface-container-high)
 	--waline-info-color: var(--on-surface-variant)
-	--waline-avatar-radius: var(--shape-corner-xs)
+	// 圆形头像：Waline 的默认值就是 50%，主题原先用 --shape-corner-xs 会读成小圆角方块。
+	// Round avatars: Waline's own default. The token radius read as a squircle here.
+	--waline-avatar-radius: 50%
 	--waline-box-shadow: none
 	// Twikoo's 2.75rem controls, so both comment providers' editors match.
 	--shirone-waline-control-size: 2.75rem

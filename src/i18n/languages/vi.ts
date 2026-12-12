@@ -432,4 +432,7 @@ export const vi: Translation = {
 	[Key.lightDarkMode]: "Chế độ sáng/tối",
 	[Key.resetToDefault]: "Đặt lại mặc định",
 	[Key.goToAboutPage]: "Đi đến trang giới thiệu",
+	[Key.recentComments]: "Bình luận gần đây",
+	[Key.recentCommentsEmpty]: "Chưa có bình luận",
+	[Key.recentCommentsError]: "Không tải được bình luận",
 };

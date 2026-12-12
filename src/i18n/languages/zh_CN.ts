@@ -416,4 +416,7 @@ export const zh_CN: Translation = {
 	[Key.lightDarkMode]: "浅色/深色模式",
 	[Key.resetToDefault]: "恢复默认",
 	[Key.goToAboutPage]: "前往关于页",
+	[Key.recentComments]: "最近评论",
+	[Key.recentCommentsEmpty]: "暂无评论",
+	[Key.recentCommentsError]: "评论加载失败",
 };

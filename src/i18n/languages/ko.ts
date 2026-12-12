@@ -428,4 +428,7 @@ export const ko: Translation = {
 	[Key.lightDarkMode]: "라이트/다크 모드",
 	[Key.resetToDefault]: "기본값으로 재설정",
 	[Key.goToAboutPage]: "소개 페이지로 이동",
+	[Key.recentComments]: "최근 댓글",
+	[Key.recentCommentsEmpty]: "아직 댓글이 없습니다",
+	[Key.recentCommentsError]: "댓글을 불러오지 못했습니다",
 };

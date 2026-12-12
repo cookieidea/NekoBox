@@ -105,6 +105,14 @@ export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
 			column: "secondary",
 			pages: ["home", "archive", "categories", "tags"],
 		},
+		// 最近评论默认关闭：需要评论系统为 Waline 且配置 serverURL
+		{
+			type: "recentComments",
+			enable: false,
+			slot: "top",
+			column: "secondary",
+			limit: 5,
+		},
 		{ type: "calendar", enable: true, slot: "top", column: "secondary" },
 		{
 			type: "toc",

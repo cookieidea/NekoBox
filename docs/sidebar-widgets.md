@@ -24,6 +24,7 @@ SideBar 通过 `src/config/sidebarConfig.ts` 中的 `components` 数组动态编
 | `music` | `MusicSidebar` | top | 持久音乐播放器（全局配置 + widget 双开关，默认关闭） |
 | `toc` | `SidebarTOC` | sticky | 当前文章目录（通常只在文章页显示） |
 | `siteInfo` | `SiteInfo` | top | 站点信息：构建/托管/版本/许可证 + 可折叠工具链 |
+| `recentComments` | `RecentComments` | top | 最近评论：Waline `/api/comment?type=recent` 拉全站最新评论，只取纯文本摘要 |
 
 ### 1.1 通用字段
 
@@ -207,3 +208,55 @@ interface SiteInfoWidget {
 - 折叠区默认收起，`max-height` + `opacity` 过渡 250ms；`prefers-reduced-motion` 下直接切换
 - 折叠逻辑由内联 web component `<site-info-collapse>` 提供，不依赖框架运行时
 - 值过长时 `text-overflow: ellipsis` 截断，`title` 属性保留完整文本
+
+## 14. RecentComments — 最近评论
+
+### 用途
+
+在侧栏展示全站最新评论，点击直达该评论在原文下的锚点。
+
+### 数据来源
+
+Waline 的公开接口，无需鉴权、无需 token：
+
+```
+GET {serverURL}/api/comment?type=recent&count=N
+→ { "errno": 0, "data": [{ objectId, nick, comment, time, url, ... }] }
+```
+
+组件按 `limit * 3`（最少 10）多拉一些，过滤掉正文为空的条目后只保留 `limit` 条。
+
+### 配置形状
+
+```ts
+interface RecentCommentsWidget {
+    type: "recentComments";
+    enable: boolean;
+    slot: SidebarWidgetSlot;
+    column?: SidebarColumn;
+    pages?: SidebarPage[];
+    /** 最多显示几条，默认 5 */
+    limit?: number;
+    /** 评论正文摘要的最大字符数，默认 60 */
+    excerptLength?: number;
+}
+```
+
+### 使用示例
+
+```yaml
+- type: "recentComments"
+  enable: true
+  slot: "top"
+  column: "secondary"
+  limit: 5
+  excerptLength: 60
+```
+
+### 行为说明
+
+- **只取纯文本**：`comment` 字段是 HTML（段落、链接、表情 `<img>`），组件用 `DOMParser` 剥成单行文本后再截断，避免评论里的图片把卡片撑高
+- **零额外负担**：当评论系统不是 Waline、或 `waline.serverURL` 未配置时，整个 widget 不产出 DOM，也不会发起请求
+- 客户端拉取（`client:idle`），加载期间渲染三条骨架占位；失败时显示「评论加载失败」，空列表显示「暂无评论」
+- 摘要按 `-webkit-line-clamp: 2` 截断两行；`prefers-reduced-motion` 下关闭骨架动画与悬停过渡
+- 昵称为空的评论只显示正文，不占昵称行

@@ -193,6 +193,7 @@ export const sidebarConfig: SidebarConfig = {
 | `calendar` | `Calendar` | `/widget-data/calendar.json`（`getCalendarData`，水合后拉取） | `WidgetLayout` | `startOfWeek?`（默认 `"mon"`） |
 | `music` | `MusicSidebar`（organisms） | `musicConfig` | `WidgetLayout` | —（内容与初始状态来自全局配置） |
 | `siteInfo` | `SiteInfo` | 构建/运行环境（`detectBuildPlatform`、`package.json`、`process`）+ `siteConfig` / `licenseConfig` | `WidgetLayout` | `unknownBuildPlatform?`、`hostingPlatform?`；默认条目 `enable: false`、`slot: "top"`、`column: "secondary"`（站点信息，副栏） |
+| `recentComments` | `RecentComments` | Waline `/api/comment?type=recent`（客户端拉取） | `WidgetLayout` | `limit?`（默认 5）、`excerptLength?`（默认 60）；需评论系统为 Waline |
 | `toc` | `SidebarTOC` | 当前文章 headings | `WidgetLayout` | —（通常限定 `pages: ["post"]`） |
 
 逐个文档见 `sidebar-widgets.md`。

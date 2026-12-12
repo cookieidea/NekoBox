@@ -435,4 +435,7 @@ export const id: Translation = {
 	[Key.lightDarkMode]: "Mode terang/gelap",
 	[Key.resetToDefault]: "Atur ulang ke bawaan",
 	[Key.goToAboutPage]: "Buka halaman Tentang",
+	[Key.recentComments]: "Komentar Terbaru",
+	[Key.recentCommentsEmpty]: "Belum ada komentar",
+	[Key.recentCommentsError]: "Gagal memuat komentar",
 };

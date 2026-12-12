@@ -161,6 +161,20 @@ export interface SiteInfoWidget {
 	hostingPlatform?: string;
 }
 
+/** 最近评论（从 Waline 的 /api/comment?type=recent 拉取全站最新评论） */
+export interface RecentCommentsWidget {
+	type: "recentComments";
+	enable: boolean;
+	slot: SidebarWidgetSlot;
+	column?: SidebarColumn;
+	/** 限定显示的页面，省略或空数组表示所有页面 */
+	pages?: SidebarPage[];
+	/** 最多显示几条，默认 5 */
+	limit?: number;
+	/** 评论正文摘要的最大字符数，默认 60 */
+	excerptLength?: number;
+}
+
 export type SidebarWidget =
 	| ProfileWidget
 	| CategoriesWidget
@@ -171,7 +185,8 @@ export type SidebarWidget =
 	| CalendarWidget
 	| TocWidget
 	| MusicWidget
-	| SiteInfoWidget;
+	| SiteInfoWidget
+	| RecentCommentsWidget;
 
 /**
  * 侧栏整体配置。components 渲染顺序 = 数组顺序，top 恒排在 sticky 之前。

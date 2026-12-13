@@ -208,6 +208,18 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-astro-assets-${{ hashFiles('pnpm-lock.yaml') }}-
 
+      # Font subsets are keyed by the text they cover: the collector walks
+      # Markdown, the i18n dictionaries, font config and the Meting playlists,
+      # so any of those changing must miss the cache. Still after install, so
+      # pnpm never sees the directory.
+      - name: Restore font subsets
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: node_modules/.astro/fonts
+          key: ${{ runner.os }}-astro-fonts-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/config/fontConfig.ts', 'src/i18n/**/*.ts', 'src/content/**/*.md', 'src/data/music.ts') }}
+          restore-keys: |
+            ${{ runner.os }}-astro-fonts-${{ hashFiles('pnpm-lock.yaml') }}-
+
       - name: Build production site
         run: pnpm build
 

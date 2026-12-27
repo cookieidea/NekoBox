@@ -11,6 +11,12 @@ import {
 	parseMetingSong,
 	previousTrackIndex,
 } from "../../src/utils/music";
+import { resolveOnlineCover } from "../../src/utils/music/cover";
+import {
+	isMusicCoverEffect,
+	MUSIC_COVER_EFFECTS,
+	nextMusicCoverEffect,
+} from "../../src/utils/music/cover-shapes";
 
 class MockAudio extends EventTarget {
 	preload = "";
@@ -102,6 +108,7 @@ test.describe("music configuration and playlist helpers", () => {
 					title: " Local track ",
 					source: "./audio/local.mp3?version=1",
 					cover: "covers/local.webp",
+					coverHD: "https://media.example/local-hd.webp",
 				},
 				{
 					id: "remote",
@@ -124,6 +131,7 @@ test.describe("music configuration and playlist helpers", () => {
 		const resolved = resolveMusicOptions(config);
 		expect(resolved).not.toBeNull();
 		expect(resolved?.defaultVolume).toBe(1);
+		expect(resolved?.coverEffect).toBe("rotating-cookie");
 		expect(resolved?.defaultMode).toBe("shuffle");
 		expect(resolved?.playlist).toEqual([
 			{
@@ -131,6 +139,7 @@ test.describe("music configuration and playlist helpers", () => {
 				title: "Local track",
 				source: "/audio/local.mp3?version=1",
 				cover: "/covers/local.webp",
+				coverHD: "https://media.example/local-hd.webp",
 				artist: undefined,
 				duration: undefined,
 			},
@@ -145,6 +154,9 @@ test.describe("music configuration and playlist helpers", () => {
 		]);
 		expect(Object.isFrozen(resolved)).toBe(true);
 		expect(Object.isFrozen(resolved?.playlist)).toBe(true);
+		expect(
+			resolveMusicOptions({ ...config, fullPlayer: false })?.playlist[0],
+		).not.toHaveProperty("coverHD");
 	});
 
 	test("returns null when disabled or when no valid tracks remain", () => {
@@ -166,29 +178,51 @@ test.describe("music configuration and playlist helpers", () => {
 		).toBeNull();
 	});
 
-	test("closes the player when the local playlist is empty", () => {
-		// 本地曲目由 src/data/music.ts 提供，用户可以把列表清空；
-		// 空歌单不产生任何 DOM 与请求，所以这里应当整体返回 null。
-		const resolved = resolveMusicOptions({
+	test("supports all six cover effects, cycles and wraps, and falls back on invalid values", () => {
+		expect(MUSIC_COVER_EFFECTS).toEqual([
+			"rotating-cookie",
+			"swaying-square",
+			"circle",
+			"rounded-square",
+			"disc",
+			"slanted",
+		]);
+		const base: MusicConfig = {
 			enable: true,
-			provider: "local",
+			provider: "custom",
+			tracks: [{ id: "c", title: "C", source: "/c.mp3" }],
 			defaultVolume: 0.7,
 			defaultMode: "sequence",
-		});
-		expect(resolved).toBeNull();
+		};
+		for (let i = 0; i < MUSIC_COVER_EFFECTS.length; i++) {
+			const value = MUSIC_COVER_EFFECTS[i];
+			expect(isMusicCoverEffect(value)).toBe(true);
+			expect(
+				resolveMusicOptions({ ...base, coverEffect: value })?.coverEffect,
+			).toBe(value);
+			expect(nextMusicCoverEffect(value)).toBe(
+				MUSIC_COVER_EFFECTS[(i + 1) % MUSIC_COVER_EFFECTS.length],
+			);
+		}
+		expect(isMusicCoverEffect("vinyl")).toBe(false);
+		expect(
+			resolveMusicOptions({
+				...base,
+				coverEffect: "vinyl" as MusicConfig["coverEffect"],
+			})?.coverEffect,
+		).toBe("rotating-cookie");
 	});
 
-	test("resolves the local playlist from an explicit tracks list", () => {
+	test("resolves default local data source when tracks is omitted", () => {
 		const resolved = resolveMusicOptions({
 			enable: true,
 			provider: "local",
-			tracks: [{ id: "t1", title: "Local Song", source: "/local.mp3" }],
 			defaultVolume: 0.7,
 			defaultMode: "sequence",
 		});
 		expect(resolved).not.toBeNull();
-		expect(resolved?.playlist).toHaveLength(1);
-		expect(resolved?.playlist[0].id).toBe("t1");
+		expect(resolved?.playlist.length).toBeGreaterThan(0);
+		expect(resolved?.playlist[0].id).toBe("dazbee");
 	});
 
 	test("resolves custom and meting provider configurations", () => {
@@ -244,8 +278,7 @@ test.describe("music configuration and playlist helpers", () => {
 		});
 		expect(mixedResolved).not.toBeNull();
 		expect(mixedResolved?.provider).toBe("mixed");
-		// mixed 的本地部分来自 musicTracks，本仓可以清空，因此只验证结构
-		expect(Array.isArray(mixedResolved?.playlist)).toBe(true);
+		expect(mixedResolved?.playlist.length).toBeGreaterThan(0);
 		expect(mixedResolved?.meting?.id).toBe("12345");
 		expect(mixedResolved?.meting?.preload).toBe("none");
 	});
@@ -277,9 +310,22 @@ test.describe("music configuration and playlist helpers", () => {
 			artist: "Test Artist",
 			source: "https://example.com/song.mp3",
 			cover: "https://example.com/cover.jpg",
+			metingCover: true,
 			duration: 185,
 		});
 
+		const song = {
+			name: "Sample",
+			url: "https://example.org/?type=url&id=52",
+			lrc: "https://example.org/?type=lrc&id=52",
+		};
+		expect(parseMetingSong(song, 0)).toMatchObject({
+			id: "meting-netease-52",
+			lyrics: song.lrc,
+		});
+		expect(
+			parseMetingSong({ ...song, lrc: "javascript:void(0)" }, 1)?.lyrics,
+		).toBeUndefined();
 		const invalid = parseMetingSong({ name: "", url: "" }, 0);
 		expect(invalid).toBeNull();
 	});
@@ -295,6 +341,46 @@ test.describe("music configuration and playlist helpers", () => {
 		expect(nextTrackIndex(1, 3, "shuffle", () => 0)).not.toBe(1);
 		expect(previousTrackIndex(1, 3, "shuffle", () => 0.99)).not.toBe(1);
 	});
+});
+
+test("only upgrades verified direct artwork URL shapes", async () => {
+	const { signal } = new AbortController();
+	const qq =
+		"https://y.gtimg.cn/music/photo_new/T002R90x90M000003b7Wai2VKEso.jpg?max_age=2592000";
+	const kg =
+		"https://imge.kugou.com/stdmusic/400/20200401/20200401113510596487.jpg";
+	const netease = "https://p3.music.126.net/sample/123.jpg?param=90y90";
+	const kuwo =
+		"https://img2.kuwo.cn/star/albumcover/300/s4s12/25/3049533458.jpg";
+	expect(await resolveOnlineCover(qq, 720, signal)).toBe(
+		qq.replace("90x90", "800x800"),
+	);
+	expect(
+		await resolveOnlineCover(
+			"https://api.injahow.cn/meting/?server=tencent&type=pic&id=003b7Wai2VKEso",
+			320,
+			signal,
+		),
+	).toBe(qq.replace("90x90", "500x500"));
+	expect(await resolveOnlineCover(kg, 720, signal)).toBe(
+		kg.replace("/400/", "/"),
+	);
+	expect(await resolveOnlineCover(netease, 600, signal)).toBe(
+		netease.replace("90y90", "768y768"),
+	);
+	expect(await resolveOnlineCover(kuwo, 600, signal)).toBe(
+		kuwo.replace("/300/", "/800/"),
+	);
+	for (const url of [
+		"",
+		"invalid",
+		"javascript:void(0)",
+		`${qq}&sig=a`,
+		"https://custom.example/meting/?server=netease&type=pic&id=42",
+		netease.replace("90y90", "1080y1080"),
+	]) {
+		expect(await resolveOnlineCover(url, 720, signal)).toBeUndefined();
+	}
 });
 
 test.describe("music runtime", () => {

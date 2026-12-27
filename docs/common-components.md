@@ -74,8 +74,8 @@
 | `Pagination.astro` / `ListPagination.svelte` | 静态链接 / 交互分页，共享页码窗口与 `styles/pagination.styl`；宽容器显示页码，窄容器显示当前/总页和原地跳转。交互版仅发出 `onpagechange`，URL、滚动和历史由 organism 管理 |
 | `SearchBar` | 搜索输入（分子层，docked 视觉） |
 | `WidgetLayout` | 侧栏卡片容器（折叠标题 + 内容） |
-| `Announcement` | 公告侧栏 widget（Banner 原子 round 形态，无标题外壳；内容源 `announcementConfig`） |
-| `SiteStats` | 站点统计侧栏 widget（规格表行：MetaIcon 徽标 + 点线引导 + 表格数字；数据源 `utils/site-stats` 备忘化汇总） |
+| `Announcement` | 公告侧栏 widget（WidgetLayout 标题栏关闭按钮与正文链接；内容源 `announcementConfig`） |
+| `SiteStats` | 站点统计侧栏 widget（内容统计与运行信息分组，MetaIcon 徽标与右对齐等宽数字；数据源 `utils/site-stats` 备忘化汇总） |
 | `SiteInfo` | 站点信息侧栏 widget（molecules；`siteInfo` 类型，两段式：常驻四行构建平台/托管平台/版本/许可证 + 可折叠两列工具链网格，构建期收集、客户端负责折叠与托管平台回填）；侧栏全页面可用，默认条目 `enable: false`、`slot: "top"`、`column: "secondary"` |
 | `Calendar` | 月度文章历侧栏 widget（SSR 直出当月网格，文章数据取自全站共享的 `/widget-data/calendar.json` + CalendarView 水合岛：单月视图、切月 reveal、点击有文日 collapse 展开当日文章） |
 | `SidebarTOC` | 文章目录侧栏 widget（WidgetLayout 外壳 + 内嵌 `<table-of-contents>` 自定义元素及 `TocList` 原子） |

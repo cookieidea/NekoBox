@@ -56,8 +56,8 @@ interface SidebarWidgetBase {
 ## 3. Categories — 分类列表
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getCategoryList()`；
-- **渲染**：`WidgetLayout` 外壳 + 分类项列表；
-- **折叠行为**：支持 `collapseAfter` 字段，超出数量后以平滑动画展开/收起；
+- **渲染**：`WidgetLayout` 外壳 + 文件夹图标、分类名称和数量徽章，整行可点击；
+- **折叠行为**：超过 `collapseAfter` 时显示分类索引页入口；
 - **页面范围**：全页面通用。
 
 ---
@@ -66,7 +66,7 @@ interface SidebarWidgetBase {
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getTagList()`；
 - **渲染**：`WidgetLayout` 外壳 + 标签 Chip 列表；
-- **折叠行为**：支持 `collapseAfter` 字段；
+- **折叠行为**：超过 `collapseAfter` 时显示标签索引页入口；
 - **页面范围**：全页面通用。
 
 ---
@@ -74,8 +74,8 @@ interface SidebarWidgetBase {
 ## 5. Announcement — 站点公告
 
 - **数据源**：`src/config/announcementConfig.ts` 中的 `announcementConfig`；
-- **渲染**：纯卡片（无 `WidgetLayout` 标题外壳），支持关闭与 localStorage 记忆；
-- **零额外负担**：内容为空或已关闭时不渲染 DOM；
+- **渲染**：`WidgetLayout` 标题栏可选关闭按钮，正文下方可选文字链接；
+- **关闭行为**：内容为空时不渲染卡片；关闭后按 `closeDuration` 记忆隐藏状态；
 - **页面范围**：默认 `pages: ["home"]`。
 
 ---
@@ -99,6 +99,7 @@ interface SidebarWidgetBase {
   水合后拉取一次数据文件，再补上有文日标记与跳月导航。数据到达前切月按钮
   禁用；拉取失败或 8 秒内没有回应时网格照常可用（逐月切换，无标记）。根节点 `data-calendar-state`
   （`loading` / `ready` / `error`）标出数据状态；
+- **年度发文概览**：有文章时可用卡片标题最右侧的网格按钮切换视图。年份只列有文章的年份，月份显示篇数，底色按当年最高月发文量分级。选择有文章的月份回到日历，关闭概览则保留原来的日期与文章列表。点击非当月标题仍可回到今天；
 - **页面范围**：全页面通用。
 
 ---
@@ -106,6 +107,11 @@ interface SidebarWidgetBase {
 ## 8. MusicSidebar — 侧栏音乐播放器
 
 - **数据源**：本地 `src/data/music.ts` / 自定义 `tracks` / Meting API 云端歌单；
+- **完整播放器**：`musicConfig.fullPlayer` 默认开启，设为 `false` 只保留侧栏播放器。开启时点击标题最右侧的展开按钮按需打开。桌面左侧保留封面和控制，右侧切换歌词与队列；没有歌词时可用队列按钮收起右栏。窄屏全屏显示，点击封面查看歌词，用封面按钮返回，播放队列从底部展开。关闭后仍沿用侧栏的播放进度、音量和模式。
+- **封面特效**：`musicConfig.coverEffect` 决定初始特效（默认 `"rotating-cookie"`），可选 `"rotating-cookie"`、`"swaying-square"`、`"circle"`、`"rounded-square"`、`"disc"`、`"slanted"` 六种（几何与动效细节见[封面、音量和播放模式](../src/config/README.md#封面音量和播放模式)）。点击侧栏封面或桌面端完整播放器封面按固定顺序循环切换，侧栏与完整播放器同步；点击感与个人信息卡头像一致（悬停/聚焦/按压浮出压暗遮罩与居中图标、按压加深，无文字标题或外置角标），支持键盘 `Enter` / `Space`，`aria-label` 同步当前特效名。侧栏封面与桌面完整播放器共享会话内选择，Swup 导航不丢失，刷新后回到配置值；窄屏完整播放器封面仍用于切换歌词，移动端可通过侧栏封面切换特效。
+- **歌词**：`showLyrics: true` 在标题右侧提供歌词开关，歌词和播放列表共用最高 12rem 的内部滚动区，点另一入口直接切换，再点当前入口收起；切到没有歌词的曲目时自动收起并隐藏入口。歌词来源与操作见 `src/config/README.md`。
+- **本地标签**：`musicConfig.parseMetadata` 默认关闭。开启后可从 `public/` 内的音频补全缺失字段，手动值优先，详见 `src/config/README.md`。
+- **高清封面**：只在完整播放器显示当前封面时请求；侧栏和背景用普通图。网易云默认接口需要一次跨域 HEAD，QQ、酷狗和酷我的已识别地址可直接转换。未识别的地址、加载失败或超时继续显示普通图。本地逐曲用 `coverHD` 指定，省略时使用 `cover` 或内嵌缩略图。`fullPlayer: false` 不输出高清候选、解析模块或完整播放器资源；平台细节见[封面配置](../src/config/README.md#封面音量和播放模式)。
 - **渲染**：M3 卡片风格播放器（专辑封面、歌曲信息、进度条、播放/上一首/下一首/音量控制）；
 - **零额外负担**：仅在全局 `musicConfig.enable` 且本 widget `enable: true` 时动态加载；
   样式是一份带内容哈希的独立文件 `/shell-styles/music-sidebar.<hash>.css`，
@@ -116,8 +122,10 @@ interface SidebarWidgetBase {
 
 ## 9. 音乐配置示例
 
+在 `sidebarConfig.components` 中启用已有条目，避免重复添加。再按[播放器配置指南](../src/config/README.md#侧栏音乐启用契约与四种模式)设置 `musicConfig.enable` 和数据源。
+
 ```ts
-{ type: "music", enable: false, slot: "top" }
+{ type: "music", enable: true, slot: "top" }
 ```
 
 ---
@@ -134,7 +142,7 @@ interface SidebarWidgetBase {
 ## 11. Series — 系列列表
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getSeriesCatalog()`（系列实体）+ `getListedPostsList()`（统计每系列篇数与最近更新时间）；
-- **渲染**：`WidgetLayout` 外壳 + 复用数据驱动的 `CategoryList` 原子（名称 + 数量徽标），按最近更新降序；超出 `collapseAfter`（默认 5）时在卡片底部给出「查看全部系列」入口指向 `/series/`；
+- **渲染**：`WidgetLayout` 外壳 + 复用数据驱动的 `CategoryList` 原子（书册图标、系列名称和数量徽标），按最近更新降序；超出 `collapseAfter`（默认 5）时在卡片底部给出「查看全部系列」入口指向 `/series/`；
 - **开关**：受 `src/config/seriesConfig.ts` 的 `enable` 门控——关闭时连取数都跳过，且不产出任何 DOM；站点没有任何系列实体时同样不渲染（零额外负担）；
 - **页面范围**：默认条目 `pages` 覆盖常规内容页，不含 `"series"` 自身页面（避免系列页上重复列出系列）。
 
@@ -143,7 +151,7 @@ interface SidebarWidgetBase {
 ## 12. 新增 widget 的设计约束
 
 1. **外观语言**：优先复用既有原子——`MetaIcon`（单图标徽标）、`Chip` / `Button` / `Card`、`WidgetLayout`（标题外壳）、`AccentBar`；不要自创新的徽标/容器风格；
-2. **外壳取舍**：短消息类（如公告）不用 `WidgetLayout`；有明确"分组 + 列表"语义的（分类/标签/统计），以及音乐等需要统一侧栏标题的有机体使用；
+2. **外壳取舍**：无标题的短消息类不用 `WidgetLayout`；有明确"分组 + 列表"语义的（分类/标签/统计），以及音乐等需要统一侧栏标题的有机体使用；
 3. **取数**：一律走 `utils/content-utils` 或独立 utils（如 `site-stats`），组件内不直接 `getCollection`；多页面共享的重计算（如总字数）要备忘化；
 4. **文案**：标题与标签用 `i18n(I18nKey.*)`，新增 key 必须补全 `src/i18n/languages/` 全部 10 种语言；
 5. **默认关闭**：新 widget 的默认条目 `enable: false`，保证存量站点 DOM 零变化；

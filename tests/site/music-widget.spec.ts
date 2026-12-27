@@ -12,11 +12,30 @@ import { tr } from "../../src/i18n/languages/tr";
 import { vi } from "../../src/i18n/languages/vi";
 import { zh_CN } from "../../src/i18n/languages/zh_CN";
 import { zh_TW } from "../../src/i18n/languages/zh_TW";
-import { mountMusicClient, remountMusicClient } from "../fixtures/music-client";
+import { i18n } from "../../src/i18n/translation";
+import { MUSIC_COVER_EFFECTS } from "../../src/utils/music/cover-shapes";
+import {
+	defaultTestOptions,
+	mountMusicClient,
+	remountMusicClient,
+} from "../fixtures/music-client";
 
 const translations = [en, es, id, ja, ko, th, tr, vi, zh_CN, zh_TW];
 const musicKeys = [
 	I18nKey.musicPlayerTitle,
+	I18nKey.musicViewError,
+	I18nKey.musicExpand,
+	I18nKey.musicQueue,
+	I18nKey.musicCover,
+	I18nKey.musicCoverEffect,
+	I18nKey.musicEffectCookie,
+	I18nKey.musicEffectSwayingSquare,
+	I18nKey.musicEffectCircle,
+	I18nKey.musicEffectRoundedSquare,
+	I18nKey.musicEffectDisc,
+	I18nKey.musicEffectSlanted,
+	I18nKey.musicLyrics,
+	I18nKey.musicFollowLyrics,
 	I18nKey.musicPrevious,
 	I18nKey.musicPlay,
 	I18nKey.musicPause,
@@ -46,6 +65,46 @@ function placeholders(value: string): string[] {
 }
 
 test.describe("music sidebar architecture", () => {
+	test("full player respects the site setting and loads only on demand", async ({
+		page,
+	}) => {
+		test.skip(!resolveMusicOptions(musicConfig), "Music disabled");
+		const requests: string[] = [];
+		page.on("request", (request) => {
+			if (request.url().includes("MusicFull")) requests.push(request.url());
+		});
+		await page.goto("/", { waitUntil: "networkidle" });
+		const player = page.locator("[data-music-player]");
+		await expect(player).toHaveCount(1);
+		await expect(page.locator(".music-expand")).toHaveCount(
+			musicConfig.fullPlayer === false ? 0 : 1,
+		);
+		await expect(page.locator("dialog.music-full")).toHaveCount(0);
+		expect(requests).toEqual([]);
+		if (musicConfig.fullPlayer === false) {
+			await expect(
+				player.locator(".music-player__cover img"),
+			).not.toHaveAttribute("srcset", / (?:[2-9]\d{2}|1[3-9]\d)w/);
+			await player.locator(".music-player__playlist-toggle").click();
+			await expect(player.locator("#sidebar-music-playlist")).toHaveAttribute(
+				"aria-hidden",
+				"false",
+			);
+			expect(requests).toEqual([]);
+			return;
+		}
+		const expand = page.locator(".music-expand");
+		await expand.click();
+		const dialog = page.locator("dialog.music-full");
+		await expect(dialog).toHaveCSS("position", "fixed");
+		await expect(dialog.locator(".m3-dialog__header")).toHaveCSS(
+			"display",
+			"flex",
+		);
+		await page.keyboard.press("Escape");
+		await expect(dialog).toHaveCount(0);
+		await expect(expand).toBeFocused();
+	});
 	test("all ten locales provide complete music copy with matching placeholders", () => {
 		for (const key of musicKeys) {
 			const expected = placeholders(en[key] as string);
@@ -150,6 +209,57 @@ test.describe("music sidebar architecture", () => {
 		expect(srcset).toContain(" 128w");
 		await expect(cover).toHaveAttribute("sizes", "52px");
 	});
+
+	test("real sidebar cover button cycles localized effects and persists across Swup", async ({
+		page,
+	}) => {
+		test.skip(!resolveMusicOptions(musicConfig), "Music disabled");
+		await page.goto("/", { waitUntil: "networkidle" });
+		const initial =
+			resolveMusicOptions(musicConfig)?.coverEffect ?? "rotating-cookie";
+		const names: Record<string, I18nKey> = {
+			"rotating-cookie": I18nKey.musicEffectCookie,
+			"swaying-square": I18nKey.musicEffectSwayingSquare,
+			circle: I18nKey.musicEffectCircle,
+			"rounded-square": I18nKey.musicEffectRoundedSquare,
+			disc: I18nKey.musicEffectDisc,
+			slanted: I18nKey.musicEffectSlanted,
+		};
+		const cover = page.locator(
+			"[data-music-player] button.music-player__cover",
+		);
+		const expectedLabel = (effect: string) =>
+			i18n(I18nKey.musicCoverEffect).replace("{effect}", i18n(names[effect]));
+		await expect(cover).toHaveAttribute("data-cover-effect", initial);
+		await expect(cover).toHaveAttribute("aria-label", expectedLabel(initial));
+
+		const startIndex = MUSIC_COVER_EFFECTS.indexOf(initial);
+		for (let step = 1; step <= MUSIC_COVER_EFFECTS.length; step++) {
+			await cover.click();
+			const next =
+				MUSIC_COVER_EFFECTS[(startIndex + step) % MUSIC_COVER_EFFECTS.length];
+			await expect(cover).toHaveAttribute("data-cover-effect", next);
+			await expect(cover).toHaveAttribute("aria-label", expectedLabel(next));
+		}
+		await expect(cover).toHaveAttribute("data-cover-effect", initial);
+
+		await cover.click();
+		const afterClick = await cover.getAttribute("data-cover-effect");
+		await page.waitForFunction(() => Boolean(window.swup?.hooks));
+		await page.evaluate(() => {
+			(
+				window.swup as typeof window.swup & { navigate: (url: string) => void }
+			).navigate("/archive/");
+		});
+		await page.waitForFunction(
+			() =>
+				document.getElementById("swup-container")?.dataset.currentPage ===
+				"archive",
+		);
+		await expect(
+			page.locator("[data-music-player] button.music-player__cover"),
+		).toHaveAttribute("data-cover-effect", afterClick ?? "");
+	});
 });
 
 test.describe("music sidebar client", () => {
@@ -183,6 +293,11 @@ test.describe("music sidebar client", () => {
 		const progress = page.getByRole("slider", { name: /Progress:/ });
 		await expect(progress).toHaveAttribute("min", "0");
 		await expect(progress).toHaveAttribute("max", "180");
+		await progress.focus();
+		await expect(page.locator(".music-player__progress-control")).toHaveCSS(
+			"outline-style",
+			"solid",
+		);
 		const volume = page.getByRole("slider", { name: "Volume: 70%" });
 		await volume.focus();
 		await page.keyboard.press("ArrowLeft");
@@ -222,6 +337,10 @@ test.describe("music sidebar client", () => {
 		const toggle = page.locator(".music-player__playlist-toggle");
 		await toggle.click();
 		await expect(toggle).toHaveAttribute("aria-expanded", "true");
+		await expect(page.locator(".music-player__playlist")).toHaveCSS(
+			"scrollbar-width",
+			"none",
+		);
 		await expect(toggle).toHaveAttribute(
 			"aria-controls",
 			"sidebar-music-playlist",
@@ -246,18 +365,53 @@ test.describe("music sidebar client", () => {
 		).toHaveAttribute("aria-current", "true");
 	});
 
-	test("normal motion animates the playing cover", async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: "no-preference" });
-		await page.getByRole("button", { name: "Play", exact: true }).click();
-		await expect(page.locator(".music-player__cover--playing")).toHaveCSS(
-			"animation-name",
-			"music-cover-playing",
-		);
-		await expect(page.locator(".music-player__cover--playing")).not.toHaveCSS(
-			"animation-duration",
-			"0s",
-		);
-	});
+	for (const [coverEffect, shape, duration] of [
+		["rotating-cookie", "path", "30s"],
+		["swaying-square", "rect", "8s"],
+	] as const) {
+		test(`${coverEffect} moves only the clip during playback`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await remountMusicClient(page, { ...defaultTestOptions, coverEffect });
+			const clip = page.locator(`.music-player__clip ${shape}`);
+			const cover = page.locator(".music-player__cover");
+			await expect(cover.locator(".music-player__cover-inner")).not.toHaveCSS(
+				"clip-path",
+				"none",
+			);
+			await expect(clip).toHaveCSS("animation-duration", duration);
+			const geometry = shape === "path" ? "d" : "rx";
+			const outline = () =>
+				clip.evaluate(
+					(el, prop) => getComputedStyle(el).getPropertyValue(prop),
+					geometry,
+				);
+			const circle = await outline();
+			await clip.evaluate((el, prop) => {
+				el.addEventListener("transitionend", (event) => {
+					if ((event as TransitionEvent).propertyName === prop) {
+						el.setAttribute(
+							"data-transitions",
+							String(Number(el.getAttribute("data-transitions")) + 1),
+						);
+					}
+				});
+			}, geometry);
+			await expect(clip).toHaveCSS("animation-play-state", "paused");
+			await page.getByRole("button", { name: "Play", exact: true }).click();
+			await expect(clip).toHaveCSS("animation-play-state", "running");
+			await expect(clip).toHaveAttribute("data-transitions", "1");
+			expect(await outline()).not.toBe(circle);
+			await expect(cover).toHaveCSS("transform", "none");
+			await page.getByRole("button", { name: "Pause", exact: true }).click();
+			await expect(clip).toHaveCSS("animation-play-state", "paused");
+			await expect(clip).toHaveAttribute("data-transitions", "2");
+			expect(await outline()).toBe(circle);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await expect(clip).toHaveCSS("animation-name", "none");
+		});
+	}
 
 	test("manual transport advances in repeat-one mode", async ({ page }) => {
 		await page.getByRole("button", { name: "Playback mode: Sequence" }).click();
@@ -277,10 +431,227 @@ test.describe("music sidebar client", () => {
 	test("reduced motion removes cover animation", async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.getByRole("button", { name: "Play", exact: true }).click();
-		await expect(page.locator(".music-player__cover--playing")).toHaveCSS(
+		await expect(page.locator(".music-player__clip--playing path")).toHaveCSS(
 			"animation-name",
 			"none",
 		);
+	});
+
+	test("sidebar cover click cycles all effects, wraps, and gives avatar-style overlay feedback", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		const root = page.locator("#music-client-test-host");
+		const cover = root.locator("button.music-player__cover");
+		const clip = root.locator(".music-player__clip");
+		const sequence = [
+			["swaying-square", "Swaying square"],
+			["circle", "Circle"],
+			["rounded-square", "Rounded square"],
+			["disc", "Spinning record"],
+			["slanted", "Slanted"],
+			["rotating-cookie", "Rotating cookie"],
+		] as const;
+
+		await expect(cover).toHaveAttribute("data-cover-effect", "rotating-cookie");
+		await expect(cover).toHaveAttribute(
+			"aria-label",
+			"Switch cover effect (current: Rotating cookie)",
+		);
+		await expect(
+			root.locator(".music-player__cover-hint, .music-player__cover-badge"),
+		).toHaveCount(0);
+
+		const surface = cover.locator(".music-player__cover-inner");
+		const overlay = cover.locator(".music-player__cover-overlay");
+		await expect(overlay).toHaveAttribute("aria-hidden", "true");
+		await expect(overlay).toHaveText("");
+		expect(
+			await overlay.evaluate((el) => el.closest(".music-player__cover-media")),
+		).toBeNull();
+		await expect(
+			surface.locator(":scope > .music-player__cover-overlay"),
+		).toHaveCount(1);
+		await expect(overlay).toHaveCSS("opacity", "0");
+
+		await cover.hover();
+		await expect(overlay).toHaveCSS("opacity", "1");
+		await expect(overlay).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+
+		await cover.dispatchEvent("pointerdown", { pointerType: "touch" });
+		await expect(cover).toHaveAttribute("data-pressed", "");
+		await expect(overlay).toHaveCSS("background-color", "rgba(0, 0, 0, 0.5)");
+		await expect(cover).toHaveAttribute("data-cover-effect", "rotating-cookie");
+		await cover.dispatchEvent("pointerup", { pointerType: "touch" });
+		await expect(cover).not.toHaveAttribute("data-pressed");
+
+		await page.mouse.move(0, 0);
+		await expect(overlay).toHaveCSS("opacity", "0");
+
+		for (const [effect, name] of sequence.slice(0, 4)) {
+			await cover.click();
+			await expect(cover).toHaveAttribute("data-cover-effect", effect);
+			await expect(clip).toHaveAttribute("data-cover-effect", effect);
+			await expect(cover).toHaveAttribute(
+				"aria-label",
+				`Switch cover effect (current: ${name})`,
+			);
+		}
+
+		await page.keyboard.press("Shift");
+		await cover.focus();
+		await expect(cover).toHaveCSS("outline-style", "solid");
+		await expect(overlay).toHaveCSS("opacity", "1");
+		await page.keyboard.press("Enter");
+		await expect(cover).toHaveAttribute("data-cover-effect", "slanted");
+		await page.keyboard.press("Space");
+		await expect(cover).toHaveAttribute("data-cover-effect", "rotating-cookie");
+
+		await remountMusicClient(page, {
+			...defaultTestOptions,
+			coverEffect: "slanted",
+		});
+		const remounted = page.locator(
+			"#music-client-test-host button.music-player__cover",
+		);
+		await expect(remounted).toHaveAttribute("data-cover-effect", "slanted");
+		await remounted.click();
+		await expect(remounted).toHaveAttribute(
+			"data-cover-effect",
+			"rotating-cookie",
+		);
+	});
+
+	for (const [coverEffect, tag] of [
+		["circle", "path"],
+		["rounded-square", "rect"],
+		["slanted", "path"],
+	] as const) {
+		test(`${coverEffect} stays static with unchanged outline during playback`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await remountMusicClient(page, { ...defaultTestOptions, coverEffect });
+			const clip = page.locator(`.music-player__clip ${tag}`);
+			const cover = page.locator(".music-player__cover");
+			const geometry = tag === "path" ? "d" : "rx";
+			const readOutline = () =>
+				clip.evaluate(
+					(el, prop) => getComputedStyle(el).getPropertyValue(prop),
+					geometry,
+				);
+
+			await expect(cover).toHaveAttribute("data-cover-effect", coverEffect);
+			await expect(cover.locator(".music-player__cover-inner")).not.toHaveCSS(
+				"clip-path",
+				"none",
+			);
+			await expect(cover).toHaveCSS("transform", "none");
+			await expect(clip).toHaveCSS("animation-name", "none");
+			const initial = await readOutline();
+			if (coverEffect === "rounded-square") {
+				expect(Number.parseFloat(initial)).toBeCloseTo(0.3, 5);
+			}
+			if (coverEffect === "slanted") {
+				expect(initial).toContain("A");
+			}
+			await page.getByRole("button", { name: "Play", exact: true }).click();
+			await expect(
+				page.getByRole("button", { name: "Pause", exact: true }),
+			).toBeVisible();
+			expect(await readOutline()).toBe(initial);
+			await expect(cover).toHaveCSS("transform", "none");
+			await page.getByRole("button", { name: "Pause", exact: true }).click();
+			expect(await readOutline()).toBe(initial);
+		});
+	}
+
+	test("disc spins cover media with synced layers, opens center hole on play and closes on pause", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await remountMusicClient(page, {
+			...defaultTestOptions,
+			coverEffect: "disc",
+			playlist: defaultTestOptions.playlist.map((track) => ({
+				...track,
+				cover: "/assets/music/cover/cl.webp",
+			})),
+		});
+		const cover = page.locator("#music-client-test-host .music-player__cover");
+		const inner = cover.locator(".music-player__cover-inner");
+		const rotor = cover.locator(".music-player__cover-media");
+		const hole = page.locator(".music-player__disc-hole");
+		const ring = cover.locator(".music-player__disc-ring");
+		const transform = () =>
+			rotor.evaluate((el) => getComputedStyle(el).transform);
+		const radius = () =>
+			hole.evaluate((el) => getComputedStyle(el).getPropertyValue("r"));
+
+		await expect(inner).not.toHaveCSS("mask-image", "none");
+		await expect(rotor).toHaveCSS("animation-name", "music-disc-spin");
+		await expect(rotor).toHaveCSS("animation-duration", "20s");
+		await expect(rotor).toHaveCSS("animation-play-state", "paused");
+		expect(Number.parseFloat(await radius())).toBe(0);
+		await expect(ring).toHaveCSS("opacity", "0");
+
+		await page.getByRole("button", { name: "Play", exact: true }).click();
+		await expect(rotor).toHaveCSS("animation-play-state", "running");
+		await expect.poll(radius).toBe("0.03px");
+		await expect(ring).toHaveCSS("opacity", "1");
+		await expect(cover).toHaveCSS("transform", "none");
+		const spinningMatrix = await transform();
+		await expect.poll(transform).not.toBe(spinningMatrix);
+		const beforePause = await transform();
+		expect(beforePause).not.toBe("none");
+
+		await page.getByRole("button", { name: "Pause", exact: true }).click();
+		await expect(rotor).toHaveCSS("animation-play-state", "paused");
+		await expect.poll(radius).toBe("0px");
+		await expect(ring).toHaveCSS("opacity", "0");
+		const frozen = await transform();
+		await page.waitForTimeout(150);
+		expect(await transform()).toBe(frozen);
+		expect(frozen).not.toBe("none");
+
+		await page.getByRole("button", { name: "Play", exact: true }).click();
+		await expect(rotor).toHaveCSS("animation-play-state", "running");
+		await cover.click();
+		await expect(cover).toHaveAttribute("data-cover-effect", "slanted");
+		await expect(inner).toHaveCSS("mask-image", "none");
+		await expect(cover.locator(".music-player__disc-ring")).toHaveCount(0);
+		await expect(rotor).toHaveCSS("animation-name", "none");
+	});
+
+	test("disc and rotating covers stop all motion under system and site reduced motion", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await remountMusicClient(page, {
+			...defaultTestOptions,
+			coverEffect: "disc",
+		});
+		await page.getByRole("button", { name: "Play", exact: true }).click();
+		const rotor = page.locator(
+			"#music-client-test-host .music-player__cover-media",
+		);
+		await expect(rotor).toHaveCSS("animation-name", "music-disc-spin");
+
+		await page.evaluate(() =>
+			document.documentElement.classList.add("motion-reduced"),
+		);
+		await expect(rotor).toHaveCSS("animation-name", "none");
+		await expect(page.locator(".music-player__disc-hole")).toHaveCSS(
+			"transition-property",
+			"none",
+		);
+
+		await page.evaluate(() =>
+			document.documentElement.classList.remove("motion-reduced"),
+		);
+		await expect(rotor).toHaveCSS("animation-name", "music-disc-spin");
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await expect(rotor).toHaveCSS("animation-name", "none");
 	});
 
 	test("keeps one runtime audio object across Swup navigation", async ({

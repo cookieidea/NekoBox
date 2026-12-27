@@ -190,6 +190,8 @@ export type Favicon = {
 
 export type ProfileConfig = {
 	avatar?: string;
+	/** 窄屏导航抽屉底部装饰图；省略或留空时隐藏。 */
+	drawerIllustration?: string;
 	name: string;
 	bio?: string;
 	links: {

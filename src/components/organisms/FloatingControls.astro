@@ -29,6 +29,9 @@ if (!fabConfig.enable) {
 }
 
 const enabledItems = fabConfig.items.filter((item) => item.enable);
+const readingItem = enabledItems.find((i) => i.type === "reading");
+const ReadingControls =
+	readingItem && (await import("./ReadingControls.astro")).default;
 const tocItem = enabledItems.find((i) => i.type === "toc");
 const commentItem = enabledItems.find((i) => i.type === "comment");
 const homeItem = enabledItems.find((i) => i.type === "home");
@@ -80,6 +83,10 @@ const isHomeItemVisible = homeItem
 				<Icon icon="material-symbols:format-list-bulleted-rounded" class="text-xl" />
 			</FloatingActionButton>
 		</div>
+	)}
+
+	{readingItem && ReadingControls && (
+		<ReadingControls devices={readingItem.devices} size={fabConfig.size} visible={page === "post"} />
 	)}
 
 	<!-- 2. 直达评论区：仅当站点已启用评论系统时渲染 -->
@@ -137,8 +144,8 @@ const isHomeItemVisible = homeItem
 <style lang="stylus">
 .m3-floating-controls-container
 	position: fixed
-	right: var(--fab-inline-offset)
-	bottom: var(--fab-bottom)
+	right: calc(var(--fab-inline-offset) + env(safe-area-inset-right))
+	bottom: calc(var(--fab-bottom) + env(safe-area-inset-bottom))
 	z-index: 45
 	display: flex
 	flex-direction: column
@@ -154,7 +161,7 @@ const isHomeItemVisible = homeItem
 
 	&--start
 		right: auto
-		left: var(--fab-inline-offset)
+		left: calc(var(--fab-inline-offset) + env(safe-area-inset-left))
 
 @media (prefers-reduced-motion: reduce)
 	.m3-floating-controls-container

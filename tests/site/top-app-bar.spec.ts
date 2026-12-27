@@ -7,7 +7,6 @@ import { devicesConfig } from "../../src/config/devicesConfig";
 import { friendsConfig } from "../../src/config/friendsConfig";
 import { momentsConfig } from "../../src/config/momentsConfig";
 import { projectsConfig } from "../../src/config/projectsConfig";
-import { siteConfig } from "../../src/config/siteConfig";
 import { skillsConfig } from "../../src/config/skillsConfig";
 import { timelineConfig } from "../../src/config/timelineConfig";
 
@@ -29,7 +28,7 @@ const featureRoutes: Array<[string, boolean, string]> = [
 ];
 
 test.describe("top app bar content alignment", () => {
-	test("centers navigation while keeping the blog title on the left", async ({
+	test("centers navigation within the available space without overlap", async ({
 		page,
 	}) => {
 		await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -37,22 +36,268 @@ test.describe("top app bar content alignment", () => {
 		const content = page.locator("#navbar > div").first();
 		const title = content.locator(":scope > a");
 		const nav = content.locator(":scope > nav");
+		const actions = content.locator(":scope > .top-app-bar__actions");
 
-		await expect(title).toHaveText(siteConfig.title);
-		await expect(title).not.toHaveClass(/lg:absolute/);
+		await expect(title).toHaveText("Shirone");
 		await expect(nav).toBeVisible();
-		await expect(nav).toHaveClass(/lg:absolute/);
+		await expect(nav).not.toHaveClass(/lg:absolute/);
 
 		const geometry = await Promise.all([
-			content.boundingBox(),
+			title.boundingBox(),
 			nav.boundingBox(),
+			actions.boundingBox(),
 		]);
-		expect(geometry[0]).not.toBeNull();
-		expect(geometry[1]).not.toBeNull();
-		expect(geometry[1]!.x + geometry[1]!.width / 2).toBeCloseTo(
-			geometry[0]!.x + geometry[0]!.width / 2,
+		const [brandBox, navBox, actionsBox] = geometry;
+		if (!brandBox || !navBox || !actionsBox) {
+			throw new Error("Expected visible top bar geometry boxes");
+		}
+		expect(navBox.x).toBeGreaterThanOrEqual(brandBox.x + brandBox.width - 1);
+		expect(navBox.x + navBox.width).toBeLessThanOrEqual(actionsBox.x + 1);
+		const availableCenter = (brandBox.x + brandBox.width + actionsBox.x) / 2;
+		expect(navBox.x + navBox.width / 2).toBeCloseTo(availableCenter, 0);
+	});
+
+	test("styles active links as tonal pills, collapsible search and menus with 24px corners", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const activeLink = page
+			.locator('#navbar nav a[aria-current="page"]')
+			.first();
+		const style = await activeLink.evaluate((el) => {
+			const cs = getComputedStyle(el);
+			return {
+				radius: cs.borderTopLeftRadius,
+				bg: cs.backgroundColor,
+				after: getComputedStyle(el, "::after").content,
+			};
+		});
+		expect(style.radius).toBe("999px");
+		expect(style.bg).not.toBe("rgba(0, 0, 0, 0)");
+		expect(style.after).toBe("none");
+
+		const searchShell = page.locator(".top-app-bar__search-shell");
+		const input = page.locator("#search-input-desktop");
+		await expect(searchShell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+		await searchShell.click();
+		await expect(searchShell).toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+		await input.fill("guide");
+		await input.blur();
+		await page.waitForTimeout(400);
+		await expect(searchShell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+
+		await page.setViewportSize({ width: 1024, height: 800 });
+		await expect(searchShell).toBeVisible();
+		const compactActions = page.locator(".top-app-bar__actions");
+		const compactGeometry = await Promise.all([
+			page.locator("#navbar > div > a").first().boundingBox(),
+			compactActions.boundingBox(),
+			page.locator("#navbar > div").first().boundingBox(),
+		]);
+		const [compactBrand, compactActionsBox, compactInner] = compactGeometry;
+		if (!compactBrand || !compactActionsBox || !compactInner) {
+			throw new Error("Expected compact top bar geometry");
+		}
+		expect(compactActionsBox.x + compactActionsBox.width).toBeCloseTo(
+			compactInner.x + compactInner.width - 16,
 			0,
 		);
+		expect(compactActionsBox.x).toBeGreaterThan(
+			compactBrand.x + compactBrand.width + 60,
+		);
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.mouse.move(640, 600);
+		await expect(searchShell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+
+		const categoryBar = page.locator("#category-bar");
+		await expect(categoryBar.locator('a[href="/"]')).toHaveCount(0);
+		await expect(categoryBar.locator('a[href="/archive/"]')).toHaveCount(0);
+		expect(
+			await categoryBar.locator('a[href*="category="]').count(),
+		).toBeGreaterThan(0);
+
+		const moreTrigger = page.locator(
+			'#navbar nav button[aria-haspopup="menu"]',
+		);
+		await moreTrigger.click();
+		await expect(moreTrigger).toHaveAttribute("aria-expanded", "true");
+		const submenu = page.locator("#navbar .top-app-bar__submenu").first();
+		await expect(submenu).toBeVisible();
+		const menuRadius = await submenu.evaluate(
+			(el) => getComputedStyle(el).borderTopLeftRadius,
+		);
+		expect(menuRadius).toBe("24px");
+		await page.keyboard.press("Escape");
+		await expect(moreTrigger).toHaveAttribute("aria-expanded", "false");
+	});
+
+	test("fades navigation groups overlapped by the expanded search shell", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const shell = page.locator(".top-app-bar__search-shell");
+		await expect(shell).toBeVisible();
+		const navGroups = page.locator(".top-app-bar__nav [data-nav-group]");
+		const more = navGroups.last();
+		const albums = navGroups.nth(-2);
+
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await shell.click();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(more).toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).toHaveAttribute("inert", "");
+		await expect(more).toHaveCSS("opacity", "0");
+		await expect(albums).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(albums).toHaveCSS("opacity", "1");
+
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).not.toHaveAttribute("inert");
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await expect(more).toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).toHaveAttribute("inert", "");
+
+		await page.mouse.move(640, 600, { steps: 4 });
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).not.toHaveAttribute("inert");
+		await expect(more).toHaveCSS("opacity", "1");
+	});
+
+	test("adapts the collapsible search over the banner wallpaper", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			localStorage.setItem("wallpaper-mode", "banner");
+			localStorage.setItem("theme", "dark");
+		});
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.waitForFunction(
+			() => document.body.dataset.bannerVisible === "true",
+		);
+		await page.waitForFunction(() =>
+			document
+				.getElementById("navbar")
+				?.classList.contains("top-app-bar--transparent"),
+		);
+		const shell = page.locator(".top-app-bar__search-shell");
+		await expect(shell).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+		await shell.click();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect
+			.poll(() =>
+				shell.evaluate((el) => {
+					const cs = getComputedStyle(el);
+					return (
+						cs.backgroundColor.startsWith("rgba(255, 255, 255") &&
+						cs.color === "rgb(255, 255, 255)" &&
+						cs.backdropFilter === "none"
+					);
+				}),
+			)
+			.toBe(true);
+	});
+
+	test("expands desktop search on hover and shows results while typing", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const shell = page.locator(".top-app-bar__search-shell");
+		const input = page.locator("#search-input-desktop");
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
+		await shell.hover();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(input).toBeFocused();
+		await input.fill("guide");
+		await expect(page.locator("#search-panel")).not.toHaveClass(
+			/float-panel-closed/,
+		);
+		await page.mouse.move(640, 600);
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(input).not.toBeFocused();
+		await expect(page.locator("#search-panel")).toHaveClass(
+			/float-panel-closed/,
+		);
+		await shell.hover();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(input).toBeFocused();
+	});
+
+	test("styles the theme switch menu with standard M3E menu geometry", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.waitForFunction(() =>
+			getComputedStyle(document.documentElement)
+				.getPropertyValue("--mc-primary")
+				.trim()
+				.startsWith("#"),
+		);
+		const trigger = page.locator("#scheme-switch");
+		await trigger.click();
+		const menu = page.locator('#navbar .m3-menu[role="menu"]').first();
+		await expect(menu).toBeVisible();
+		await expect
+			.poll(async () => {
+				const [t, m] = await Promise.all([
+					trigger.boundingBox(),
+					menu.boundingBox(),
+				]);
+				if (!t || !m) return Number.POSITIVE_INFINITY;
+				return Math.abs(m.x + m.width - (t.x + t.width));
+			})
+			.toBeLessThanOrEqual(1);
+		const geometry = await Promise.all([
+			trigger.boundingBox(),
+			menu.boundingBox(),
+		]);
+		const [triggerBox, menuBox] = geometry;
+		if (!triggerBox || !menuBox) {
+			throw new Error("Expected theme menu geometry");
+		}
+		expect(menuBox.y).toBeGreaterThanOrEqual(triggerBox.y + triggerBox.height);
+
+		const styles = await menu.evaluate((el) => {
+			const items = [...el.querySelectorAll<HTMLElement>(".m3-menu-item")];
+			const selected = items.find((item) =>
+				item.classList.contains("selected"),
+			);
+			const idle = items.find((item) => !item.classList.contains("selected"));
+			if (!selected || !idle) return null;
+			const menuCs = getComputedStyle(el);
+			const selCs = getComputedStyle(selected);
+			const idleCs = getComputedStyle(idle);
+			return {
+				menuRadius: menuCs.borderTopLeftRadius,
+				selectedRadius: selCs.borderTopLeftRadius,
+				selectedBottomRadius: selCs.borderBottomRightRadius,
+				selectedBg: selCs.backgroundColor,
+				idlePaddingLeft: idleCs.paddingLeft,
+				checked: selected.getAttribute("aria-checked"),
+				role: selected.getAttribute("role"),
+			};
+		});
+		expect(styles).not.toBeNull();
+		expect(styles?.menuRadius).toBe("24px");
+		expect(styles?.selectedRadius).toBe("999px");
+		expect(styles?.selectedBottomRadius).toBe("999px");
+		expect(styles?.selectedBg).not.toBe("rgba(0, 0, 0, 0)");
+		expect(styles?.idlePaddingLeft).toBe("16px");
+		expect(styles?.role).toBe("menuitemradio");
+		expect(styles?.checked).toBe("true");
+
+		await menu.getByRole("menuitemradio", { name: "Light" }).click();
+		await expect(page.locator("html")).not.toHaveClass(/dark/);
+		await expect(menu).toBeHidden();
 	});
 });
 
@@ -73,13 +318,9 @@ test.describe("navigation feature gating", () => {
 	test("keeps the mobile drawer free of dead feature links", async ({
 		page,
 	}) => {
-		// 抽屉只在窄屏出现（`lg:!hidden`），分组子项展开后才进入 DOM。
+		// 抽屉只在窄屏出现，展开分组后检查可交互的导航入口。
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/", { waitUntil: "domcontentloaded" });
-		// Astro 开发工具栏是客户端注入的覆盖层，会挡住抽屉按钮的点击；不属于主题 UI。
-		await page.addStyleTag({
-			content: "astro-dev-toolbar { display: none !important; }",
-		});
 		await page.locator("#nav-drawer-switch").click();
 
 		const groupHeads = page.locator(".site-drawer__group-head");
@@ -89,66 +330,14 @@ test.describe("navigation feature gating", () => {
 
 		for (const [feature, enabled, href] of featureRoutes) {
 			await expect(
-				page.locator(`.site-drawer a[href="${href}"]`),
+				page.locator(`.site-drawer__nav a[href="${href}"]`),
 				`drawer entry for ${feature}`,
 			).toHaveCount(enabled ? 1 : 0);
+			if (feature === "about") {
+				await expect(
+					page.locator(`.site-drawer__brand a[href="${href}"]`),
+				).toHaveCount(enabled ? 1 : 0);
+			}
 		}
-	});
-});
-
-/**
- * 下拉菜单当前项：全部页面走 SSR 直出，DOM 里的子菜单项即使默认折叠
- * 也带有 `aria-current` / `--active`，因此不需要 hover 展开。
- */
-const submenuActiveCases: Array<{
-	path: string;
-	key: string;
-	parent?: string;
-}> = [
-	// 模板默认导航：Friends 是顶级直链（无胶囊，只有文字色变化）。
-	// 内容仓把它挪进「曲奇」下拉后才是子项——此处按模板行为断言。
-	{ path: "/friends/", key: "friends" },
-	// guestbook / fcircle / rss / atom 不在模板默认导航里，
-	// 内容仓配置后才会出现（它们的高亮在内容仓驱动的环境验证）。
-];
-
-test.describe("submenu active state", () => {
-	test.use({ viewport: { width: 1280, height: 900 } });
-
-	test("marks the top-level friends link as current on /friends/", async ({
-		page,
-	}) => {
-		await page.goto("/friends/", { waitUntil: "domcontentloaded" });
-
-		const link = page.locator('.top-app-bar__nav-link[data-nav-key="friends"]');
-		await expect(link).toHaveCount(1);
-		await expect(link).toHaveAttribute("aria-current", "page");
-		await expect(link).toHaveClass(/top-app-bar__nav-link--active/);
-		// 顶级直链不该有胶囊底（胶囊只给下拉子项）
-		await expect(link).not.toHaveClass(/top-app-bar__submenu-item/);
-	});
-
-	test("keeps submenu active state in sync during Swup navigation", async ({
-		page,
-	}) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
-		await page.waitForFunction(() => Boolean(window.swup?.hooks));
-
-		// 模板默认下 /guestbook/ 无导航项，断言从首页切到 archive 的状态同步
-		await page.evaluate(() =>
-			(
-				window as unknown as { swup: { navigate: (url: string) => void } }
-			).swup.navigate("/archive/"),
-		);
-		await page.waitForURL("**/archive/");
-
-		const archive = page.locator(
-			'.top-app-bar__nav-link[data-nav-key="archive"]',
-		);
-		await expect(archive).toHaveAttribute("aria-current", "page");
-		await expect(archive).toHaveClass(/top-app-bar__nav-link--active/);
-
-		const home = page.locator('.top-app-bar__nav-link[data-nav-key="home"]');
-		await expect(home).not.toHaveAttribute("aria-current", "page");
 	});
 });

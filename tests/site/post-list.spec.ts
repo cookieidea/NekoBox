@@ -36,6 +36,43 @@ test.describe("文章列表布局模式", () => {
 		);
 	});
 
+	test("带图卡片保留徽章，左右封面在网格与手机上切到顶部", async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto("/");
+		const list = page.locator("#post-list");
+		const card = list.locator(".m3-blog-postcard--cover").first();
+		const cover = card.locator(".m3-blog-postcard__cover");
+		await expect(card.locator(".m3-meta-icon").first()).toBeVisible();
+		await expect(card.locator(".m3-blog-tagbadge").first()).toBeVisible();
+		await expect(cover).toHaveCSS("right", "0px");
+		await expect(cover).toHaveCSS("margin", "0px");
+		await list.evaluate((el) => el.classList.add("m3e-post-list--cover-left"));
+		await expect(cover).toHaveCSS("left", "0px");
+		await list.evaluate((el) =>
+			el.classList.replace("m3e-post-list--list", "m3e-post-list--grid"),
+		);
+		for (const [width, ratio] of [
+			[1440, "16 / 9"],
+			[320, "2 / 1"],
+		] as const) {
+			await page.setViewportSize({ width, height: 900 });
+			await expect(cover).toHaveCSS("aspect-ratio", ratio);
+			await expect
+				.poll(() =>
+					cover.evaluate(
+						(el) =>
+							el.offsetTop === 0 &&
+							el.offsetLeft === 0 &&
+							el.clientWidth === el.parentElement?.clientWidth,
+					),
+				)
+				.toBe(true);
+			expect(
+				await card.evaluate((el) => el.scrollWidth <= el.clientWidth),
+			).toBe(true);
+		}
+	});
+
 	test("SSR 输出站点默认 list 容器类", async ({ page }) => {
 		await page.goto("/");
 		await expect(page.locator("#post-list")).toHaveClass(/m3e-post-list--list/);
@@ -71,6 +108,7 @@ test.describe("文章列表布局模式", () => {
 		await page.setViewportSize({ width: 1600, height: 900 });
 		await page.goto("/");
 		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Layout", exact: true }).click();
 		// DisplaySettings 为 client:only 岛，等水合产物出现；radio 被
 		// 标签遮挡，点击可见段标签（真实用户路径）
 		const gridLabel = page.locator("#display-setting").getByText("Grid");
@@ -155,6 +193,7 @@ test.describe("文章列表布局模式", () => {
 			{ timeout: 15_000 },
 		);
 		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Layout", exact: true }).click();
 		const gridLabel = page.locator("#display-setting").getByText("Grid");
 		await gridLabel.waitFor({ state: "visible", timeout: 10_000 });
 		await gridLabel.click();

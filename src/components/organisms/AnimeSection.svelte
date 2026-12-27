@@ -1,10 +1,9 @@
 <script lang="ts">
-import Chips from "@components/atoms/action/Chips.svelte";
-import ToggleButton from "@components/atoms/action/ToggleButton.svelte";
+import ButtonGroup from "@components/atoms/action/ButtonGroup.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import TextField from "@components/atoms/input/TextField.svelte";
 import AnimeCard from "@components/molecules/AnimeCard.svelte";
+import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import ListPagination from "@components/molecules/ListPagination.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
@@ -14,7 +13,7 @@ import { createListHistory } from "@utils/list-history";
 import { flipFromRect } from "@utils/motion";
 import { normalizePage, normalizePageSize } from "@utils/pagination";
 import { onMount } from "svelte";
-import type { AnimeItem } from "../../data/anime";
+import type { AnimeItem } from "@/data/anime";
 
 export type AnimeLayoutMode = "grid" | "list";
 
@@ -41,10 +40,32 @@ let toolsEl = $state<HTMLElement | null>(null);
 let listMode = $state<AnimeLayoutMode>("grid");
 let listEl = $state<HTMLElement | null>(null);
 
+function animeKey(anime: AnimeItem) {
+	return (
+		anime.identity?.subjectId ??
+		anime.identity?.seasonId ??
+		anime.identity?.sourceId ??
+		anime.title
+	);
+}
+
 const LIST_MODE_CLASS: Record<AnimeLayoutMode, string> = {
 	grid: "anime-list--grid",
 	list: "anime-list--list",
 };
+
+const layoutItems = $derived([
+	{
+		value: "grid",
+		icon: "material-symbols:grid-view-rounded",
+		ariaLabel: i18n(I18nKey.layoutGrid),
+	},
+	{
+		value: "list",
+		icon: "material-symbols:view-list-rounded",
+		ariaLabel: i18n(I18nKey.layoutList),
+	},
+]);
 
 const statusItems = $derived(
 	Array.from(new Set(animes.map((anime) => anime.status))).map((status) => ({
@@ -77,7 +98,7 @@ const visibleItems = $derived(
 );
 
 function countLabel(count: number) {
-	return `${count} ${i18n(I18nKey.animeCounts)}`;
+	return `${count} ${i18n(count === 1 ? I18nKey.animeCount : I18nKey.animeCounts)}`;
 }
 
 const listHistory = createListHistory({
@@ -122,6 +143,10 @@ function readStoredLayoutMode(): AnimeLayoutMode {
 	return "grid";
 }
 
+function setLayoutMode(value: string) {
+	switchLayoutMode(value as AnimeLayoutMode);
+}
+
 function switchLayoutMode(mode: AnimeLayoutMode) {
 	if (mode === listMode) return;
 	const cards = Array.from(
@@ -136,7 +161,7 @@ function switchLayoutMode(mode: AnimeLayoutMode) {
 	}
 	requestAnimationFrame(() => {
 		cards.forEach((card, index) => {
-			flipFromRect(card, before[index], 400);
+			flipFromRect(card, before[index]);
 		});
 	});
 }
@@ -159,77 +184,28 @@ onMount(() => {
 
 	{#if animes.length > 0}
 		<div class="anime-section__tools" bind:this={toolsEl} tabindex="-1">
-			<div class="anime-section__search-row">
-				<div class="anime-section__search">
-					<TextField
-						type="search"
-						bind:value={() => query, setQuery}
-						placeholder={i18n(I18nKey.search)}
-						label={i18n(I18nKey.search)}
-						hideLabel
-						variant="outlined"
-						class="anime-search-field"
-					>
-						<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
-						<span slot="trailing" class="anime-section__search-trailing">
-							{#if query}
-								<button
-									type="button"
-									class="anime-section__search-clear m3-state-layer"
-									aria-label={i18n(I18nKey.clear)}
-									onclick={() => setQuery("")}
-								>
-									<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-								</button>
-							{/if}
-						</span>
-					</TextField>
-				</div>
-
-				<div class="anime-section__layout-switch" role="group" aria-label={i18n(I18nKey.layoutMode)}>
-					<ToggleButton
-						controlled
-						checked={listMode === "grid"}
-						ariaLabel={i18n(I18nKey.layoutGrid)}
-						class="anime-section__layout-btn anime-section__layout-btn--first"
-						onclick={() => switchLayoutMode("grid")}
-					>
-						<Icon icon="material-symbols:grid-view-rounded" aria-hidden="true" />
-					</ToggleButton>
-					<ToggleButton
-						controlled
-						checked={listMode === "list"}
-						ariaLabel={i18n(I18nKey.layoutList)}
-						class="anime-section__layout-btn anime-section__layout-btn--last"
-						onclick={() => switchLayoutMode("list")}
-					>
-						<Icon icon="material-symbols:view-list-rounded" aria-hidden="true" />
-					</ToggleButton>
-				</div>
-			</div>
-
-			<div class="anime-section__filter-row">
-				{#if statusItems.length > 1}
-					<div class="anime-section__chips">
-						<Chips
-							items={statusItems}
-							variant="filter"
-							bind:value={() => selectedStatus, setFilter}
-						/>
-					</div>
-				{/if}
-
-				{#if filtered.length > 0}
-					<p class="anime-section__count" aria-live="polite">{countLabel(filtered.length)}</p>
-				{/if}
-			</div>
+			<CollectionFilters
+				bind:query={() => query, setQuery}
+				bind:category={() => selectedStatus, setFilter}
+				items={statusItems.length > 1 ? statusItems : []}
+				label={i18n(I18nKey.animeFilterLabel)}
+				count={countLabel(filtered.length)}
+			>
+				<ButtonGroup
+					variant="connected"
+					items={layoutItems}
+					bind:value={() => listMode, setLayoutMode}
+					label={i18n(I18nKey.layoutMode)}
+					class="anime-section__layout-switch"
+				/>
+			</CollectionFilters>
 		</div>
 	{/if}
 
 	{#if visibleItems.length > 0}
 		{#key JSON.stringify([query, selectedStatus, currentPage])}
 			<div class="anime-list {LIST_MODE_CLASS[listMode]}" bind:this={listEl}>
-				{#each visibleItems as anime, i (anime.title)}
+				{#each visibleItems as anime, i (animeKey(anime))}
 					<AnimeCard {anime} delay={Math.min(i, 3) * 25} />
 				{/each}
 			</div>
@@ -237,14 +213,14 @@ onMount(() => {
 		{#if !mounted && filtered.length > size}
 			<noscript>
 				<div class="anime-list anime-list--grid">
-					{#each filtered.slice(size) as anime (anime.title)}
+					{#each filtered.slice(size) as anime (animeKey(anime))}
 						<AnimeCard {anime} />
 					{/each}
 				</div>
 			</noscript>
 		{/if}
 	{:else}
-		<div class="anime-section__empty">
+		<div class="anime-section__empty" role="status">
 			<span class="anime-section__empty-icon" aria-hidden="true">
 				{#if animes.length === 0}
 					<Icon icon="material-symbols:tv-off-outline-rounded" aria-hidden="true" />
@@ -271,99 +247,10 @@ onMount(() => {
 
 .anime-section
 	&__tools
-		display: flex
-		flex-direction: column
-		gap: var(--m3e-space-3)
-		padding-bottom: var(--m3e-space-5)
-		border-bottom: 1px solid var(--outline-variant)
 		outline: none
 
-	&__search-row
-		display: flex
-		align-items: center
-		gap: var(--m3e-space-3)
-		width: 100%
-
-	&__search
-		flex: 1
-		min-width: 0
-		max-width: 32rem
-
-		:global(.anime-search-field)
-			width: 100%
-			border-radius: var(--shape-corner-l)
-
-		:global(.anime-search-field input[type="search"]::-webkit-search-cancel-button)
-			-webkit-appearance: none
-			appearance: none
-
-	&__search-trailing
-		display: flex
-		align-items: center
-		&:empty
-			display: none
-
-	&__search-clear
-		display: inline-flex
-		flex-shrink: 0
-		align-items: center
-		justify-content: center
-		width: 2rem
-		height: 2rem
-		margin-right: -0.5rem
-		padding: 0
-		border: none
-		background: transparent
-		color: var(--on-surface-variant)
-		cursor: pointer
-		border-radius: var(--shape-corner-full)
-		> :global(svg)
-			width: 1.25rem
-			height: 1.25rem
-
-	&__filter-row
-		display: flex
-		flex-wrap: wrap
-		align-items: center
-		justify-content: space-between
-		gap: var(--m3e-space-3)
-		width: 100%
-
-	&__chips
-		flex: 0 1 auto
-		min-width: 0
-		max-width: 100%
-
-	&__count
-		margin: 0
-		margin-inline-start: auto
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-small)
-		white-space: nowrap
-
 	&__layout-switch
-		display: inline-flex
 		flex-shrink: 0
-		align-items: center
-		gap: 2px
-
-		:global(.anime-section__layout-btn)
-			width: 2.75rem
-			min-height: 2.75rem
-			padding: 0
-			border-radius: 50%
-			background: var(--surface-container-highest)
-			color: var(--on-surface-variant)
-
-		:global(.anime-section__layout-btn.m3-toggle-button--checked)
-			background: var(--primary)
-			color: var(--on-primary)
-
-		:global(.anime-section__layout-btn--first:not(.m3-toggle-button--checked))
-			border-radius: 50% var(--shape-corner-s) var(--shape-corner-s) 50%
-
-		:global(.anime-section__layout-btn--last:not(.m3-toggle-button--checked))
-			border-radius: var(--shape-corner-s) 50% 50% var(--shape-corner-s)
 
 	&__pagination
 		margin-top: var(--m3e-space-6)
@@ -415,6 +302,7 @@ onMount(() => {
 	display: grid
 	grid-template-columns: 1fr
 
+	/* 1408px 双列列表阈值：设计专用，非 Tailwind 断点 */
 	@media (min-width: 88rem)
 		grid-template-columns: repeat(2, minmax(0, 1fr))
 
@@ -428,7 +316,7 @@ onMount(() => {
 		border-radius: var(--shape-corner-m)
 		margin: var(--m3e-space-2) 0 var(--m3e-space-2) var(--m3e-space-2)
 
-		@media (min-width: 48rem)
+		@media (min-width: bp-md)
 			width: 11rem
 
 	:global(.anime-card__body)

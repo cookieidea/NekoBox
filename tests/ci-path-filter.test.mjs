@@ -20,14 +20,14 @@ const CLASSIFIER = fileURLToPath(
 const WORKFLOW = fileURLToPath(
 	new URL("../.github/workflows/ci.yml", import.meta.url),
 );
-const PIPELINE_SCRIPT = fileURLToPath(
-	new URL("../scripts/ci/test-shirones-pipeline.mjs", import.meta.url),
-);
 const GUARD = fileURLToPath(
 	new URL("../scripts/ci/classifier-change-guard.sh", import.meta.url),
 );
 const DETECTOR = fileURLToPath(
 	new URL("../scripts/ci/detect-browser-suites.sh", import.meta.url),
+);
+const PIPELINE_SCRIPT = fileURLToPath(
+	new URL("../scripts/ci/test-shirone-pipeline.mjs", import.meta.url),
 );
 const CAN_RUN_BASH_PATH_TESTS =
 	process.platform !== "win32" &&
@@ -113,6 +113,15 @@ test("workflow delegates changed-path outputs to the tested detector", () => {
 		/scripts\/ci\/(?:classifier-change-guard|classify-browser-suites)\.sh/,
 		"workflow must not append either intermediate result directly to GITHUB_OUTPUT",
 	);
+	const packageJob = workflow.jobs["shirone-pipeline-tests"];
+	assert.equal(packageJob.needs, undefined);
+	assert.equal(packageJob.if, undefined);
+	assert.ok(
+		packageJob.steps.some(
+			(step) => step.run === "node scripts/ci/test-shirone-pipeline.mjs",
+		),
+		"full package validation must run unconditionally through the Node runner",
+	);
 	const manifestCheck = workflow.jobs.checks.steps.find(
 		(step) => step.name === "Validate package runtime manifest",
 	);
@@ -128,10 +137,10 @@ function runWorkflowDetector(cwd, detector, base, head, outputFile) {
 	return { result, output: readFileSync(outputFile, "utf8") };
 }
 
-test("cross-repository package validation fetches the pinned Shirones commit", () => {
+test("cross-repository package validation fetches the pinned Shirone commit", () => {
 	const source = readFileSync(PIPELINE_SCRIPT, "utf8");
 	const pin = /const PIPELINE_COMMIT = "([0-9a-f]{40})"/.exec(source)?.[1];
-	assert.equal(pin, "a29d6cf4b4371bdfd9e011e5de3bb44f11b86f90");
+	assert.equal(pin, "b11a1cdfc85ac0502a47dc5472f01e34d6eb03e3");
 	assert.match(source, /"fetch", "--depth=1", "origin", PIPELINE_COMMIT/);
 	assert.doesNotMatch(source, /PIPELINE_REF|"--branch"/);
 });
@@ -397,13 +406,4 @@ test("changed-path browser classifier handles Git paths and fails closed", {
 			/Failed to compute changed paths/,
 		);
 	});
-});
-
-test("shirones pipeline job is never path-gated", () => {
-	const workflow = parseYaml(readFileSync(WORKFLOW, "utf8"));
-	const job = workflow.jobs?.["shirones-pipeline-tests"];
-	assert.ok(job, "shirones-pipeline-tests job must exist in ci.yml");
-	// AGENTS.md：该 job 必须无条件运行，不能被 needs / if 跳过
-	assert.equal(job.needs, undefined, "job must not depend on other jobs");
-	assert.equal(job.if, undefined, "job must not be skipped by an if condition");
 });

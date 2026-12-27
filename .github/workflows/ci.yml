@@ -223,6 +223,9 @@ jobs:
       - name: Build production site
         run: pnpm build
 
+      - name: Verify disabled remote-data build artifacts
+        run: pnpm check:remote-data-disabled
+
   comment-tests:
     name: Comment regression fixtures
     needs: changes
@@ -232,7 +235,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [disabled, waline, twikoo, no-toc]
+        mode: [disabled, waline, twikoo, no-toc, remote-disabled]
     env:
       CI: true
 
@@ -296,6 +299,10 @@ jobs:
       - name: Run swup container regressions with the TOC widget disabled
         if: matrix.mode == 'no-toc'
         run: pnpm exec playwright test tests/site/swup-navigation.spec.ts
+
+      - name: Run remote-data disabled regressions
+        if: matrix.mode == 'remote-disabled'
+        run: pnpm test:remote-data-disabled
 
   comments:
     # Keep the required check name stable for branch protection.
@@ -390,8 +397,8 @@ jobs:
           fi
           echo "Style regression check passed (suite selected: $SHOULD_RUN)."
 
-  shirones-pipeline-tests:
-    name: Shirones full package validation
+  shirone-pipeline-tests:
+    name: Shirone full package validation
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -412,5 +419,5 @@ jobs:
         with:
           node-version: 26.13.0
 
-      - name: Run full Shirones package validation
-        run: node scripts/ci/test-shirones-pipeline.mjs
+      - name: Run full Shirone package validation
+        run: node scripts/ci/test-shirone-pipeline.mjs

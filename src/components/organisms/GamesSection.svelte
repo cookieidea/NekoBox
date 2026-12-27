@@ -1,7 +1,6 @@
 <script lang="ts">
 /**
- * 游戏展示主体（有机体）：实时搜索 + 分类筛选（带 LoadingIndicator 过渡）
- * + 横屏卡片网格。
+ * 游戏展示主体（有机体）：实时搜索 + 分类筛选 + 横屏卡片网格。
  * - 筛选状态与搜索词/页码同步 URL（?category= / ?q= / ?page=），刷新/分享/回退保留；
  * - 网格采用拉伸对齐（landscape 卡片同高等宽成行，页脚按钮对齐），
  *   与设备页的瀑布流打包刻意区分；
@@ -9,7 +8,6 @@
  */
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import GameCard from "@components/molecules/GameCard.svelte";
 import ListPagination from "@components/molecules/ListPagination.svelte";
@@ -40,11 +38,6 @@ let query = $state("");
 let selectedCategory = $state("");
 let page = $state(1);
 let toolsEl = $state<HTMLElement | null>(null);
-
-/** 筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表 stagger 揭幕 */
-type FilterPhase = "idle" | "loading" | "out";
-let phase = $state<FilterPhase>("idle");
-let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const enabledItems = $derived(items.filter((item) => item.enable !== false));
 const activeCategories = $derived(
@@ -106,6 +99,12 @@ function setQuery(value: string) {
 	listHistory.replace();
 }
 
+function setCategory(value: string) {
+	selectedCategory = value;
+	page = 1;
+	listHistory.replace();
+}
+
 /** 切换分页：写入列表历史并滚回列表顶部 */
 function changePage(value: number) {
 	const next = normalizePage(value, totalPages);
@@ -115,29 +114,10 @@ function changePage(value: number) {
 	listHistory.scroll();
 }
 
-/** 任一筛选变化：指示器展示 → 淡出 → 网格 stagger 揭幕 */
-function onFilterChange() {
-	page = 1;
-	listHistory.replace();
-	phaseTimers.forEach(clearTimeout);
-	phase = "loading";
-	phaseTimers = [
-		setTimeout(() => {
-			phase = "out";
-		}, 300),
-		setTimeout(() => {
-			phase = "idle";
-		}, 300 + 150),
-	];
-}
-
 onMount(() => {
 	const disconnect = listHistory.connect();
 	listHistory.replace();
-	return () => {
-		disconnect();
-		phaseTimers.forEach(clearTimeout);
-	};
+	return disconnect;
 });
 </script>
 
@@ -152,40 +132,32 @@ onMount(() => {
 		<div class="games-section__tools" bind:this={toolsEl} tabindex="-1">
 			<CollectionFilters
 				bind:query={() => query, setQuery}
-				bind:category={selectedCategory}
-				items={categoryChipItems}
+				bind:category={() => selectedCategory, setCategory}
+				items={categoryChipItems.length > 1 ? categoryChipItems : []}
 				label={i18n(I18nKey.gamesCategoryLabel)}
-				count={filteredItems.length ? `${filteredItems.length} ${i18n(I18nKey.gamesCounts)}` : ""}
-				onchange={onFilterChange}
+				searchPlaceholder={i18n(I18nKey.gamesSearchPlaceholder)}
+				count={`${filteredItems.length} ${i18n(filteredItems.length === 1 ? I18nKey.gamesCount : I18nKey.gamesCounts)}`}
 			/>
 		</div>
 	{/if}
 
-	{#if phase !== "idle"}
-		<!-- 筛选过渡：contained 指示器展示后淡出，再由网格 stagger 揭幕 -->
-		<div
-			class="games-section__loading"
-			class:games-section__loading--out={phase === "out"}
-		>
-			<LoadingIndicator contained size={64} />
-		</div>
-	{:else if filteredItems.length > 0}
+	{#if visibleItems.length > 0}
 		{#key `${selectedCategory}|${query}|${currentPage}`}
-			<div class="games-section__grid" id="games-grid" aria-live="polite">
+			<div class="games-section__grid">
 				{#each visibleItems as game, index (game.id)}
 					<GameCard {game} delay={Math.min(index, 7) * 45} />
 				{/each}
 			</div>
 		{/key}
-		{#if totalPages > 1}
-			<div class="games-section__pagination">
-				<ListPagination {currentPage} {totalPages} onpagechange={changePage} />
-			</div>
-		{/if}
 	{:else}
-		<div class="games-section__empty">
+		<div class="games-section__empty" role="status">
 			<Icon icon="material-symbols:sports-esports-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.gamesNoResults)}</span>
+			<span>{enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.gamesNoResults)}</span>
+		</div>
+	{/if}
+	{#if totalPages > 1}
+		<div class="games-section__pagination">
+			<ListPagination {currentPage} {totalPages} onpagechange={changePage} />
 		</div>
 	{/if}
 </Card>
@@ -194,16 +166,6 @@ onMount(() => {
 @import "../../styles/breakpoints.styl"
 
 .games-section
-	&__loading
-		display: flex
-		align-items: center
-		justify-content: center
-		min-height: 11rem
-		padding-top: 1.5rem
-
-		&--out
-			animation: games-loading-out var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate) both
-
 	&__pagination
 		margin-top: var(--m3e-space-6)
 		min-height: 3rem
@@ -234,13 +196,4 @@ onMount(() => {
 
 		@media (min-width: bp-md)
 			grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr))
-
-/* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
-@keyframes games-loading-out
-	from
-		opacity: 1
-		transform: none
-	to
-		opacity: 0
-		transform: scale(0.96)
 </style>

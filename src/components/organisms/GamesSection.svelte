@@ -2,7 +2,7 @@
 /**
  * 游戏展示主体（有机体）：实时搜索 + 分类筛选（带 LoadingIndicator 过渡）
  * + 横屏卡片网格。
- * - 筛选状态与搜索词同步 URL（?category= / ?q=），刷新/分享/回退保留；
+ * - 筛选状态与搜索词/页码同步 URL（?category= / ?q= / ?page=），刷新/分享/回退保留；
  * - 网格采用拉伸对齐（landscape 卡片同高等宽成行，页脚按钮对齐），
  *   与设备页的瀑布流打包刻意区分；
  * - 卡片为横屏封面主视觉的 GameCard。
@@ -16,6 +16,7 @@ import ListPagination from "@components/molecules/ListPagination.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { createListHistory } from "@utils/list-history";
 import { normalizePage, normalizePageSize } from "@utils/pagination";
 import { onMount } from "svelte";
 import type { GameCategory, GameItem } from "@/types/gamesConfig";
@@ -38,8 +39,7 @@ let {
 let query = $state("");
 let selectedCategory = $state("");
 let page = $state(1);
-let lastQuery = $state("");
-let initialized = false;
+let toolsEl = $state<HTMLElement | null>(null);
 
 /** 筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表 stagger 揭幕 */
 type FilterPhase = "idle" | "loading" | "out";
@@ -77,8 +77,7 @@ const filteredItems = $derived.by(() => {
 	});
 });
 
-// 分页：与番剧页同一套（utils/pagination + ListPagination），
-// 游戏库动辄上百款，全量堆在一页会拖慢首屏与滚动。
+// 分页：与番剧页同一套（utils/pagination + ListPagination + 列表历史）
 const size = $derived(normalizePageSize(pageSize));
 const totalPages = $derived(Math.ceil(filteredItems.length / size));
 const currentPage = $derived(normalizePage(page, totalPages));
@@ -86,19 +85,40 @@ const visibleItems = $derived(
 	filteredItems.slice((currentPage - 1) * size, currentPage * size),
 );
 
-/** 切换分页：回到顶部，避免停留在上一页的滚动位置 */
+const listHistory = createListHistory({
+	read: (params) => {
+		query = params.get("q") || "";
+		selectedCategory = params.get("category") || "";
+		page = normalizePage(params.get("page"), totalPages);
+	},
+	write: (params) => {
+		for (const key of ["q", "category", "page"]) params.delete(key);
+		if (query.trim()) params.set("q", query.trim());
+		if (selectedCategory) params.set("category", selectedCategory);
+		if (currentPage > 1) params.set("page", String(currentPage));
+	},
+	element: () => toolsEl,
+});
+
+function setQuery(value: string) {
+	query = value;
+	page = 1;
+	listHistory.replace();
+}
+
+/** 切换分页：写入列表历史并滚回列表顶部 */
 function changePage(value: number) {
 	const next = normalizePage(value, totalPages);
 	if (next === currentPage) return;
 	page = next;
-	document
-		.getElementById("games-grid")
-		?.scrollIntoView({ behavior: "smooth", block: "start" });
+	listHistory.push();
+	listHistory.scroll();
 }
 
 /** 任一筛选变化：指示器展示 → 淡出 → 网格 stagger 揭幕 */
 function onFilterChange() {
 	page = 1;
+	listHistory.replace();
 	phaseTimers.forEach(clearTimeout);
 	phase = "loading";
 	phaseTimers = [
@@ -111,43 +131,11 @@ function onFilterChange() {
 	];
 }
 
-// URL 参数同步（?category= / ?q=）
-$effect(() => {
-	const c = selectedCategory;
-	const q = query;
-	const p = currentPage;
-	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("category");
-	params.delete("q");
-	params.delete("page");
-	if (c) params.set("category", c);
-	if (q.trim()) params.set("q", q.trim());
-	if (p > 1) params.set("page", String(p));
-	const qs = params.toString();
-	history.replaceState(
-		history.state,
-		"",
-		qs ? `?${qs}` : window.location.pathname,
-	);
-});
-
-// 搜索词变化（输入框直接 bind:query，不经过 onFilterChange）时回到第 1 页
-$effect(() => {
-	const q = query;
-	if (!initialized || q === lastQuery) return;
-	lastQuery = q;
-	page = 1;
-});
-
 onMount(() => {
-	const params = new URLSearchParams(window.location.search);
-	selectedCategory = params.get("category") || "";
-	query = params.get("q") || "";
-	lastQuery = query;
-	page = normalizePage(params.get("page"), totalPages);
-	initialized = true;
+	const disconnect = listHistory.connect();
+	listHistory.replace();
 	return () => {
+		disconnect();
 		phaseTimers.forEach(clearTimeout);
 	};
 });
@@ -161,14 +149,16 @@ onMount(() => {
 	/>
 
 	{#if enabledItems.length > 0}
-		<CollectionFilters
-			bind:query
-			bind:category={selectedCategory}
-			items={categoryChipItems}
-			label={i18n(I18nKey.gamesCategoryLabel)}
-			count={filteredItems.length ? `${filteredItems.length} ${i18n(I18nKey.gamesCounts)}` : ""}
-			onchange={onFilterChange}
-		/>
+		<div class="games-section__tools" bind:this={toolsEl} tabindex="-1">
+			<CollectionFilters
+				bind:query={() => query, setQuery}
+				bind:category={selectedCategory}
+				items={categoryChipItems}
+				label={i18n(I18nKey.gamesCategoryLabel)}
+				count={filteredItems.length ? `${filteredItems.length} ${i18n(I18nKey.gamesCounts)}` : ""}
+				onchange={onFilterChange}
+			/>
+		</div>
 	{/if}
 
 	{#if phase !== "idle"}

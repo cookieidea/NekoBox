@@ -76,6 +76,7 @@ export const es: Translation = {
 	[Key.siteInfoNone]: "Ninguna",
 	[Key.moments]: "Momentos",
 	[Key.momentsNoResults]: "No hay momentos que coincidan con los filtros",
+	[Key.momentsLoadFailed]: "Error al cargar los momentos",
 	[Key.momentsBanner]: "Notas cortas — vida, trabajo y pequeñas alegrías.",
 	[Key.momentsCount]: "momento",
 	[Key.momentsCounts]: "momentos",
@@ -458,7 +459,7 @@ export const es: Translation = {
 	[Key.layoutGrid]: "Cuadrícula",
 	[Key.resetConfirmTitle]: "¿Restablecer tema?",
 	[Key.resetConfirmMessage]:
-		"Se restaurarán el tono, estilo de color y especificación predeterminados.",
+		"Se restaurarán todos los ajustes de visualización a los valores predeterminados del sitio.",
 	[Key.cancel]: "Cancelar",
 	[Key.reset]: "Restablecer",
 

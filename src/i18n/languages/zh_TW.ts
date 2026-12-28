@@ -72,6 +72,7 @@ export const zh_TW: Translation = {
 	[Key.siteInfoNone]: "無",
 	[Key.moments]: "動態",
 	[Key.momentsNoResults]: "沒有符合條件的動態",
+	[Key.momentsLoadFailed]: "動態載入失敗",
 	[Key.momentsBanner]: "隨手記錄的碎碎念 —— 生活、折騰與一切小確幸。",
 	[Key.momentsCount]: "則動態",
 	[Key.momentsCounts]: "則動態",
@@ -441,7 +442,7 @@ export const zh_TW: Translation = {
 	[Key.layoutList]: "列表",
 	[Key.layoutGrid]: "網格",
 	[Key.resetConfirmTitle]: "重置主題設定？",
-	[Key.resetConfirmMessage]: "將恢復為站點預設的色相、配色風格與 Color Spec。",
+	[Key.resetConfirmMessage]: "所有顯示設定都將恢復為站點預設值。",
 	[Key.cancel]: "取消",
 	[Key.reset]: "重設",
 

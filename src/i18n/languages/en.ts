@@ -75,6 +75,7 @@ export const en: Translation = {
 	[Key.siteInfoNone]: "None",
 	[Key.moments]: "Moments",
 	[Key.momentsNoResults]: "No moments matched your filters",
+	[Key.momentsLoadFailed]: "Failed to load moments",
 	[Key.momentsBanner]:
 		"Short notes — bits of life, work and everything in between.",
 	[Key.momentsCount]: "moment",
@@ -455,7 +456,7 @@ export const en: Translation = {
 	[Key.layoutGrid]: "Grid",
 	[Key.resetConfirmTitle]: "Reset theme settings?",
 	[Key.resetConfirmMessage]:
-		"This will restore the default hue, color style and color spec.",
+		"This will restore all display settings to the site defaults.",
 	[Key.cancel]: "Cancel",
 	[Key.reset]: "Reset",
 

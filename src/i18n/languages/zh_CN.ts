@@ -72,6 +72,7 @@ export const zh_CN: Translation = {
 	[Key.siteInfoNone]: "无",
 	[Key.moments]: "动态",
 	[Key.momentsNoResults]: "没有符合条件的动态",
+	[Key.momentsLoadFailed]: "动态加载失败",
 	[Key.momentsBanner]: "随手记录的碎碎念 —— 生活、折腾与一切小确幸。",
 	[Key.momentsCount]: "条动态",
 	[Key.momentsCounts]: "条动态",
@@ -441,7 +442,7 @@ export const zh_CN: Translation = {
 	[Key.layoutList]: "列表",
 	[Key.layoutGrid]: "网格",
 	[Key.resetConfirmTitle]: "重置主题设置？",
-	[Key.resetConfirmMessage]: "将恢复为站点默认的色相、配色风格与 Color Spec。",
+	[Key.resetConfirmMessage]: "所有显示设置都将恢复为站点默认值。",
 	[Key.cancel]: "取消",
 	[Key.reset]: "重置",
 

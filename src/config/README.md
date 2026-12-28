@@ -134,6 +134,7 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 | `gamesConfig.ts` | 游戏页行为控制：页面总开关、游戏分类清单与单项禁用列表（游戏清单维护在 `src/data/games.ts`，封面支持 src/assets 相对路径、/public 绝对路径与远程 URL）；关闭页面时导航入口同步隐藏 |
 | `animeConfig.ts` | 番剧页与外部追番数据源：数据源选择（本地 / Bangumi 快照 / Bilibili 快照）、失败降级、提供方凭据环境配置与快照生命周期管理（本地番剧维护在 `src/data/anime.ts`） |
 | `llmsConfig.ts` | 大语言模型与 AI 友好内容系统：`/llms.txt`（索引）与 `/llms-full.txt`（全量正文汇编）静态端点生成控制、加密文章过滤、排除标签与自定义章节配置；支持内容仓 `config/llms.yaml` 覆盖（领域键 `llms`） |
+| `momentsConfig.ts` | 动态页配置：页面总开关、标题/描述，以及数据源模式 `provider`（`"local"` 默认仅本地动态 / `"memos"` 客户端按需拉取 Memos 公开 API，可配置失败回退 / `"mixed"` 本地与 Memos 合并排序）；`memos.apiUrl` 填公开列表端点（26.x 为 `https://memo.example.com/api/memos`，0.30/0.31 为 `https://memo.example.com/api/v1/memos`，客户端自动匹配对应附件路由并过滤非公开与评论条目），仅支持匿名公开读取，**禁止**在 URL 中携带 token 等凭据参数；默认 `"local"` 时零额外请求且不加载适配器；支持内容仓 `config/moments.yaml` 覆盖（领域键 `moments`） |
 | `seriesConfig.ts` | 系列连载：`/series/` 索引与 `/series/<slug>/` 详情页总开关（默认开启）、索引页 `title`/`description`（`$t:` i18n 引用或字面量，描述留空用动态汇总）、文章内系列块位置 `cardPosition: "top" \| "bottom"`（top = 元信息区下方、正文之前；bottom = 正文之后、版权/分享/延伸阅读之前）；支持内容仓 `config/series.yaml` 覆盖（领域键 `series`）。关闭时系列页 404、导航/侧栏/sitemap 入口裁剪、文章内系列卡消失（系列实体与文章 frontmatter 见 `shirone-writing` 与内容分离文档） |
 
 非首页 Banner 的标题、说明和可选日期由各页面通过 `MainGridLayout` 提供，并在 Swup 导航后从被替换的主内容容器同步。该上下文默认显示、不设配置开关；说明为空或与标题相同时自动省略，移动端非首页仍沿用紧凑布局并隐藏 Banner。
@@ -339,7 +340,7 @@ tracks: [
 `showLyrics: true` 允许有歌词来源的当前曲目显示标题栏按钮，省略或关闭时隐藏。仅发布有权分享的歌词。
 
 - **本地**：手填 `lyrics` 优先，其次是音频旁同名的 `.lrc`，最后是内嵌歌词。同名文件不依赖 `parseMetadata`；内嵌歌词需同时开启它。`translation` 需单独指定，`demo.zh.lrc` 不会自动匹配。
-- **在线**：读取接口返回的 HTTPS `lrc` 地址。展开歌词时才请求正文。支持 LRC 文本和 `lyric` / `tlyric` JSON，接口需允许跨域读取。返回链接不代表一定有歌词。
+- **在线**：读取接口返回的 HTTPS `lrc` 地址。展开歌词时才请求正文。兼容纯 LRC、`lyric` / `tlyric` / `trans` JSON，以及常见的 Base64、JSONP、内联括号翻译等 Meting 接口响应；接口需允许跨域读取。返回链接不代表一定有歌词。
 - **按曲目覆盖**：`lyricsById` 对原文和翻译分别优先。键使用播放器曲目 ID，在线格式为 `meting-平台-歌曲ID`。曲目未返回 `id` 时会尝试读取播放地址的 `id` 参数。下面的 `12345` 要换成歌曲 ID，不能填歌单 ID。
 
 ```ts

@@ -74,6 +74,7 @@ export const ja: Translation = {
 	[Key.siteInfoNone]: "なし",
 	[Key.moments]: "モーメンツ",
 	[Key.momentsNoResults]: "条件に一致するモーメンツはありません",
+	[Key.momentsLoadFailed]: "モーメンツの読み込みに失敗しました",
 	[Key.momentsBanner]:
 		"ふとした瞬間を気軽に記録 —— 日々、制作、そして小さな幸せ。",
 	[Key.momentsCount]: "件",
@@ -453,7 +454,8 @@ export const ja: Translation = {
 	[Key.layoutList]: "リスト",
 	[Key.layoutGrid]: "グリッド",
 	[Key.resetConfirmTitle]: "テーマをリセットしますか？",
-	[Key.resetConfirmMessage]: "既定の色相・配色スタイル・配色仕様に戻ります。",
+	[Key.resetConfirmMessage]:
+		"表示に関するすべての設定がサイトの既定値に戻ります。",
 	[Key.cancel]: "キャンセル",
 	[Key.reset]: "リセット",
 

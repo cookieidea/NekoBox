@@ -72,6 +72,7 @@ export const th: Translation = {
 	[Key.siteInfoNone]: "ไม่มี",
 	[Key.moments]: "โมเมนต์",
 	[Key.momentsNoResults]: "ไม่มีโมเมนต์ที่ตรงกับตัวกรอง",
+	[Key.momentsLoadFailed]: "โหลดโมเมนต์ไม่สำเร็จ",
 	[Key.momentsBanner]: "บันทึกสั้น ๆ — ชีวิต งาน และความสุขเล็ก ๆ",
 	[Key.momentsCount]: "ชิ้น",
 	[Key.momentsCounts]: "ชิ้น",
@@ -440,7 +441,7 @@ export const th: Translation = {
 	[Key.layoutList]: "รายการ",
 	[Key.layoutGrid]: "กริด",
 	[Key.resetConfirmTitle]: "รีเซ็ตธีมหรือไม่",
-	[Key.resetConfirmMessage]: "จะคืนค่าสีหลัก สไตล์สี และสเปกสีกลับเป็นค่าเริ่มต้น",
+	[Key.resetConfirmMessage]: "การตั้งค่าการแสดงผลทั้งหมดจะกลับเป็นค่าเริ่มต้นของเว็บไซต์",
 	[Key.cancel]: "ยกเลิก",
 	[Key.reset]: "รีเซ็ต",
 

@@ -40,7 +40,22 @@ function deepMerge(base: unknown, override: unknown): unknown {
 export function withUserConfig<T>(domain: string, defaults: T): T {
 	const override = userConfigOverrides[domain];
 	if (override === undefined) return defaults;
-	return deepMerge(defaults, override) as T;
+	const merged = deepMerge(defaults, override) as T;
+	// 语言列表是声明式的：内容仓写出的 locales 就是完整清单，
+	// 需要整体替换默认值，否则无法从主题默认的 en/zh_CN/ja 中删掉某种语言。
+	if (
+		domain === "site" &&
+		isPlainObject(override) &&
+		isPlainObject(override.localization) &&
+		isPlainObject(override.localization.locales)
+	) {
+		const localization = (merged as { localization?: Record<string, unknown> })
+			.localization;
+		if (localization) {
+			localization.locales = override.localization.locales;
+		}
+	}
+	return merged;
 }
 
 /**

@@ -535,4 +535,5 @@ export const th: Translation = {
 	[Key.recentCommentsJustNow]: "เมื่อสักครู่",
 	[Key.recentCommentsMinutesAgo]: "{n} นาทีที่แล้ว",
 	[Key.recentCommentsHoursAgo]: "{n} ชั่วโมงที่แล้ว",
-	[Key.recentCommentsDaysAgo]: "{n} วันที่แล้ว",};
+	[Key.recentCommentsDaysAgo]: "{n} วันที่แล้ว",
+};

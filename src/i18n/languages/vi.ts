@@ -554,4 +554,5 @@ export const vi: Translation = {
 	[Key.recentCommentsJustNow]: "vừa xong",
 	[Key.recentCommentsMinutesAgo]: "{n} phút trước",
 	[Key.recentCommentsHoursAgo]: "{n} giờ trước",
-	[Key.recentCommentsDaysAgo]: "{n} ngày trước",};
+	[Key.recentCommentsDaysAgo]: "{n} ngày trước",
+};

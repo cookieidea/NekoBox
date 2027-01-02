@@ -555,4 +555,5 @@ export const tr: Translation = {
 	[Key.recentCommentsJustNow]: "az önce",
 	[Key.recentCommentsMinutesAgo]: "{n} dk önce",
 	[Key.recentCommentsHoursAgo]: "{n} sa önce",
-	[Key.recentCommentsDaysAgo]: "{n} gün önce",};
+	[Key.recentCommentsDaysAgo]: "{n} gün önce",
+};

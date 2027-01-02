@@ -548,4 +548,5 @@ export const ko: Translation = {
 	[Key.recentCommentsJustNow]: "방금 전",
 	[Key.recentCommentsMinutesAgo]: "{n}분 전",
 	[Key.recentCommentsHoursAgo]: "{n}시간 전",
-	[Key.recentCommentsDaysAgo]: "{n}일 전",};
+	[Key.recentCommentsDaysAgo]: "{n}일 전",
+};

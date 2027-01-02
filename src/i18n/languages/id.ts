@@ -557,4 +557,5 @@ export const id: Translation = {
 	[Key.recentCommentsJustNow]: "baru saja",
 	[Key.recentCommentsMinutesAgo]: "{n} menit lalu",
 	[Key.recentCommentsHoursAgo]: "{n} jam lalu",
-	[Key.recentCommentsDaysAgo]: "{n} hari lalu",};
+	[Key.recentCommentsDaysAgo]: "{n} hari lalu",
+};

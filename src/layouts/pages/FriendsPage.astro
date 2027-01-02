@@ -8,7 +8,11 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { buildLocalizedPageMeta } from "@utils/localized-page";
-import { friendsConfig, resolveFriendsApplyOptions, siteConfig } from "@/config";
+import {
+	friendsConfig,
+	resolveFriendsApplyOptions,
+	siteConfig,
+} from "@/config";
 import { getFriendsList } from "@/data/friends";
 
 interface Props {

@@ -535,4 +535,5 @@ export const zh_TW: Translation = {
 	[Key.recentCommentsJustNow]: "剛剛",
 	[Key.recentCommentsMinutesAgo]: "{n} 分鐘前",
 	[Key.recentCommentsHoursAgo]: "{n} 小時前",
-	[Key.recentCommentsDaysAgo]: "{n} 天前",};
+	[Key.recentCommentsDaysAgo]: "{n} 天前",
+};

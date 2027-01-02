@@ -555,4 +555,5 @@ export const es: Translation = {
 	[Key.recentCommentsJustNow]: "ahora mismo",
 	[Key.recentCommentsMinutesAgo]: "hace {n} min",
 	[Key.recentCommentsHoursAgo]: "hace {n} h",
-	[Key.recentCommentsDaysAgo]: "hace {n} d",};
+	[Key.recentCommentsDaysAgo]: "hace {n} d",
+};

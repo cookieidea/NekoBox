@@ -551,4 +551,5 @@ export const ja: Translation = {
 	[Key.recentCommentsJustNow]: "たった今",
 	[Key.recentCommentsMinutesAgo]: "{n}分前",
 	[Key.recentCommentsHoursAgo]: "{n}時間前",
-	[Key.recentCommentsDaysAgo]: "{n}日前",};
+	[Key.recentCommentsDaysAgo]: "{n}日前",
+};

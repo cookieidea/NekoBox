@@ -12,6 +12,7 @@ import { siteMarkdownProcessor } from "./markdown-processor.mjs";
 let renderer:
 	| ReturnType<typeof siteMarkdownProcessor.createRenderer>
 	| undefined;
+const feedPostsCache = new Map<string, Promise<FeedPostItem[]>>();
 
 export interface FeedPostItem {
 	id: string;
@@ -63,9 +64,31 @@ export function stripInvalidXmlChars(str: string): string {
 	);
 }
 
-export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
+export function getFeedPosts(
+	site: URL,
+	locale?: string,
+): Promise<FeedPostItem[]> {
+	if (!import.meta.env.PROD) return renderFeedPosts(site, locale);
+
+	const key = `${site.href}\0${locale ?? ""}`;
+	let posts = feedPostsCache.get(key);
+	if (!posts) {
+		posts = renderFeedPosts(site, locale).catch((error) => {
+			feedPostsCache.delete(key);
+			throw error;
+		});
+		feedPostsCache.set(key, posts);
+	}
+	return posts;
+}
+
+async function renderFeedPosts(
+	site: URL,
+	locale?: string,
+): Promise<FeedPostItem[]> {
 	// 列出版：未列出（hidden）文章不进 RSS/Atom 订阅源
-	const blog = await getListedPosts();
+	const blog = await getListedPosts(locale);
+	const translate = (key: I18nKey) => (locale ? i18n(key, locale) : i18n(key));
 
 	return Promise.all(
 		blog.map(async (post) => {
@@ -73,7 +96,7 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 			let contentHtml: string;
 
 			if (isEncrypted) {
-				const notice = i18n(I18nKey.postRssEncryptedNotice);
+				const notice = translate(I18nKey.postRssEncryptedNotice);
 				contentHtml = `<p><em>🔒 ${notice}</em></p>`;
 			} else {
 				const isMdx =
@@ -84,7 +107,10 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 					? sanitizeMdxForFeed(rawContent) || post.data.description || ""
 					: rawContent;
 				const cleanedContent = stripInvalidXmlChars(contentToRender);
-				renderer ??= siteMarkdownProcessor.createRenderer({});
+				renderer ??= siteMarkdownProcessor.createRenderer({}).catch((error) => {
+					renderer = undefined;
+					throw error;
+				});
 				const { code } = await (await renderer).render(cleanedContent, {
 					fileURL: post.filePath
 						? pathToFileURL(resolve(post.filePath))
@@ -111,7 +137,7 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 				updated,
 				description:
 					isEncrypted && post.data.hideHomeContent
-						? i18n(I18nKey.postEncryptedSummary)
+						? translate(I18nKey.postEncryptedSummary)
 						: post.data.description || "",
 				contentHtml,
 				category: post.data.category || undefined,
@@ -141,11 +167,10 @@ export function buildAtomXml({
 	feedUrl,
 	items,
 }: BuildAtomXmlOptions): string {
-	const latestUpdated = items.reduce(
-		// biome-ignore lint/complexity/useMathMinMax: item.updated 是 Date，Math.max 会把它转成 number，导致后面的 toISOString 崩
-		(latest, item) => (item.updated > latest ? item.updated : latest),
-		new Date(0),
-	);
+	let latestUpdated = new Date(0);
+	for (const item of items) {
+		if (item.updated > latestUpdated) latestUpdated = item.updated;
+	}
 
 	const entries = items
 		.map(

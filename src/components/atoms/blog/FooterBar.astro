@@ -1,4 +1,7 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+
 /**
  * M3E 博客原子 — FooterBar 页脚栏。
  * 数据驱动：copyright（名称/年份）+ 链接组 + 归属行；链接 primary 强调。
@@ -18,7 +21,7 @@ interface Props {
 	poweredBy?: FooterLink[];
 	version?: string;
 	versionHref?: string;
-	/** 版本号前面的文案，默认 "Version" */
+	/** 版本号前面的文案，默认跟随当前语言（i18n version） */
 	versionLabel?: string;
 	/** 自定义注入的页脚 HTML（来自 FooterConfig.html） */
 	customHtml?: string;
@@ -32,7 +35,7 @@ const {
 	poweredBy = [],
 	version = "",
 	versionHref = "",
-	versionLabel = "Version",
+	versionLabel,
 	customHtml = "",
 	class: className,
 } = Astro.props;
@@ -43,7 +46,7 @@ const {
 	<div class="m3-blog-footer__inner">
 		{customHtml && <div class="m3-blog-footer__custom" set:html={customHtml} />}
 		<p class="m3-blog-footer__text">
-			&copy; {year} {name}. All Rights Reserved.
+			&copy; {year} {name}. {i18n(I18nKey.allRightsReserved)}
 			{links.map((l) => (
 				<Fragment>
 					<span class="m3-blog-footer__sep" aria-hidden="true">/</span>
@@ -58,7 +61,7 @@ const {
 		</p>
 		{poweredBy.length > 0 && (
 			<p class="m3-blog-footer__text">
-				Powered by{" "}
+				{i18n(I18nKey.poweredBy)}{" "}
 				{poweredBy.map((l, i) => (
 					<Fragment>
 						{i > 0 && <span class="m3-blog-footer__sep" aria-hidden="true">&amp;</span>}
@@ -74,7 +77,7 @@ const {
 					<Fragment>
 						<span class="m3-blog-footer__sep" aria-hidden="true">/</span>
 						<span class="m3-blog-footer__version">
-							<span>{versionLabel}</span>
+							<span>{versionLabel || i18n(I18nKey.version)}</span>
 							{versionHref ? (
 								<a
 									class="m3-blog-footer__link"

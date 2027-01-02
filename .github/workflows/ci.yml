@@ -121,7 +121,7 @@ jobs:
 
       - name: Check TypeScript declarations
         # Astro check already generated the content types in this job.
-        run: node scripts/type-check.mjs
+        run: pnpm exec tsc --noEmit --isolatedDeclarations
 
       - name: Check Svelte diagnostics
         run: pnpm exec svelte-check --tsconfig ./tsconfig.json
@@ -225,6 +225,9 @@ jobs:
 
       - name: Verify disabled remote-data build artifacts
         run: pnpm check:remote-data-disabled
+
+      - name: Verify disabled localization build artifacts
+        run: pnpm check:localization-disabled
 
   comment-tests:
     name: Comment regression fixtures

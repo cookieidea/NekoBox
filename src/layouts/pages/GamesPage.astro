@@ -1,0 +1,75 @@
+---
+import GamesSection from "@components/organisms/GamesSection.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { localizeItems } from "@i18n/localized-content";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { resolveAsset } from "@utils/asset-utils";
+import { resolveGamesData } from "@utils/feature-data";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { gamesConfig } from "@/config/gamesConfig";
+import { resolveSteamOptions, steamConfig } from "@/config/steamConfig";
+import { loadSteamGames, mergeSteamFirst } from "@/utils/steam-games";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const pageTitle = resolveI18nText(gamesConfig.title, I18nKey.games, locale);
+const pageDescription = resolveI18nText(
+	gamesConfig.description,
+	I18nKey.gamesBanner,
+	locale,
+);
+const meta = buildLocalizedPageMeta({ locale, path: "/games/" });
+const categories = localizeItems(gamesConfig.categories, locale);
+
+// 手写条目（data/games.ts）与 Steam 同步条目的合并：Steam 优先，
+// 同名手写条目让位；未开启 Steam 时 loadSteamGames 返回空数组，行为与改动前完全一致。
+const steamOptions = resolveSteamOptions(steamConfig);
+const manualGames = resolveGamesData(gamesConfig, undefined, locale);
+const mergedGames = mergeSteamFirst(manualGames, loadSteamGames(steamOptions));
+
+// 展示顺序：正在玩和通关优先，吃灰其次，愿望单垫底。
+// Array.prototype.sort 是稳定排序，所以同一状态内保留各自的原始顺序
+// （Steam 条目按 display.sortBy 排好，手写条目保持 games.ts 里的定义顺序）。
+const STATUS_DISPLAY_ORDER: Record<string, number> = {
+	playing: 0,
+	completed: 1,
+	backlog: 2,
+	wishlist: 3,
+};
+mergedGames.sort(
+	(a, b) =>
+		(STATUS_DISPLAY_ORDER[a.status] ?? 9) -
+		(STATUS_DISPLAY_ORDER[b.status] ?? 9),
+);
+
+const items = await Promise.all(
+	mergedGames.map(async (game) => ({
+		...game,
+		cover: game.cover ? await resolveAsset(game.cover) : undefined,
+	})),
+);
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="games"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<GamesSection
+		{categories}
+		{items}
+		title={pageTitle}
+		subtitle={pageDescription}
+		pageSize={gamesConfig.pageSize ?? 24}
+		client:visible
+	/>
+</MainGridLayout>

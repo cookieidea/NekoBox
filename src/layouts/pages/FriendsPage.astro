@@ -1,0 +1,86 @@
+---
+import FriendApplyPanel from "@components/organisms/FriendApplyPanel.svelte";
+import FriendSection from "@components/organisms/FriendSection.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { localizeItem } from "@i18n/localized-content";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { friendsConfig, resolveFriendsApplyOptions, siteConfig } from "@/config";
+import { getFriendsList } from "@/data/friends";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const pageTitle = resolveI18nText(friendsConfig.title, I18nKey.friends, locale);
+const pageDescription = resolveI18nText(
+	friendsConfig.description,
+	I18nKey.friendsBanner,
+	locale,
+);
+const meta = buildLocalizedPageMeta({ locale, path: "/friends/" });
+
+const applyOptions = resolveFriendsApplyOptions(friendsConfig);
+// NekoBox 旁的站点标识用 favicon，和浏览器标签页一致
+const localizedSiteConfig = localizeItem(siteConfig, locale);
+const siteFavicon = siteConfig.favicon?.[0]?.src ?? "";
+// 标题图标用站点 favicon（与浏览器标签页一致），没有配置时组件内回退到默认图标
+const siteOrigin = (siteConfig.site || "").replace(/\/+$/, "");
+const rssUrl = applyOptions?.rss?.startsWith("http")
+	? applyOptions.rss
+	: `${siteOrigin}${applyOptions?.rss ?? "/rss.xml"}`;
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="friends"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<div class="friends-page">
+		<FriendSection
+			friends={getFriendsList(locale)}
+			title={pageTitle}
+			subtitle={pageDescription}
+			pageSize={friendsConfig.pageSize}
+			client:visible
+		/>
+
+		{applyOptions && (
+			<FriendApplyPanel
+				siteName={resolveI18nText(localizedSiteConfig.title, I18nKey.friends, locale)}
+				siteDesc={resolveI18nText(localizedSiteConfig.subtitle, I18nKey.friendsBanner, locale)}
+				siteUrl={siteOrigin}
+				avatar={siteFavicon}
+				rss={rssUrl}
+				screenshot={applyOptions.screenshot ?? ""}
+				email={applyOptions.email ?? ""}
+				issueUrl={applyOptions.issueUrl ?? ""}
+				notes={applyOptions.notes?.length
+					? applyOptions.notes
+					: [
+							i18n(I18nKey.friendsApplyRule1, locale),
+							i18n(I18nKey.friendsApplyRule2, locale),
+							i18n(I18nKey.friendsApplyRule3, locale),
+							i18n(I18nKey.friendsApplyRule4, locale),
+						]}
+				client:visible
+			/>
+		)}
+	</div>
+</MainGridLayout>
+
+<style>
+	.friends-page {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+</style>

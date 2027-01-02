@@ -1,67 +1,16 @@
 ---
-/** 游戏页：配置层规则在构建期结合数据层传入交互岛，路由负责开关与编排。 */
-import GamesSection from "@components/organisms/GamesSection.svelte";
-import I18nKey from "@i18n/i18nKey";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { resolveAsset } from "@utils/asset-utils";
-import { resolveI18nText } from "@utils/i18n-utils";
+import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
+import { getRootRedirectPath } from "@i18n/localization";
+import GamesPage from "@layouts/pages/GamesPage.astro";
 import { gamesConfig } from "@/config/gamesConfig";
-import { resolveSteamOptions, steamConfig } from "@/config/steamConfig";
-import { resolveGamesData } from "@/utils/feature-data";
-import { loadSteamGames, mergeSteamFirst } from "@/utils/steam-games";
 
 if (!gamesConfig.enable) {
 	return Astro.redirect("/404/");
 }
 
-const pageTitle = resolveI18nText(gamesConfig.title, I18nKey.games);
-const pageDescription = resolveI18nText(
-	gamesConfig.description,
-	I18nKey.gamesBanner,
-);
-
-// 手写条目（data/games.ts）与 Steam 同步条目的合并：Steam 优先，
-// 同名手写条目让位；未开启 Steam 时 loadSteamGames 返回空数组，行为与改动前完全一致。
-const steamOptions = resolveSteamOptions(steamConfig);
-const manualGames = resolveGamesData(gamesConfig);
-const mergedGames = mergeSteamFirst(manualGames, loadSteamGames(steamOptions));
-
-// 展示顺序：正在玩和通关优先，吃灰其次，愿望单垫底。
-// Array.prototype.sort 是稳定排序，所以同一状态内保留各自的原始顺序
-// （Steam 条目按 display.sortBy 排好，手写条目保持 games.ts 里的定义顺序）。
-const STATUS_DISPLAY_ORDER: Record<string, number> = {
-	playing: 0,
-	completed: 1,
-	backlog: 2,
-	wishlist: 3,
-};
-mergedGames.sort(
-	(a, b) =>
-		(STATUS_DISPLAY_ORDER[a.status] ?? 9) -
-		(STATUS_DISPLAY_ORDER[b.status] ?? 9),
-);
-
-// 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
-// /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
-const items = await Promise.all(
-	mergedGames.map(async (game) => ({
-		...game,
-		cover: game.cover ? await resolveAsset(game.cover) : undefined,
-	})),
-);
+const localization = getSiteLocalization();
+const redirect = getRootRedirectPath(localization, "/games/");
+if (redirect) return Astro.redirect(redirect);
 ---
 
-<MainGridLayout
-	title={pageTitle}
-	description={pageDescription}
-	page="games"
->
-	<GamesSection
-		categories={gamesConfig.categories}
-		items={items}
-		title={pageTitle}
-		subtitle={pageDescription}
-		pageSize={gamesConfig.pageSize ?? 24}
-		client:visible
-	/>
-</MainGridLayout>
+<GamesPage locale={getActiveLocaleCode()} />
